@@ -27,8 +27,8 @@
 }
 
 .assistant-panel {
-  width: min(336px, calc(100vw - 2 * var(--space-4)));
-  max-height: min(480px, calc(100dvh - 6rem));
+  width: min(400px, calc(100vw - 2 * var(--space-4)));
+  height: min(560px, calc(100dvh - 6.5rem));
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-xl);
@@ -261,6 +261,6 @@
 
   .assistant-panel {
     width: calc(100vw - 2 * var(--space-3));
-    max-height: calc(100dvh - 5.5rem);
+    height: min(520px, calc(100dvh - 5.5rem));
   }
 }
