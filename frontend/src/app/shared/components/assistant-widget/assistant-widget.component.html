@@ -7,7 +7,7 @@
       aria-label="Asistente virtual"
     >
       <header class="assistant-header">
-        <h2 class="assistant-title">¿En qué podemos ayudarte?</h2>
+        <span class="assistant-header-label">Asistente</span>
 
         <div class="assistant-header-actions">
           @if (assistant.messages().length > 0) {
@@ -43,21 +43,37 @@
 
       <div #messagesContainer class="assistant-body" aria-live="polite">
         @if (assistant.messages().length === 0) {
-          <div class="assistant-prompts" role="group" aria-label="Preguntas frecuentes">
-            @for (prompt of quickPrompts; track prompt) {
-              <button
-                type="button"
-                class="assistant-prompt-btn"
-                (click)="sendQuickPrompt(prompt)"
-                [disabled]="assistant.isSending()"
-              >
-                <span>{{ prompt }}</span>
-                <svg class="assistant-prompt-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="m13 6 6 6-6 6" />
-                </svg>
-              </button>
-            }
+          <div class="assistant-empty">
+            <div class="assistant-greeting">
+              <img
+                class="assistant-logo"
+                [src]="brandLogoUrl()"
+                alt="Iglesia Bautista Soberano Señor"
+                width="44"
+                height="44"
+              />
+              <h2 class="assistant-greeting-title">
+                Hola, ¿en qué podemos <span class="assistant-greeting-accent">ayudarte</span>?
+              </h2>
+              <p class="assistant-greeting-sub">Iglesia Bautista Soberano Señor</p>
+            </div>
+
+            <div class="assistant-prompts" role="group" aria-label="Preguntas frecuentes">
+              @for (prompt of quickPrompts; track prompt) {
+                <button
+                  type="button"
+                  class="assistant-prompt-btn"
+                  (click)="sendQuickPrompt(prompt)"
+                  [disabled]="assistant.isSending()"
+                >
+                  <span>{{ prompt }}</span>
+                  <svg class="assistant-prompt-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </button>
+              }
+            </div>
           </div>
         } @else {
           <div class="assistant-thread">

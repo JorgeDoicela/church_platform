@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  computed,
   effect,
   inject,
   signal,
@@ -11,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ThemeService } from '../../../core/services/theme.service';
 import {
   ASSISTANT_QUICK_PROMPTS,
   PublicAssistantService
@@ -29,11 +31,15 @@ import { MarkdownContentComponent } from '../markdown-content/markdown-content.c
 export class AssistantWidgetComponent {
   protected readonly assistant = inject(PublicAssistantService);
   private readonly router = inject(Router);
+  private readonly theme = inject(ThemeService);
 
   protected readonly quickPrompts = ASSISTANT_QUICK_PROMPTS;
   protected readonly maxInputLength = 600;
   protected readonly isOpen = signal(false);
   protected readonly draft = signal('');
+  protected readonly brandLogoUrl = computed(() =>
+    this.theme.theme() === 'dark' ? '/images/brand/logo-blanco.webp' : '/images/brand/logo.webp'
+  );
 
   private readonly messagesContainer = viewChild<ElementRef<HTMLElement>>('messagesContainer');
   private readonly messageItems = viewChildren<ElementRef<HTMLElement>>('messageItem');
