@@ -54,7 +54,7 @@
 .kicker-series:hover { color: var(--brand-sky); }
 .kicker-series-text { color: rgba(255, 255, 255, .82); }
 
-.billboard-title { margin: 0; font: 800 clamp(2rem, 3.4vw, 2.95rem)/1.1 var(--font-heading); letter-spacing: -.028em; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
+.billboard-title { margin: 0; font: 700 clamp(2rem, 3.4vw, 3.05rem)/1.08 var(--font-heading); letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
 .billboard-title a { color: inherit; text-decoration: none; }
 .billboard-title a:hover { color: var(--brand-gold); }
 

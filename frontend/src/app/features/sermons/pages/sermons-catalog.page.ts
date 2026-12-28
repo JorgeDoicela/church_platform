@@ -210,12 +210,11 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
 
     .catalog-body {
       flex: 1;
-      padding: clamp(3rem, 5vw, 4.25rem) var(--public-section-x) clamp(3.5rem, 6vw, 5rem);
+      padding: var(--public-section-y) var(--public-section-x);
     }
 
     .catalog-body .public-container {
-      max-width: 1220px;
-      gap: clamp(2rem, 3.5vw, 2.75rem);
+      gap: var(--public-header-gap);
     }
 
     .series-block {

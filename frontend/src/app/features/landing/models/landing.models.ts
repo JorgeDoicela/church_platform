@@ -45,14 +45,12 @@ export interface HeroSlide {
 
 export interface InvolvementCardItem {
   readonly id: string;
-  readonly eyebrow: string;
   readonly title: string;
   readonly description?: string;
   readonly ctaLabel: string;
   readonly href: string;
   readonly route?: string;
   readonly external?: boolean;
-  readonly icon: 'community' | 'globe' | 'calendar' | 'heart';
   readonly imageUrl: string;
   readonly imageAlt: string;
   readonly imagePosition?: string;

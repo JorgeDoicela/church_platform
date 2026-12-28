@@ -93,7 +93,8 @@ export function buildPublicNavbarActions(isAuthenticated: boolean): readonly Nav
       variant: 'primary',
       icon: 'user',
       iconOnly: true,
-      ariaLabel: 'Ingresar al portal'
+      ariaLabel: 'Ingresar al portal',
+      showInMobile: false
     }
   ];
 }

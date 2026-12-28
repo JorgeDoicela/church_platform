@@ -152,25 +152,26 @@ type MapViewMode = 'google' | '3d';
 
     .visit-eyebrow {
       font-family: var(--font-heading);
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--status-warning-text);
+      font-size: var(--text-eyebrow);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
+      color: var(--accent-gold-text);
     }
 
     .visit-title {
-      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      font-size: var(--text-section);
       font-weight: 700;
-      color: var(--accent-primary);
-      letter-spacing: -0.02em;
+      line-height: var(--leading-heading);
+      color: var(--text-heading);
+      letter-spacing: var(--tracking-display);
+      text-wrap: balance;
     }
 
     .visit-subtitle {
-      font-size: 1rem;
-      font-weight: 300;
+      font-size: var(--text-lead);
+      font-weight: 400;
       color: var(--text-secondary);
-      line-height: 1.65;
+      line-height: var(--leading-body);
     }
 
     .visit-cta {
@@ -232,13 +233,13 @@ type MapViewMode = 'google' | '3d';
 
     .map-panel {
       position: relative;
-      min-height: 540px;
+      min-height: 520px;
       padding: 0;
       border-radius: var(--radius-xl);
       overflow: hidden;
       background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-md);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 78%, transparent);
+      box-shadow: var(--shadow-elevated);
     }
 
     .map-grid-bg {

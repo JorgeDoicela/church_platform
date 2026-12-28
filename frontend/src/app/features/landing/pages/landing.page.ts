@@ -116,16 +116,6 @@ interface PublicFeaturedQuotePayload {
     <main>
       <app-landing-hero [hero]="content().hero" />
 
-      <section id="involucrate" class="public-section public-section-white" aria-labelledby="involvement-heading">
-        <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <h2 id="involvement-heading" class="public-heading">{{ content().involvementTitle }}</h2>
-            <p class="public-subtitle">{{ content().involvementSubtitle }}</p>
-          </div>
-          <app-involvement-cards [cards]="content().involvementCards" />
-        </div>
-      </section>
-
       <section id="ultimo-sermon" class="public-section public-section-tinted" aria-labelledby="featured-sermon-heading">
         <div class="public-container stack-lg">
           <div class="public-section-header">
@@ -151,6 +141,16 @@ interface PublicFeaturedQuotePayload {
         [quoteText]="content().quoteText"
         [attribution]="content().quoteAttribution"
         [cards]="content().quoteCards" />
+
+      <section id="involucrate" class="public-section public-section-white" aria-labelledby="involvement-heading">
+        <div class="public-container stack-lg">
+          <div class="public-section-header">
+            <h2 id="involvement-heading" class="public-heading">{{ content().involvementTitle }}</h2>
+            <p class="public-subtitle">{{ content().involvementSubtitle }}</p>
+          </div>
+          <app-involvement-cards [cards]="content().involvementCards" />
+        </div>
+      </section>
 
       <section id="eventos" class="public-section public-section-tinted" aria-labelledby="events-heading">
         <div class="public-container stack-lg">
@@ -248,7 +248,8 @@ export class LandingPageComponent implements OnInit {
       });
 
     this.http
-      .get<PublicFeaturedSermonsPayload>(`${environment.apiBaseUrl}/public/sermons/featured?recentCount=3`)
+      .get<PublicFeaturedSermonsPayload>(`${environment.apiBaseUrl}/public/sermons/featured?recentCount=9`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           if (res.featured || (res.recent && res.recent.length > 0)) {
@@ -270,7 +271,8 @@ export class LandingPageComponent implements OnInit {
 
   private loadBroadcastArchiveFallback(): void {
     this.http
-      .get<PublicArchivePayload>(`${environment.apiBaseUrl}/public/broadcasts/archive?page=1&pageSize=4`)
+      .get<PublicArchivePayload>(`${environment.apiBaseUrl}/public/broadcasts/archive?page=1&pageSize=10`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           if (!res.items || res.items.length === 0) {
@@ -296,8 +298,7 @@ export class LandingPageComponent implements OnInit {
       parts.length === 3 && !parts.some((n) => Number.isNaN(n))
         ? new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: 'short', year: 'numeric' })
             .format(new Date(parts[0], parts[1] - 1, parts[2]))
-            .toUpperCase()
-        : 'RECIENTE';
+        : 'Reciente';
 
     const durationLabel =
       item.durationSeconds && item.durationSeconds > 0
@@ -313,7 +314,7 @@ export class LandingPageComponent implements OnInit {
       preacher: item.speakerName || 'Pastor Adrián Muñoz',
       preacherRole: item.speakerRole || 'Pastor',
       dateLabel,
-      scriptureRef: item.scriptureReference ? item.scriptureReference.toUpperCase() : 'ENSEÑANZA BÍBLICA',
+      scriptureRef: item.scriptureReference || 'Enseñanza bíblica',
       durationLabel,
       videoEmbedUrl: item.videoEmbedUrl,
       imageUrl: item.thumbnailUrl || '/images/landing/community/15-biblia-pulpito-coliseo.webp',
@@ -326,8 +327,7 @@ export class LandingPageComponent implements OnInit {
     const dateLabel = rawDate
       ? new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: 'short', year: 'numeric' })
           .format(new Date(rawDate))
-          .toUpperCase()
-      : 'RECIENTE';
+      : 'Reciente';
 
     return {
       id: item.slug,
@@ -337,7 +337,7 @@ export class LandingPageComponent implements OnInit {
       preacher: item.speakerName || 'Pastor Adrián Muñoz',
       preacherRole: 'Pastor',
       dateLabel,
-      scriptureRef: item.scriptureReference ? item.scriptureReference.toUpperCase() : 'ENSEÑANZA BÍBLICA',
+      scriptureRef: item.scriptureReference || 'Enseñanza bíblica',
       imageUrl: item.thumbnailUrl || '/images/landing/community/15-biblia-pulpito-coliseo.webp',
       imageAlt: item.title
     };

@@ -1,16 +1,26 @@
 :host { display: block; position: relative; z-index: 40; }
-:host(.is-search-open) { z-index: 970; }
+:host(.is-search-open),
+:host(.is-menu-open) { z-index: 970; }
 :host(.host-sticky) { position: sticky; top: 0; }
 :host(.host-fixed) { position: fixed; inset: 0 0 auto 0; }
 
 .navbar-reveal-zone { position: fixed; inset: 0 0 auto; height: 18px; z-index: 41; }
 
 .navbar-shell {
+  position: relative;
   width: 100%;
   will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
   opacity: 1;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.navbar-shell.is-menu-open {
+  z-index: 62;
+}
+.navbar-shell.is-menu-open app-top-navbar-announcement {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
 }
 .navbar-shell.is-hidden {
   transform: translate3d(0, calc(-100% - 8px), 0);
@@ -52,8 +62,9 @@
   -webkit-backdrop-filter: saturate(180%) blur(16px);
 }
 
-.navbar.is-search-open {
-  --nb-bg: var(--surface-card);
+.navbar.is-search-open,
+.navbar.is-menu-open {
+  --nb-bg: transparent;
   --nb-bd: transparent;
   --nb-fg: var(--text-primary);
   --nb-mut: var(--text-secondary);
@@ -62,6 +73,22 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
+}
+
+.navbar.is-search-open {
+  --nb-bg: var(--surface-card);
+}
+
+.navbar.is-menu-open .navbar-brand-slot,
+.navbar.is-menu-open .nav-actions > :not(.menu-toggle) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.navbar-brand-slot,
+.nav-actions > :not(.menu-toggle) {
+  transition: opacity 240ms ease 140ms;
 }
 
 .variant-transparent {
@@ -78,8 +105,7 @@
   box-shadow: none;
 }
 
-.variant-transparent.is-scrolled,
-.variant-transparent.is-menu-open {
+.variant-transparent.is-scrolled {
   --nb-bg: var(--glass-surface-bg);
   --nb-bd: var(--border-subtle);
   --nb-div: var(--border-strong);
@@ -93,6 +119,20 @@
   backdrop-filter: blur(var(--glass-surface-blur));
   -webkit-backdrop-filter: blur(var(--glass-surface-blur));
   box-shadow: var(--shadow-sm);
+}
+
+.navbar.is-menu-open,
+.variant-transparent.is-menu-open,
+.variant-solid-dark.is-menu-open {
+  --nb-bg: transparent;
+  --nb-bd: transparent;
+  --nb-fg: var(--text-primary);
+  --nb-mut: var(--text-primary);
+  --nb-acc: var(--accent-primary);
+  --nb-hov: var(--surface-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .variant-solid-dark {
@@ -139,8 +179,7 @@
 .brand { color: inherit; text-decoration: none; }
 .brand-logo { height: 28px; width: auto; object-fit: contain; transition: height var(--transition-fast), filter var(--transition-fast); }
 .size-sm .brand-logo, .is-compact .brand-logo { height: 25px; }
-.brand-logo.is-monochrome-light,
-.drawer-brand-logo.is-monochrome-light { filter: brightness(0); }
+.brand-logo.is-monochrome-light { filter: brightness(0); }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -186,7 +225,10 @@
   display: block;
 }
 
-.nav-icon-action:hover:not(:disabled) {
+.nav-icon-action:hover:not(:disabled),
+.nav-icon-action:focus-visible:not(:disabled),
+.nav-icon-action.is-active:not(:disabled),
+.nav-icon-action.is-open:not(:disabled) {
   color: var(--nb-fg);
   background: transparent;
 }
@@ -224,18 +266,64 @@
 .menu-toggle, .mobile-footer:empty, .navbar-subbar:empty { display: none; }
 .navbar-subbar { border-top: 1px solid var(--nb-bd); }
 
+.menu-toggle {
+  position: relative;
+  z-index: 64;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-toggle:hover:not(:disabled),
+.menu-toggle:active:not(:disabled) {
+  background: transparent;
+  color: var(--nb-fg);
+}
+
+.menu-toggle-lines {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+
+.menu-line {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1.5px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.menu-line-top {
+  transform: translateY(-3.5px);
+}
+
+.menu-line-bottom {
+  transform: translateY(3.5px);
+}
+
+.menu-toggle.is-open {
+  color: var(--nb-fg);
+}
+
+.menu-toggle.is-open .menu-line-top {
+  transform: translateY(0) rotate(45deg);
+}
+
+.menu-toggle.is-open .menu-line-bottom {
+  transform: translateY(0) rotate(-45deg);
+}
+
 .scroll-progress-track { position: absolute; inset: auto 0 0; height: 2px; overflow: hidden; pointer-events: none; }
 .scroll-progress-fill { height: 100%; width: 100%; transform-origin: left center; background: var(--nb-acc); transition: transform 80ms linear; }
-
-.mobile-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(var(--scrim-rgb), 0.54);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 58;
-  animation: nbFadeIn 180ms ease;
-}
 
 .mobile-panel {
   --nb-bg: var(--surface-card);
@@ -245,57 +333,79 @@
   --nb-acc: var(--accent-primary);
   --nb-hov: var(--surface-elevated);
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(320px, 86vw);
+  inset: 0;
+  width: 100%;
   height: 100dvh;
   z-index: 60;
-  border-left: 1px solid var(--nb-bd);
   background: var(--nb-bg);
   color: var(--nb-fg);
   display: flex;
   flex-direction: column;
-  box-shadow: -12px 0 36px rgba(var(--scrim-rgb), 0.22);
-  animation: nbDrawerIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  padding-top: calc(var(--public-navbar-height, 48px) + var(--space-4));
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: clip-path, opacity;
+  transition:
+    clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 280ms ease 80ms,
+    visibility 0s linear 420ms;
 }
 
-.mobile-drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--nb-bd);
-  min-height: 70px;
-  flex-shrink: 0;
+.mobile-panel.is-open {
+  clip-path: inset(0 0 0% 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    clip-path 520ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 240ms ease,
+    visibility 0s linear 0s;
 }
-
-.drawer-brand-logo { height: 36px; width: auto; object-fit: contain; }
 
 .mobile-drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) clamp(1.75rem, 8vw, 2.75rem) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.mobile-nav-list { display: flex; flex-direction: column; gap: 4px; }
+.mobile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mobile-stagger-item {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  transition:
+    opacity 160ms ease,
+    transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.mobile-panel.is-open .mobile-stagger-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--stagger-index, 0) * 42ms),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--stagger-index, 0) * 42ms);
+}
+
 .mobile-actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--nb-bd);
+  padding: var(--space-4) clamp(1.75rem, 8vw, 2.75rem) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid color-mix(in srgb, var(--nb-bd) 65%, transparent);
   flex-shrink: 0;
 }
-.mobile-action-btn { width: 100%; min-height: 44px; }
-.mobile-search { width: 100%; }
 
-@keyframes nbFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nbDrawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.mobile-action-btn { width: 100%; min-height: 48px; }
+.mobile-search { width: 100%; }
 
 :host(.is-mobile) .nav-links,
 :host(.is-mobile) .brand-full:not(.is-primary),
@@ -307,6 +417,16 @@
 :host(.is-mobile) .menu-toggle { display: grid; }
 
 @media (prefers-reduced-motion: reduce) {
-  .navbar-shell, .navbar, .navbar-inner, .brand-logo, .scroll-progress-fill { transition: none; }
-  .mobile-backdrop, .mobile-panel { animation: none; }
+  .navbar-shell,
+  .navbar,
+  .navbar-inner,
+  .brand-logo,
+  .scroll-progress-fill,
+  .navbar-brand-slot,
+  .nav-actions > :not(.menu-toggle),
+  .menu-line,
+  .mobile-panel,
+  .mobile-stagger-item {
+    transition: none;
+  }
 }

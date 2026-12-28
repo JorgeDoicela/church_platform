@@ -57,11 +57,11 @@ import { DEFAULT_SERMON_COVER } from '../utils/sermon-format.util';
     .rail-nav { display: flex; gap: var(--space-2); }
     .rail-arrow {
       width: 34px; height: 34px; border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, .24); background: rgba(var(--brand-navy-rgb), .56);
+      border: 0; background: rgba(var(--brand-navy-rgb), .72);
       backdrop-filter: blur(8px); color: var(--brand-white);
       display: grid; place-items: center; cursor: pointer; transition: var(--transition-fast);
     }
-    .rail-arrow:hover { background: rgba(255, 255, 255, .2); border-color: var(--brand-white); }
+    .rail-arrow:hover { background: rgba(255, 255, 255, .22); }
     .rail-arrow svg { width: 15px; height: 15px; }
     .rail-thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-3); }
     .rail-thumb {

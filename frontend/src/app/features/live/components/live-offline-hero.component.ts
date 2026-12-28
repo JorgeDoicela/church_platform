@@ -124,7 +124,7 @@ interface NextRegularService {
     .kicker-dot { color: rgba(255, 255, 255, .42); }
     .kicker-next { color: var(--brand-sky); }
 
-    .billboard-title { margin: 0; font: 800 clamp(2rem, 3.6vw, 3.05rem)/1.08 var(--font-heading); letter-spacing: -.028em; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
+    .billboard-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 3.15rem)/1.08 var(--font-heading); letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
 
     .billboard-meta { margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .88rem; font-weight: 500; color: rgba(255, 255, 255, .86); }
 

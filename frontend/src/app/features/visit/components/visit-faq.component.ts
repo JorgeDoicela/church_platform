@@ -53,16 +53,19 @@ import { VisitFaqItem } from '../models/visit.models';
     }
 
     .faq-heading {
-      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
-      color: var(--text-primary);
-      line-height: 1.15;
+      font-size: var(--text-section);
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-display);
+      text-wrap: balance;
     }
 
     .faq-subtitle {
-      font-size: 0.96rem;
+      font-size: var(--text-lead);
       color: var(--text-secondary);
-      line-height: 1.7;
-      max-width: 34ch;
+      line-height: var(--leading-body);
+      max-width: 38ch;
     }
 
     .faq-accordion {

@@ -165,16 +165,16 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
     .platform-pill {
       padding: .42rem 1rem;
       border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, .2);
-      background: rgba(255, 255, 255, .07);
+      border: 0;
+      background: rgba(255, 255, 255, .12);
       color: rgba(255, 255, 255, .86);
       font: 600 .78rem/1 var(--font-heading);
       cursor: pointer;
       transition: var(--transition-fast);
     }
 
-    .platform-pill:hover { background: rgba(255, 255, 255, .16); color: var(--brand-white); }
-    .platform-pill.active { background: var(--brand-white); color: var(--brand-navy); border-color: var(--brand-white); }
+    .platform-pill:hover { background: rgba(255, 255, 255, .2); color: var(--brand-white); }
+    .platform-pill.active { background: var(--brand-white); color: var(--brand-navy); }
 
     @media (max-width: 1024px) {
       .stage-grid.with-chat { grid-template-columns: 1fr; }

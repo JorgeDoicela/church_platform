@@ -23,22 +23,26 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: flex-start;
       justify-content: space-between;
       gap: var(--space-4);
-      margin-bottom: var(--space-6);
+      margin-bottom: var(--space-8);
       flex-wrap: wrap;
     }
 
     .title {
       margin: 0;
-      font-size: 1.65rem;
+      font-size: var(--text-page-title);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
     .subtitle {
-      margin: var(--space-1) 0 0;
+      margin: var(--space-2) 0 0;
       color: var(--text-secondary);
-      font-size: 0.9rem;
+      font-size: var(--text-body);
+      line-height: 1.55;
+      max-width: 64ch;
     }
 
     .actions {

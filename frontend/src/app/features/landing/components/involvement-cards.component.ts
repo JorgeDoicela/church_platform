@@ -27,37 +27,7 @@ import { InvolvementCardItem } from '../models/landing.models';
           <div class="card-scrim" aria-hidden="true"></div>
 
           <div class="card-content">
-            <span class="card-icon" aria-hidden="true">
-              @switch (card.icon) {
-                @case ('community') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                }
-                @case ('globe') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
-                  </svg>
-                }
-                @case ('calendar') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <path d="M16 2v4M8 2v4M3 10h18" />
-                  </svg>
-                }
-                @case ('heart') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                  </svg>
-                }
-              }
-            </span>
-
             <div class="card-bottom">
-              <span class="card-eyebrow">{{ card.eyebrow }}</span>
               <h3 class="card-title">{{ card.title }}</h3>
 
               @if (card.description) {
@@ -96,23 +66,27 @@ import { InvolvementCardItem } from '../models/landing.models';
       display: flex;
       gap: var(--space-6);
       align-items: stretch;
+      width: 100%;
+      max-width: 1340px;
+      margin-inline: auto;
     }
 
     .involvement-card {
       position: relative;
       flex: 1 1 0%;
       min-width: 0;
-      min-height: clamp(340px, 38vw, 440px);
+      min-height: clamp(360px, 36vw, 440px);
       border-radius: var(--radius-xl);
       overflow: hidden;
       background-color: var(--surface-sidebar);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-elevated);
       display: flex;
-      transition: flex 520ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+      contain: layout paint;
+      transition: flex 560ms cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 320ms ease;
     }
 
     .involvement-card.is-expanded {
-      flex: 1.55 1 0%;
+      flex: 1.35 1 0%;
     }
 
     .involvement-card.is-dimmed .card-scrim {
@@ -125,11 +99,8 @@ import { InvolvementCardItem } from '../models/landing.models';
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .involvement-card.is-expanded .card-bg {
-      transform: scale(1.04);
+      transform: translateZ(0);
+      pointer-events: none;
     }
 
     .card-scrim {
@@ -150,19 +121,9 @@ import { InvolvementCardItem } from '../models/landing.models';
       padding: clamp(1.5rem, 3vw, 2.25rem);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: flex-start;
       color: var(--brand-white);
-    }
-
-    .card-icon {
-      display: inline-flex;
-      color: var(--brand-gold);
-    }
-
-    .card-icon svg {
-      width: 28px;
-      height: 28px;
     }
 
     .card-bottom {
@@ -173,19 +134,11 @@ import { InvolvementCardItem } from '../models/landing.models';
       max-width: 460px;
     }
 
-    .card-eyebrow {
-      font-family: var(--font-heading);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--brand-sky);
-    }
-
     .card-title {
-      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-size: clamp(1.38rem, 2.1vw, 1.85rem);
       font-weight: 700;
-      line-height: 1.18;
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
       color: var(--brand-white);
     }
 
@@ -193,7 +146,7 @@ import { InvolvementCardItem } from '../models/landing.models';
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+      transition: grid-template-rows 440ms cubic-bezier(0.25, 0.8, 0.25, 1), opacity 320ms ease;
     }
 
     .involvement-card.is-expanded .card-desc-collapse {
@@ -204,8 +157,8 @@ import { InvolvementCardItem } from '../models/landing.models';
     .card-desc {
       overflow: hidden;
       margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.6;
+      font-size: var(--text-body);
+      line-height: 1.58;
       color: rgba(255, 255, 255, 0.88);
     }
 
@@ -230,17 +183,8 @@ import { InvolvementCardItem } from '../models/landing.models';
         padding: var(--space-5);
       }
 
-      .card-icon svg {
-        width: 22px;
-        height: 22px;
-      }
-
       .card-bottom {
         gap: var(--space-2);
-      }
-
-      .card-eyebrow {
-        font-size: 0.66rem;
       }
 
       .card-title {

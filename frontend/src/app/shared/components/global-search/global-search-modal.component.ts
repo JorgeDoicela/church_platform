@@ -45,7 +45,7 @@ export class GlobalSearchModalComponent {
   private readonly resultsViewport = viewChild<ElementRef<HTMLElement>>('resultsViewport');
 
   private previousFocus: HTMLElement | null = null;
-  protected readonly activeIndex = signal(0);
+  protected readonly activeIndex = signal(-1);
   protected readonly sheetTopPx = signal(48);
 
   protected readonly hasCatalogOverflowLink = computed(
@@ -113,8 +113,13 @@ export class GlobalSearchModalComponent {
 
     effect(() => {
       const length = this.flatActionItems().length;
+      const hasQuery = this.searchService.trimmedQuery().length >= 2;
       if (length === 0) {
         this.activeIndex.set(-1);
+      } else if (!hasQuery) {
+        if (this.activeIndex() >= length) {
+          this.activeIndex.set(-1);
+        }
       } else if (this.activeIndex() < 0 || this.activeIndex() >= length) {
         this.activeIndex.set(0);
       }
@@ -126,7 +131,7 @@ export class GlobalSearchModalComponent {
       }
 
       this.previousFocus = this.document.activeElement as HTMLElement | null;
-      this.activeIndex.set(0);
+      this.activeIndex.set(this.searchService.trimmedQuery().length >= 2 ? 0 : -1);
       this.syncNavbarOffset();
 
       const body = this.document.body;
@@ -175,7 +180,7 @@ export class GlobalSearchModalComponent {
   protected onQueryInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchService.setQuery(value);
-    this.activeIndex.set(0);
+    this.activeIndex.set(value.trim().length >= 2 ? 0 : -1);
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
@@ -238,13 +243,13 @@ export class GlobalSearchModalComponent {
 
   protected applyRecentSearch(term: string): void {
     this.searchService.setQuery(term);
-    this.activeIndex.set(0);
+    this.activeIndex.set(term.trim().length >= 2 ? 0 : -1);
     this.searchInput()?.nativeElement.focus();
   }
 
   protected clearAndFocus(): void {
     this.searchService.clearQuery();
-    this.activeIndex.set(0);
+    this.activeIndex.set(-1);
     this.searchInput()?.nativeElement.focus();
   }
 
@@ -296,7 +301,7 @@ export class GlobalSearchModalComponent {
 
   private moveActiveIndex(delta: number, total: number): void {
     const current = this.activeIndex();
-    const next = current < 0 ? 0 : (current + delta + total) % total;
+    const next = current < 0 ? (delta > 0 ? 0 : total - 1) : (current + delta + total) % total;
     this.activeIndex.set(next);
     this.scrollActiveOptionIntoView(next);
   }

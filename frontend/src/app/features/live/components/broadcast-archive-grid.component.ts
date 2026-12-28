@@ -119,6 +119,7 @@ import { PublicBroadcast } from '../models/live.models';
 
     .archive-card {
       padding: 0;
+      border-radius: var(--radius-xl);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -159,28 +160,28 @@ import { PublicBroadcast } from '../models/live.models';
       background: linear-gradient(to top, rgba(var(--scrim-rgb), .48) 0%, transparent 45%);
     }
 
-    .card-body { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+    .card-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
 
     .card-kicker {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: var(--space-2);
-      font: 600 .7rem/1 var(--font-heading);
-      letter-spacing: .07em;
+      font: 600 var(--text-xs)/1 var(--font-heading);
+      letter-spacing: var(--tracking-eyebrow);
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--accent-gold-text);
     }
 
-    .card-title { margin: 0; font-size: 1.05rem; line-height: 1.32; }
-    .card-title a { color: var(--text-primary); text-decoration: none; }
-    .card-title a:hover { color: var(--accent-primary); }
+    .card-title { margin: 0; font-size: var(--text-card-title); font-weight: 700; line-height: 1.28; letter-spacing: var(--tracking-sub); }
+    .card-title a { color: var(--text-heading); text-decoration: none; }
+    .card-title a:hover { color: var(--accent-link); }
 
     .card-desc {
       margin: 0;
-      font-size: .875rem;
+      font-size: var(--text-sm);
       color: var(--text-secondary);
-      line-height: 1.58;
+      line-height: 1.6;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -188,8 +189,8 @@ import { PublicBroadcast } from '../models/live.models';
     }
 
     .card-footer {
-      padding: var(--space-3) var(--space-5);
-      border-top: 1px solid var(--border-subtle);
+      padding: var(--space-3) var(--space-6);
+      border-top: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -198,7 +199,8 @@ import { PublicBroadcast } from '../models/live.models';
     }
 
     .card-meta { color: var(--text-secondary); }
-    .watch-link { font: 700 .78rem/1 var(--font-heading); color: var(--accent-primary); text-decoration: none; white-space: nowrap; }
+    .watch-link { font: 600 .8rem/1 var(--font-heading); color: var(--accent-link); text-decoration: none; white-space: nowrap; }
+    .watch-link:hover { color: var(--accent-link-hover); }
 
     @media (prefers-reduced-motion: reduce) {
       .archive-card, .card-thumb { transition: none; }

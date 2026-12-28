@@ -9,6 +9,7 @@
 <div
   class="navbar-shell"
   [class.is-hidden]="isHidden()"
+  [class.is-menu-open]="mobileMenuOpen()"
   (pointerenter)="onPointerEnter()"
   (pointerleave)="onPointerLeave()"
   (focusin)="onFocusIn()"
@@ -109,8 +110,9 @@
           @if (action.iconOnly && action.icon) {
             @if (action.kind === 'route' && action.route) {
               <a
-                class="nav-icon-action desktop-action"
+                class="nav-icon-action"
                 [routerLink]="action.route"
+                routerLinkActive="is-active"
                 [attr.aria-label]="action.ariaLabel ?? action.label"
                 [attr.title]="action.label"
                 (click)="onActionClick(action, $event)">
@@ -118,7 +120,7 @@
               </a>
             } @else if (action.kind === 'external' && action.href) {
               <a
-                class="nav-icon-action desktop-action"
+                class="nav-icon-action"
                 [href]="action.href"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -130,7 +132,7 @@
             } @else {
               <button
                 type="button"
-                class="nav-icon-action desktop-action"
+                class="nav-icon-action"
                 [disabled]="action.disabled ?? false"
                 [attr.aria-label]="action.ariaLabel ?? action.label"
                 [attr.title]="action.label"
@@ -212,7 +214,9 @@
         @for (action of trailingSearchActions(); track action.id) {
           <button
             type="button"
-            class="nav-icon-action"
+            class="nav-icon-action search-toggle-btn"
+            [class.is-active]="globalSearch.isOpen()"
+            [attr.aria-expanded]="globalSearch.isOpen()"
             [disabled]="action.disabled ?? false"
             [attr.aria-label]="action.ariaLabel ?? action.label"
             [attr.title]="action.label"
@@ -236,20 +240,16 @@
         @if (hasMobileDrawerContent()) {
           <button
             type="button"
-            class="icon-btn menu-toggle"
+            class="nav-icon-action menu-toggle"
+            [class.is-open]="mobileMenuOpen()"
             [attr.aria-expanded]="mobileMenuOpen()"
             aria-controls="top-navbar-mobile-panel"
             [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
             (click)="toggleMobileMenu()">
-            @if (mobileMenuOpen()) {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            } @else {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            }
+            <span class="menu-toggle-lines" aria-hidden="true">
+              <span class="menu-line menu-line-top"></span>
+              <span class="menu-line menu-line-bottom"></span>
+            </span>
           </button>
         }
       </div>
@@ -267,49 +267,21 @@
   </header>
 </div>
 
-@if (mobileMenuOpen() && hasMobileDrawerContent()) {
-  <div class="mobile-backdrop" aria-hidden="true" (click)="closeAllMenus()"></div>
+@if (hasMobileDrawerContent()) {
   <aside
     id="top-navbar-mobile-panel"
     class="mobile-panel"
+    [class.is-open]="mobileMenuOpen()"
     role="dialog"
     aria-modal="true"
-    aria-label="Menú de navegación">
-    <div class="mobile-drawer-header">
-      @if (brand(); as brandConfig) {
-        <a
-          class="brand"
-          [routerLink]="brandConfig.route ?? '/'"
-          (click)="closeAllMenus()">
-          @if (resolvedDrawerLogoUrl(); as drawerLogoSrc) {
-            <img
-              class="drawer-brand-logo"
-              [class.is-monochrome-light]="isDrawerMonochromeLightLogo()"
-              [src]="drawerLogoSrc"
-              [alt]="brandConfig.logoAlt ?? brandConfig.fullName ?? brandConfig.shortName ?? ''"
-              decoding="async" />
-          }
-          <strong class="brand-short font-heading">{{ brandConfig.shortName ?? brandConfig.fullName }}</strong>
-        </a>
-      } @else {
-        <span class="eyebrow">Menú</span>
-      }
-
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Cerrar menú de navegación"
-        (click)="closeAllMenus()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
+    aria-label="Menú de navegación"
+    [attr.aria-hidden]="!mobileMenuOpen()"
+    [attr.inert]="mobileMenuOpen() ? null : ''">
     <div class="mobile-drawer-body">
       @if (search(); as searchConfig) {
         <app-top-navbar-search
-          class="mobile-search"
+          class="mobile-search mobile-stagger-item"
+          [style.--stagger-index]="0"
           [fullWidth]="true"
           [config]="{ placeholder: searchConfig.placeholder, ariaLabel: searchConfig.ariaLabel, initialValue: searchConfig.initialValue, expandable: false }"
           (queryChange)="searchChange.emit($event)"
@@ -318,8 +290,10 @@
 
       @if (items().length > 0) {
         <nav class="mobile-nav-list" [attr.aria-label]="navAriaLabel()">
-          @for (item of items(); track item.id) {
+          @for (item of items(); track item.id; let idx = $index) {
             <app-top-navbar-item
+              class="mobile-stagger-item"
+              [style.--stagger-index]="search() ? idx + 1 : idx"
               [item]="item"
               [mobile]="true"
               [openGroupId]="openGroupId()"
@@ -333,7 +307,9 @@
     </div>
 
     @if (mobileActions().length > 0) {
-      <div class="mobile-actions">
+      <div
+        class="mobile-actions mobile-stagger-item"
+        [style.--stagger-index]="(search() ? 1 : 0) + items().length">
         @for (action of mobileActions(); track action.id) {
           @if (action.kind === 'route' && action.route) {
             <a

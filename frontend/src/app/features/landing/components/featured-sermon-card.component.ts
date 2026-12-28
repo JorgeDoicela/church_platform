@@ -83,7 +83,6 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
 
           <footer class="cinema-bottom">
             <div class="cinema-copy">
-              <span class="cinema-eyebrow">{{ sermon().seriesTag }}</span>
               <h3 class="cinema-title">
                 @if (sermon().slug) {
                   <a class="cinema-title-link" [routerLink]="['/sermones', sermon().slug]">{{ sermon().title }}</a>
@@ -117,14 +116,15 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
     .featured-cinema {
       position: relative;
       width: 100%;
-      max-width: 1220px;
+      max-width: 1280px;
       margin-inline: auto;
       aspect-ratio: 16 / 9;
-      min-height: 440px;
+      min-height: 420px;
       border-radius: var(--radius-xl);
       overflow: hidden;
       background-color: var(--surface-sidebar);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-elevated);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 45%, transparent);
     }
 
     .cinema-bg {
@@ -133,11 +133,6 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .featured-cinema:hover .cinema-bg {
-      transform: scale(1.025);
     }
 
     .cinema-scrim {
@@ -184,7 +179,7 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       color: var(--brand-navy);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.14), var(--shadow-md);
+      box-shadow: var(--shadow-md);
       transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition-fast), box-shadow 240ms ease;
     }
 
@@ -216,20 +211,11 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       max-width: 680px;
     }
 
-    .cinema-eyebrow {
-      font-family: var(--font-heading);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
     .cinema-title {
-      font-size: clamp(1.45rem, 2.8vw, 2.25rem);
+      font-size: clamp(1.45rem, 2.6vw, 2.2rem);
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
       color: var(--brand-white);
     }
 
@@ -308,7 +294,7 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       .play-ring {
         width: 58px;
         height: 58px;
-        box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.14), var(--shadow-md);
+        box-shadow: var(--shadow-md);
       }
 
       .play-ring svg {
@@ -319,10 +305,6 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       .cinema-bottom {
         align-items: flex-start;
         gap: var(--space-3);
-      }
-
-      .cinema-eyebrow {
-        font-size: 0.66rem;
       }
 
       .cinema-title {

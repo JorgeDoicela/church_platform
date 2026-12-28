@@ -96,7 +96,7 @@ import { RouterLink } from '@angular/router';
     .footer {
       background-color: var(--surface-sidebar);
       color: var(--text-on-dark);
-      padding: clamp(3.25rem, 5.5vw, 4.75rem) var(--public-section-x) var(--space-6);
+      padding: clamp(3.5rem, 6vw, 5.25rem) var(--public-section-x) var(--space-8);
     }
 
     .footer-grid {

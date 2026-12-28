@@ -55,6 +55,7 @@ import {
   styles: [`
     .sermon-card {
       padding: 0;
+      border-radius: var(--radius-xl);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -108,18 +109,18 @@ import {
 
     .sermon-series {
       font-family: var(--font-heading);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
       text-transform: uppercase;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
     }
 
     .sermon-body {
-      padding: var(--space-5);
+      padding: var(--space-6);
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--space-2);
       flex: 1;
     }
 
@@ -133,16 +134,18 @@ import {
 
     .sermon-date {
       font-family: var(--font-heading);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.04em;
       color: var(--text-secondary);
     }
 
     .sermon-title {
-      font-size: 1.05rem;
-      line-height: 1.35;
-      color: var(--text-primary);
+      font-size: var(--text-card-title);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: var(--tracking-sub);
+      color: var(--text-heading);
     }
 
     .sermon-title a {
@@ -151,15 +154,16 @@ import {
     }
 
     .sermon-title a:hover {
-      color: var(--accent-primary);
+      color: var(--accent-link);
     }
 
     .sermon-summary {
-      font-size: 0.875rem;
-      font-weight: 300;
+      font-size: var(--text-sm);
+      font-weight: 400;
       color: var(--text-secondary);
-      line-height: 1.65;
+      line-height: 1.6;
       flex: 1;
+      margin-top: var(--space-1);
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -167,8 +171,9 @@ import {
     }
 
     .sermon-footer {
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
       padding-top: var(--space-3);
+      margin-top: var(--space-2);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -177,11 +182,15 @@ import {
     }
 
     .sermon-link {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-link);
       text-decoration: none;
       white-space: nowrap;
+    }
+
+    .sermon-link:hover {
+      color: var(--accent-link-hover);
     }
   `]
 })

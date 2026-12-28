@@ -53,14 +53,14 @@ import { ChurchEventItem } from '../models/landing.models';
 
     .event-card {
       padding: 0;
+      border-radius: var(--radius-xl);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+      transition: box-shadow var(--transition-fast);
     }
 
     .event-card:hover {
-      transform: translateY(-2px);
       box-shadow: var(--shadow-md);
     }
 
@@ -74,15 +74,10 @@ import { ChurchEventItem } from '../models/landing.models';
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 320ms ease;
-    }
-
-    .event-card:hover .event-image {
-      transform: scale(1.04);
     }
 
     .event-body {
-      padding: var(--space-5);
+      padding: var(--space-6);
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
@@ -91,18 +86,19 @@ import { ChurchEventItem } from '../models/landing.models';
 
     .event-date {
       font-family: var(--font-heading);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
       text-transform: uppercase;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
     }
 
     .event-title {
-      font-size: 1.15rem;
+      font-size: var(--text-card-title);
       font-weight: 700;
-      line-height: 1.3;
-      color: var(--text-primary);
+      line-height: 1.28;
+      letter-spacing: var(--tracking-sub);
+      color: var(--text-heading);
     }
 
     .event-meta {
@@ -118,9 +114,9 @@ import { ChurchEventItem } from '../models/landing.models';
       display: flex;
       align-items: flex-start;
       gap: var(--space-2);
-      font-size: 0.84rem;
+      font-size: var(--text-sm);
       color: var(--text-secondary);
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     .event-meta svg {
@@ -128,14 +124,14 @@ import { ChurchEventItem } from '../models/landing.models';
       height: 16px;
       flex-shrink: 0;
       margin-top: 2px;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
     }
 
     .event-description {
-      font-size: 0.9rem;
-      font-weight: 300;
+      font-size: var(--text-sm);
+      font-weight: 400;
       color: var(--text-secondary);
-      line-height: 1.65;
+      line-height: 1.6;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;

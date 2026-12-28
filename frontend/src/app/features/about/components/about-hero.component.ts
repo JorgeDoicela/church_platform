@@ -82,9 +82,9 @@ import { AboutHeroContent } from '../models/about.models';
 
     .hero-eyebrow {
       font-family: var(--font-heading);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
+      font-size: var(--text-eyebrow);
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--brand-sky);
     }
@@ -92,19 +92,22 @@ import { AboutHeroContent } from '../models/about.models';
     .hero-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(2rem, 4.4vw, 3.25rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
+      font-size: var(--text-display);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
       color: var(--brand-white);
+      text-wrap: balance;
     }
 
     .hero-subtitle {
       margin: 0;
-      max-width: 660px;
-      font-size: clamp(0.98rem, 1.4vw, 1.08rem);
-      line-height: 1.65;
+      max-width: 58ch;
+      font-size: var(--text-lead);
+      font-weight: 400;
+      line-height: var(--leading-body);
       color: rgba(255, 255, 255, 0.88);
+      text-wrap: balance;
     }
 
     .hero-verse {

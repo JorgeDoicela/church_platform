@@ -45,6 +45,7 @@ describe('GlobalSearchModalComponent', () => {
 
     expect(searchService.isOpen()).toBe(true);
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.gs-quick-link.is-active')).toBeNull();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();

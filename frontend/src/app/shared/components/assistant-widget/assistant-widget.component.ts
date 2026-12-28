@@ -138,6 +138,54 @@ export class AssistantWidgetComponent {
     queueMicrotask(() => this.messageInput()?.nativeElement.focus());
   }
 
+  protected onPanelWheel(event: WheelEvent): void {
+    if (event.ctrlKey) {
+      return;
+    }
+
+    const panel = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    if (!panel) {
+      return;
+    }
+
+    let node: HTMLElement | null =
+      event.target instanceof HTMLElement
+        ? event.target
+        : event.target instanceof Node
+          ? event.target.parentElement
+          : null;
+
+    while (node && node !== panel) {
+      const style = getComputedStyle(node);
+      const canScrollY =
+        (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+        node.scrollHeight > node.clientHeight;
+      const canScrollX =
+        (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+        node.scrollWidth > node.clientWidth;
+
+      if (canScrollY && event.deltaY !== 0) {
+        const atTop = node.scrollTop <= 0;
+        const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+        if ((event.deltaY < 0 && !atTop) || (event.deltaY > 0 && !atBottom)) {
+          return;
+        }
+      }
+
+      if (canScrollX && event.deltaX !== 0) {
+        const atLeft = node.scrollLeft <= 0;
+        const atRight = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1;
+        if ((event.deltaX < 0 && !atLeft) || (event.deltaX > 0 && !atRight)) {
+          return;
+        }
+      }
+
+      node = node.parentElement;
+    }
+
+    event.preventDefault();
+  }
+
   private scrollToLatestMessageStart(): void {
     const container = this.messagesContainer()?.nativeElement;
     const items = this.messageItems();

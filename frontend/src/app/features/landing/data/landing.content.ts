@@ -44,33 +44,29 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
     }
   ],
   involvementTitle: 'Formas de involucrarte',
-  involvementSubtitle: 'Descubre cómo ser parte de nuestra comunidad.',
+  involvementSubtitle: 'Descubre cómo ser parte de nuestra iglesia',
   involvementCards: [
     {
       id: 'inv-visitanos',
-      eyebrow: 'REUNIONES DOMINICALES',
       title: 'Visítanos',
       description: 'Servicios semanales para adorar y crecer juntos en la Palabra.',
       ctaLabel: 'Ver guía y mapa',
       href: '/visitanos',
       route: '/visitanos',
-      icon: 'community',
-      imageUrl: '/images/landing/community/08-auditorio-espaldas-culto.webp',
-      imageAlt: 'Congregación reunida en el auditorio principal escuchando la enseñanza bíblica',
-      imagePosition: 'center 35%'
+      imageUrl: '/images/landing/community/03-auditorio-adoracion-amplio.webp',
+      imageAlt: 'Congregación reunida en adoración en el auditorio de la Iglesia Bautista Soberano Señor',
+      imagePosition: 'center center'
     },
     {
       id: 'inv-comunidad',
-      eyebrow: 'COMUNIDAD Y RECURSOS',
       title: 'Escucha y comparte la Palabra',
       description: 'Explora nuestras series expositivas, notas de estudio y predicaciones recientes.',
       ctaLabel: 'Ver sermones',
       href: '/sermones',
       route: '/sermones',
-      icon: 'globe',
-      imageUrl: '/images/landing/community/07-auditorio-soberano-senor.webp',
-      imageAlt: 'Auditorio de la Iglesia Bautista Soberano Señor reunido durante la predicación semanal',
-      imagePosition: 'center 35%'
+      imageUrl: '/images/landing/sermon-1.webp',
+      imageAlt: 'Biblia abierta iluminada sobre mesa de madera para el estudio y enseñanza de la Palabra',
+      imagePosition: 'center center'
     }
   ],
   featuredSermonEyebrow: 'SERMÓN DESTACADO',
@@ -83,8 +79,8 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
       '«Os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor». Una exposición sobre Lucas 2:4-20, la humildad de la encarnación y las buenas nuevas de gran gozo para todo el pueblo.',
     preacher: 'Pastor Adrián Muñoz',
     preacherRole: 'Pastor',
-    dateLabel: '14 DIC, 2026',
-    scriptureRef: 'LUCAS 2:4-20',
+    dateLabel: '14 dic 2026',
+    scriptureRef: 'Lucas 2:4-20',
     videoEmbedUrl: 'https://www.youtube-nocookie.com/embed/p4GRD8Kw09A?rel=0&modestbranding=1',
     imageUrl: '/images/uploads/sermons/2026/12/la-navidad-es-de-todos-y-por-todos.webp',
     imageAlt: 'La Navidad es de Todos y por Todos — Pastor Adrián Muñoz, Lucas 2:4-20',
@@ -167,8 +163,8 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
         'Un recorrido por las promesas cumplidas en Cristo y la seguridad de acercarnos con confianza al trono de la gracia.',
       preacher: 'Pastor Adrián Muñoz',
       preacherRole: 'Pastor',
-      dateLabel: '29 NOV, 2026',
-      scriptureRef: 'HEBREOS 8:1-13',
+      dateLabel: '29 nov 2026',
+      scriptureRef: 'Hebreos 8:1-13',
       imageUrl: '/images/landing/sermon-1.webp',
       imageAlt: 'Biblia abierta iluminada por luz natural cálida',
       imagePosition: 'center'
@@ -181,8 +177,8 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
         'La suficiencia de la obra intercesora de Cristo y cómo transforma nuestra vida diaria de adoración y servicio.',
       preacher: 'Alex Rodrigo',
       preacherRole: 'Predicador',
-      dateLabel: '22 NOV, 2026',
-      scriptureRef: 'HEBREOS 7:1-19',
+      dateLabel: '22 nov 2026',
+      scriptureRef: 'Hebreos 7:1-19',
       imageUrl: '/images/landing/sermon-2.webp',
       imageAlt: 'Silueta minimalista de una cruz al atardecer',
       imagePosition: 'center'
@@ -195,8 +191,8 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
         'Reflexión sobre el evangelio, el perdón inmerecido y la esperanza viva que sustenta a toda la congregación.',
       preacher: 'Pastor Adrián Muñoz',
       preacherRole: 'Pastor',
-      dateLabel: '15 NOV, 2026',
-      scriptureRef: 'LUCAS 23:33-43',
+      dateLabel: '15 nov 2026',
+      scriptureRef: 'Lucas 23:33-43',
       imageUrl: '/images/landing/sermon-3.webp',
       imageAlt: 'Auditorio congregacional con iluminación cálida tenue',
       imagePosition: 'center'

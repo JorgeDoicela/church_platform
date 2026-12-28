@@ -168,7 +168,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
 
     .theater-container {
       width: 100%;
-      max-width: 1220px;
+      max-width: var(--public-container-max);
       margin-inline: auto;
       display: flex;
       flex-direction: column;
@@ -205,9 +205,10 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
 
     .theater-title {
       margin: 0;
-      font: 800 clamp(1.5rem, 2.8vw, 2.35rem)/1.12 var(--font-heading);
-      letter-spacing: -.025em;
+      font: 700 clamp(1.55rem, 2.8vw, 2.4rem)/1.12 var(--font-heading);
+      letter-spacing: var(--tracking-heading);
       color: var(--brand-white);
+      text-wrap: balance;
     }
 
     .theater-meta {
@@ -223,16 +224,11 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
     .meta-speaker { font-weight: 600; color: var(--brand-white); }
 
     .engagement-section {
-      padding: clamp(2.25rem, 4vw, 3rem) var(--public-section-x);
-    }
-
-    .engagement-section .public-container,
-    .live-archive-section .public-container {
-      max-width: 1220px;
+      padding: clamp(2.5rem, 4.5vw, 3.5rem) var(--public-section-x);
     }
 
     .live-archive-section {
-      padding: clamp(3rem, 5vw, 4.5rem) var(--public-section-x);
+      padding: var(--public-section-y) var(--public-section-x);
     }
   `]
 })

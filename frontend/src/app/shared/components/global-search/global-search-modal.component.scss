@@ -14,8 +14,10 @@
 
 .gs-sheet {
   position: fixed;
+  top: var(--gs-sheet-top, 48px);
   left: 0;
   right: 0;
+  max-height: calc(100dvh - var(--gs-sheet-top, 48px));
   z-index: 960;
   display: flex;
   flex-direction: column;
@@ -129,9 +131,23 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .gs-sheet {
+    bottom: 0;
+    max-height: none;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+
+  .gs-container {
+    flex: 1;
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 640px) {
   .gs-container {
-    padding: var(--space-5) var(--space-4) var(--space-6);
+    padding: var(--space-5) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
     gap: var(--space-5);
   }
 

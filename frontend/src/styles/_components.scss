@@ -1,10 +1,10 @@
 /* Cards */
 .card {
   background-color: var(--surface-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 78%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-5);
+  padding: var(--space-6);
 }
 
 .card-elevated {
@@ -13,15 +13,17 @@
 
 .panel-title {
   margin: 0 0 var(--space-1);
-  font-size: 1.1rem;
+  font-size: var(--text-card-title);
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: var(--tracking-sub);
+  color: var(--text-heading);
 }
 
 .panel-description {
   margin: 0 0 var(--space-4);
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
 }
 
 /* Buttons (Pill shape) */
@@ -30,28 +32,37 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 0.55rem 1.35rem;
+  min-height: 40px;
+  padding: 0.52rem 1.45rem;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 0.875rem;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  letter-spacing: -0.01em;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .btn-sm {
-  padding: 0.35rem 0.9rem;
-  font-size: 0.75rem;
+  min-height: 32px;
+  padding: 0.36rem 0.95rem;
+  font-size: 0.78rem;
 }
 
 @media (max-width: 640px) {
+  .card {
+    padding: var(--space-4);
+  }
+
   .btn {
-    padding: 0.5rem 1.15rem;
+    min-height: 38px;
+    padding: 0.48rem 1.2rem;
     font-size: 0.84rem;
   }
 
   .btn-sm {
-    padding: 0.34rem 0.8rem;
+    min-height: 30px;
+    padding: 0.34rem 0.85rem;
     font-size: 0.74rem;
   }
 }
@@ -59,6 +70,7 @@
 .btn-primary {
   background-color: var(--accent-primary);
   color: var(--accent-on-primary);
+  box-shadow: var(--shadow-cta);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -87,62 +99,67 @@
 }
 
 .btn-outline-light {
-  background-color: transparent;
-  border-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
   color: var(--brand-white);
 }
 
 .btn-outline-light:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.24);
   color: var(--brand-white);
 }
 
 .btn-glass {
   background-color: var(--glass-bg);
-  border-color: var(--glass-border);
+  border-color: transparent;
   color: var(--brand-white);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: var(--glass-shadow);
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn-glass:hover:not(:disabled) {
   background-color: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
   color: var(--brand-white);
   transform: translateY(-1px);
 }
 
 .btn-glass-dark {
-  background-color: var(--glass-dark-bg);
-  border-color: var(--glass-dark-border);
-  color: var(--brand-white);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  background-color: var(--brand-white);
+  border-color: transparent;
+  color: var(--brand-navy);
+  box-shadow: var(--glass-shadow);
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn-glass-dark:hover:not(:disabled) {
-  background-color: var(--glass-dark-bg-hover);
-  border-color: var(--glass-dark-border-hover);
-  color: var(--brand-white);
+  background-color: var(--surface-elevated);
+  color: var(--brand-navy);
   transform: translateY(-1px);
+}
+
+[data-theme='dark'] .btn-glass-dark {
+  background-color: var(--brand-sky);
+  color: var(--brand-navy);
+}
+
+[data-theme='dark'] .btn-glass-dark:hover:not(:disabled) {
+  background-color: var(--brand-sky-hover);
+  color: var(--brand-navy);
 }
 
 .btn-glass-surface {
   background-color: var(--glass-surface-bg);
-  border-color: var(--border-subtle);
+  border-color: transparent;
   color: var(--text-primary);
   backdrop-filter: blur(var(--glass-surface-blur)) saturate(135%);
   -webkit-backdrop-filter: blur(var(--glass-surface-blur)) saturate(135%);
   box-shadow: var(--shadow-sm);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .btn-glass-surface:hover:not(:disabled) {
-  border-color: var(--accent-primary);
   transform: translateY(-1px);
 }
 

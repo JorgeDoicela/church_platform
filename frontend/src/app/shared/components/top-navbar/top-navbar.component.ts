@@ -12,7 +12,7 @@ import {
   signal,
   untracked
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { GlobalSearchService } from '../../search/global-search.service';
 import { TopNavbarAnnouncementComponent } from './top-navbar-announcement.component';
@@ -50,6 +50,7 @@ const BREAKPOINT_WIDTHS: Readonly<Record<NavbarBreakpoint, number>> = {
   standalone: true,
   imports: [
     RouterLink,
+    RouterLinkActive,
     TopNavbarIconComponent,
     TopNavbarAnnouncementComponent,
     TopNavbarItemComponent,
@@ -63,6 +64,7 @@ const BREAKPOINT_WIDTHS: Readonly<Record<NavbarBreakpoint, number>> = {
     '[class.host-sticky]': 'behavior() === "sticky" || behavior() === "smart-hide"',
     '[class.host-fixed]': 'behavior() === "fixed"',
     '[class.is-mobile]': 'isMobileViewport()',
+    '[class.is-menu-open]': 'mobileMenuOpen()',
     '[class.is-search-open]': 'globalSearch.isOpen()',
     '(document:keydown.escape)': 'onEscape()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)'
@@ -178,23 +180,6 @@ export class TopNavbarComponent {
 
   protected readonly isMonochromeLightLogo = computed<boolean>(
     () => Boolean(this.brand()?.monochromeLogo) && !this.isDarkSurface()
-  );
-
-  protected readonly resolvedDrawerLogoUrl = computed<string | null>(() => {
-    const brandConfig = this.brand();
-    if (!brandConfig) {
-      return null;
-    }
-    if (brandConfig.monochromeLogo) {
-      return brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null;
-    }
-    return this.theme() === 'dark'
-      ? (brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null)
-      : (brandConfig.logoLightUrl ?? brandConfig.logoUrl ?? brandConfig.logoDarkUrl ?? null);
-  });
-
-  protected readonly isDrawerMonochromeLightLogo = computed<boolean>(
-    () => Boolean(this.brand()?.monochromeLogo) && this.theme() !== 'dark'
   );
 
   protected readonly isHidden = computed(
@@ -435,12 +420,18 @@ export class TopNavbarComponent {
 
   protected toggleUserMenu(): void {
     this.openGroupId.set(null);
+    if (this.globalSearch.isOpen()) {
+      this.globalSearch.close();
+    }
     this.userMenuOpen.update((open) => !open);
   }
 
   protected toggleMobileMenu(): void {
     this.openGroupId.set(null);
     this.userMenuOpen.set(false);
+    if (!this.mobileMenuOpen() && this.globalSearch.isOpen()) {
+      this.globalSearch.close();
+    }
     this.setMobileMenu(!this.mobileMenuOpen());
   }
 

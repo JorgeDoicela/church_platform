@@ -237,16 +237,19 @@ import {
     }
 
     .detail-title {
-      font-size: clamp(1.55rem, 3vw, 2.25rem);
-      color: var(--text-primary);
-      line-height: 1.25;
+      font-size: var(--text-section);
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
+      text-wrap: balance;
     }
 
     .detail-summary {
       color: var(--text-secondary);
-      line-height: 1.75;
-      font-size: 1rem;
-      max-width: 78ch;
+      line-height: var(--leading-body);
+      font-size: var(--text-lead);
+      max-width: 72ch;
     }
 
     .detail-meta-bar {

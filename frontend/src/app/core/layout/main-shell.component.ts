@@ -165,12 +165,14 @@ interface NavItem {
     }
 
     .nav-link {
+      font-family: var(--font-heading);
       color: var(--text-muted-on-dark);
       text-decoration: none;
-      padding: var(--space-2) var(--space-4);
+      padding: 0.52rem var(--space-4);
       border-radius: var(--radius-pill);
-      font-size: 0.9rem;
+      font-size: 0.875rem;
       font-weight: 500;
+      letter-spacing: -0.01em;
       transition: background-color var(--transition-fast), color var(--transition-fast);
     }
 
@@ -223,7 +225,7 @@ interface NavItem {
     }
 
     .content {
-      padding: var(--space-6);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
       width: 100%;
       min-width: 0;
     }

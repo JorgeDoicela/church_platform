@@ -61,7 +61,7 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
 
     .visit-container {
       width: 100%;
-      max-width: 1220px;
+      max-width: var(--public-container-max);
       margin-inline: auto;
     }
 
@@ -102,25 +102,26 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
 
     .hero-kicker {
       font-family: var(--font-heading);
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
+      font-size: var(--text-eyebrow);
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--brand-gold);
     }
 
     .hero-title {
-      font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+      font-size: var(--text-display);
       font-weight: 700;
-      line-height: 1.06;
-      letter-spacing: -0.025em;
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
       color: var(--brand-white);
+      text-wrap: balance;
     }
 
     .hero-subtitle {
-      font-size: clamp(1rem, 1.15vw, 1.12rem);
-      font-weight: 300;
-      line-height: 1.65;
+      font-size: var(--text-lead);
+      font-weight: 400;
+      line-height: var(--leading-body);
       color: rgba(255, 255, 255, 0.86);
       max-width: 48ch;
     }

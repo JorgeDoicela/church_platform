@@ -20,33 +20,6 @@ import { HeroShowcase } from '../models/landing.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero" aria-labelledby="landing-hero-title">
-      <div class="hero-media" aria-hidden="true">
-        <img
-          class="hero-poster"
-          [src]="hero().posterUrl"
-          [alt]="hero().videoAlt"
-          fetchpriority="high"
-          decoding="async" />
-
-        <video
-          #heroVideo
-          class="hero-video"
-          [class.is-ready]="videoReady()"
-          [src]="hero().videoUrl"
-          [poster]="hero().posterUrl"
-          autoplay
-          muted
-          playsinline
-          preload="auto"
-          (canplay)="videoReady.set(true)"
-          (playing)="onVideoPlaying()"
-          (pause)="isPlaying.set(false)"
-          (ended)="onVideoEnded()">
-        </video>
-
-        <div class="hero-fade"></div>
-      </div>
-
       <header class="hero-header">
         <p class="hero-eyebrow">{{ hero().eyebrow }}</p>
         <h1 id="landing-hero-title" class="hero-title">
@@ -80,6 +53,33 @@ import { HeroShowcase } from '../models/landing.models';
           }
         </div>
       </header>
+
+      <div class="hero-media" aria-hidden="true">
+        <img
+          class="hero-poster"
+          [src]="hero().posterUrl"
+          [alt]="hero().videoAlt"
+          fetchpriority="high"
+          decoding="async" />
+
+        <video
+          #heroVideo
+          class="hero-video"
+          [class.is-ready]="videoReady()"
+          [src]="hero().videoUrl"
+          [poster]="hero().posterUrl"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          (canplay)="videoReady.set(true)"
+          (playing)="onVideoPlaying()"
+          (pause)="isPlaying.set(false)"
+          (ended)="onVideoEnded()">
+        </video>
+
+        <div class="hero-fade"></div>
+      </div>
 
       <button
         type="button"

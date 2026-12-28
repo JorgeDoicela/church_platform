@@ -245,14 +245,30 @@ describe('TopNavbarComponent', () => {
       }
     ];
     fixture.componentRef.setInput('actions', actions);
+    fixture.componentRef.setInput('theme', 'light');
     fixture.detectChanges();
 
     expect(searchService.isOpen()).toBe(false);
     const searchBtn = fixture.nativeElement.querySelector('button[aria-label="Buscar"]') as HTMLButtonElement;
+    const themeBtn = fixture.nativeElement.querySelector('.theme-toggle-btn') as HTMLButtonElement;
     expect(searchBtn).toBeTruthy();
+    expect(searchBtn.classList.contains('is-active')).toBe(false);
 
     searchBtn.click();
+    fixture.detectChanges();
     expect(searchService.isOpen()).toBe(true);
-    searchService.close();
+    expect(searchBtn.classList.contains('is-active')).toBe(true);
+    expect(searchBtn.getAttribute('aria-expanded')).toBe('true');
+
+    themeBtn.click();
+    fixture.detectChanges();
+    expect(searchService.isOpen()).toBe(true);
+    expect(searchBtn.classList.contains('is-active')).toBe(true);
+
+    const menuToggle = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
+    menuToggle.click();
+    fixture.detectChanges();
+    expect(searchService.isOpen()).toBe(false);
+    expect(searchBtn.classList.contains('is-active')).toBe(false);
   });
 });

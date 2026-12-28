@@ -4,6 +4,7 @@
   --brand-navy: #040f26;
   --brand-navy-rgb: 4, 15, 38;
   --brand-sky: #73c6f0;
+  --brand-sky-hover: #5ab6e6;
   --brand-gold: #d9b158;
   --brand-white: #ffffff;
 
@@ -19,18 +20,24 @@
   --border-strong: #bcc9dc;
 
   --text-primary: var(--brand-navy);
+  --text-heading: #071e46;
   --text-secondary: #4a5970;
   --text-on-dark: #ffffff;
   --text-muted-on-dark: #b9cde6;
 
-  --accent-primary: var(--brand-navy);
-  --accent-primary-hover: #0c214a;
+  --accent-primary: #071e46;
+  --accent-primary-hover: #0e2f69;
   --accent-on-primary: #ffffff;
   --accent-sky: #73c6f0;
   --accent-soft: #e8f6fd;
   --accent-gold: #d9b158;
   --accent-gold-hover: #c99e42;
   --accent-gold-soft: #fbf4e4;
+  --accent-gold-text: #986c18;
+  --accent-gold-gradient: linear-gradient(135deg, #986c18 0%, #cf9d36 52%, #a6781c 100%);
+  --accent-eyebrow: #0e2d61;
+  --accent-link: #164480;
+  --accent-link-hover: #0b2554;
 
   --status-live: #df4a5d;
   --status-success-bg: #e7f6ee;
@@ -42,11 +49,31 @@
   --status-info-bg: #e8f6fd;
   --status-info-text: var(--brand-navy);
 
-  /* Typography */
+  /* Typography Scale (Editorial System) */
   --font-heading: 'Montserrat Variable', 'Montserrat', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-script: 'Pinyon Script', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-display: clamp(2.15rem, 4.1vw, 3.5rem);
+  --text-section: clamp(1.85rem, 3.2vw, 2.75rem);
+  --text-subsection: clamp(1.35rem, 2.1vw, 1.85rem);
+  --text-page-title: clamp(1.5rem, 2.1vw, 1.85rem);
+  --text-card-title: clamp(1.06rem, 1.3vw, 1.22rem);
+  --text-lead: clamp(0.98rem, 1.18vw, 1.12rem);
+  --text-eyebrow: clamp(0.8rem, 0.95vw, 0.875rem);
+  --text-body: 0.9375rem;
+  --text-sm: 0.84rem;
+  --text-xs: 0.75rem;
+
+  --tracking-display: -0.034em;
+  --tracking-heading: -0.028em;
+  --tracking-sub: -0.015em;
+  --tracking-eyebrow: 0.04em;
+
+  --leading-display: 1.06;
+  --leading-heading: 1.12;
+  --leading-body: 1.62;
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -56,15 +83,20 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
 
-  /* Public Layout */
+  /* Public & App Layout */
   --public-navbar-height: 48px;
   --public-navbar-max: calc(1220px + 2 * var(--public-section-x));
   --public-navbar-x: var(--public-section-x);
   --public-container-max: 1580px;
   --public-container-wide: 1720px;
-  --public-section-y: clamp(3.5rem, 6vw, 5.5rem);
-  --public-section-x: clamp(1.25rem, 2.5vw, 2.5rem);
+  --public-reading-max: 760px;
+  --public-section-y: clamp(4.25rem, 7.5vw, 6.5rem);
+  --public-section-x: clamp(1.25rem, 3vw, 2.5rem);
+  --public-header-gap: clamp(2.25rem, 4vw, 3.25rem);
 
   /* Radii & Shadows */
   --radius-sm: 0.5rem;
@@ -72,8 +104,10 @@
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
   --radius-pill: 9999px;
-  --shadow-sm: 0 4px 16px rgba(var(--brand-navy-rgb), 0.06);
-  --shadow-md: 0 16px 36px rgba(var(--brand-navy-rgb), 0.12);
+  --shadow-sm: 0 4px 18px rgba(var(--brand-navy-rgb), 0.06);
+  --shadow-md: 0 18px 40px rgba(var(--brand-navy-rgb), 0.12);
+  --shadow-elevated: 0 24px 52px rgba(var(--brand-navy-rgb), 0.16);
+  --shadow-cta: 0 6px 18px rgba(7, 30, 70, 0.22);
 
   /* Motion */
   --transition-fast: 180ms ease;
@@ -116,6 +150,7 @@
   --border-strong: #38383f;
 
   --text-primary: #f4f4f5;
+  --text-heading: #f4f4f5;
   --text-secondary: #a1a1aa;
   --text-on-dark: #f4f4f5;
   --text-muted-on-dark: #a1a1aa;
@@ -125,6 +160,11 @@
   --accent-on-primary: #0d0d0f;
   --accent-soft: rgba(115, 198, 240, 0.14);
   --accent-gold-soft: rgba(217, 177, 88, 0.16);
+  --accent-gold-text: var(--brand-gold);
+  --accent-gold-gradient: linear-gradient(135deg, #f5dca0 0%, var(--brand-gold) 55%, #e8c674 100%);
+  --accent-eyebrow: var(--brand-sky);
+  --accent-link: var(--brand-sky);
+  --accent-link-hover: var(--brand-white);
 
   --status-live: #f06576;
   --status-success-bg: rgba(34, 160, 95, 0.18);
@@ -136,8 +176,10 @@
   --status-info-bg: rgba(115, 198, 240, 0.16);
   --status-info-text: #a5dcf7;
 
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.62);
+  --shadow-elevated: 0 24px 52px rgba(0, 0, 0, 0.72);
+  --shadow-cta: none;
 
   --scrollbar-thumb: rgba(255, 255, 255, 0.18);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
