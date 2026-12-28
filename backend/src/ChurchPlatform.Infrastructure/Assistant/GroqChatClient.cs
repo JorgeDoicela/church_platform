@@ -36,8 +36,8 @@ public sealed class GroqChatClient(
             return AssistantProviderResponse.Failure(AssistantProviderFailureReason.NotConfigured);
         }
 
-        var model = string.IsNullOrWhiteSpace(_options.Model) ? "llama-3.1-8b-instant" : _options.Model.Trim();
-        var maxTokens = Math.Clamp(_options.MaxCompletionTokens, 64, 1024);
+        var model = string.IsNullOrWhiteSpace(_options.Model) ? "openai/gpt-oss-20b" : _options.Model.Trim();
+        var maxTokens = Math.Clamp(_options.MaxCompletionTokens, 64, 2048);
         var temperature = Math.Clamp(_options.Temperature, 0.0, 1.0);
 
         var payload = new GroqChatCompletionRequest(

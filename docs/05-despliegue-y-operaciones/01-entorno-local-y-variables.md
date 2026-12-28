@@ -54,8 +54,8 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `BroadcastingAnalytics:DailySalt` | `string` | `""` | No | Sal secreta utilizada junto a la fecha UTC para derivar `session_hash` anónimo en telemetría web (sin almacenar IPs). |
 | `Groq:ApiKey` | `string` | `""` | No | Clave de API de Groq para el asistente virtual público (`POST /api/public/assistant/chat`). Se guarda en `dotnet user-secrets` en local y en `/etc/church_platform/appsettings.Production.json` en producción. |
 | `Groq:BaseUrl` | `string` | `https://api.groq.com/openai/v1/` | No | URL base compatible con OpenAI para el endpoint `chat/completions` de Groq. |
-| `Groq:Model` | `string` | `llama-3.1-8b-instant` | No | Modelo de Groq utilizado para generar respuestas del asistente virtual. |
-| `Groq:MaxCompletionTokens` | `int` | `450` | No | Límite máximo de tokens de salida por respuesta del asistente (acotado entre `64` y `1024`). |
+| `Groq:Model` | `string` | `openai/gpt-oss-20b` | No | Modelo de Groq utilizado para generar respuestas del asistente virtual. |
+| `Groq:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens de salida por respuesta del asistente (acotado entre `64` y `2048`). |
 | `Groq:Temperature` | `double` | `0.3` | No | Temperatura de generación (acotada entre `0.0` y `1.0`). |
 | `Groq:TimeoutSeconds` | `int` | `15` | No | Timeout HTTP en segundos hacia Groq (acotado entre `5` y `45`). |
 
