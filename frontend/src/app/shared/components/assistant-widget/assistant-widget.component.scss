@@ -96,19 +96,18 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: center;
+  gap: var(--space-6);
+  padding-bottom: var(--space-4);
 }
 
 .assistant-greeting {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-3);
+  padding: 0 var(--space-3);
 }
 
 .assistant-logo {
