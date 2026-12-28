@@ -48,6 +48,7 @@
           <div class="assistant-thread">
             @for (msg of assistant.messages(); track msg.id) {
               <article
+                #messageItem
                 class="assistant-bubble"
                 [class.assistant-bubble-user]="msg.role === 'user'"
                 [class.assistant-bubble-bot]="msg.role === 'assistant'"

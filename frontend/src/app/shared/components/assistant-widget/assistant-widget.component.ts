@@ -6,7 +6,8 @@ import {
   effect,
   inject,
   signal,
-  viewChild
+  viewChild,
+  viewChildren
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -35,15 +36,25 @@ export class AssistantWidgetComponent {
   protected readonly draft = signal('');
 
   private readonly messagesContainer = viewChild<ElementRef<HTMLElement>>('messagesContainer');
+  private readonly messageItems = viewChildren<ElementRef<HTMLElement>>('messageItem');
   private readonly messageInput = viewChild<ElementRef<HTMLTextAreaElement>>('messageInput');
 
   constructor() {
     effect(() => {
-      const count = this.assistant.messages().length;
+      const messages = this.assistant.messages();
       const sending = this.assistant.isSending();
-      if (this.isOpen() && (count > 0 || sending)) {
-        queueMicrotask(() => this.scrollToBottom());
+      if (!this.isOpen() || (messages.length === 0 && !sending)) {
+        return;
       }
+
+      const lastMessage = messages[messages.length - 1];
+      requestAnimationFrame(() => {
+        if (!sending && lastMessage?.role === 'assistant') {
+          this.scrollToLatestMessageStart();
+        } else {
+          this.scrollToBottom();
+        }
+      });
     });
   }
 
@@ -110,10 +121,24 @@ export class AssistantWidgetComponent {
     queueMicrotask(() => this.messageInput()?.nativeElement.focus());
   }
 
+  private scrollToLatestMessageStart(): void {
+    const container = this.messagesContainer()?.nativeElement;
+    const items = this.messageItems();
+    const latestEl = items[items.length - 1]?.nativeElement;
+    if (!container || !latestEl) {
+      return;
+    }
+
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = latestEl.getBoundingClientRect();
+    const topOffset = Math.max(0, container.scrollTop + (targetRect.top - containerRect.top) - 8);
+    container.scrollTo({ top: topOffset, behavior: 'smooth' });
+  }
+
   private scrollToBottom(): void {
     const el = this.messagesContainer()?.nativeElement;
     if (el) {
-      el.scrollTop = el.scrollHeight;
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }
   }
 }
