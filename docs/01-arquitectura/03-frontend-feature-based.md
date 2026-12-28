@@ -40,13 +40,16 @@ frontend/src/app/
     ├── live/                        # Visor público de transmisiones, archivo y oraciones en /envivo y /envivo/:slug
     ├── sermons/                     # Catálogo público de sermones y visor de detalle en /sermones y /sermones/:slug
     ├── visit/                       # Guía pública de primera visita, horarios y mapa dual en /visitanos
+    ├── about/                       # Identidad institucional, historia, pastor, misión, visión y fe en /conocenos
+    ├── donations/                   # Página pública de transferencia bancaria, QR, fondos y FAQs en /donaciones
     ├── auth/                        # Flujo de acceso y recuperación de contraseña en /auth/*
     ├── security/                    # Gestión de Passkeys / biometría en /security
     ├── forbidden/                   # Pantalla 403 en /forbidden
     ├── communications/              # Ministerio de Comunicación en /communications
     ├── broadcasting/                # Consola de transmisiones, analíticas SVG y oraciones en /broadcasting
     ├── sermons-admin/               # Consola administrativa de sermones y series en /sermons
-    └── schedules-admin/             # Consola administrativa de horarios semanales en /schedules
+    ├── schedules-admin/             # Consola administrativa de horarios semanales en /schedules
+    └── donations-admin/             # Consola administrativa de Tesorería y Donaciones en /donations
 ```
 
 ## 3. Mapa Maestro de Rutas (`app.routes.ts`)
@@ -59,12 +62,15 @@ Definido en [app.routes.ts](../../frontend/src/app/app.routes.ts):
 | `/envivo`, `/envivo/:slug` | Público (`TopNavbar`) | Ninguno | Público | `features/live` |
 | `/sermones`, `/sermones/:slug` | Público (`TopNavbar`) | Ninguno | Público | `features/sermons` |
 | `/visitanos` | Público (`TopNavbar`) | Ninguno | Público | `features/visit` |
+| `/conocenos` | Público (`TopNavbar`) | Ninguno | Público | `features/about` |
+| `/donaciones` | Público (`TopNavbar`) | Ninguno | Público | `features/donations` |
 | `/auth/login`, `/auth/forgot-password`, `/auth/reset-password` | Standalone | Ninguno | Público | `features/auth` |
 | `/forbidden` | Standalone | Ninguno | Público | `features/forbidden` |
 | `/communications` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `communications:projects:read` o `communications:tasks:read` | `features/communications` |
 | `/broadcasting` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `lives:read`, `lives:manage` o `analytics:read` | `features/broadcasting` |
 | `/sermons` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `sermons:catalog:read` o `sermons:catalog:manage` | `features/sermons-admin` |
 | `/schedules` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `schedules:catalog:read` o `schedules:catalog:manage` | `features/schedules-admin` |
+| `/donations` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `donations:catalog:read` o `donations:catalog:manage` | `features/donations-admin` |
 | `/security` | `MainShellComponent` (lazy) | `authGuard` | Usuario autenticado | `features/security` |
 | `**` | Redirección | — | Redirige a `/` | — |
 

@@ -4,6 +4,24 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { ThemeService } from './core/services/theme.service';
 import { AssistantWidgetComponent } from './shared/components/assistant-widget/assistant-widget.component';
+import { GlobalSearchModalComponent } from './shared/components/global-search/global-search-modal.component';
+
+function isPublicSiteRoute(url: string): boolean {
+  const path = url.split(/[?#]/)[0] || '/';
+  return (
+    path === '/' ||
+    path === '/conocenos' ||
+    path.startsWith('/conocenos/') ||
+    path === '/sermones' ||
+    path.startsWith('/sermones/') ||
+    path === '/visitanos' ||
+    path.startsWith('/visitanos/') ||
+    path === '/envivo' ||
+    path.startsWith('/envivo/') ||
+    path === '/donaciones' ||
+    path.startsWith('/donaciones/')
+  );
+}
 
 function isPublicAssistantRoute(url: string): boolean {
   const path = url.split(/[?#]/)[0] || '/';
@@ -21,10 +39,13 @@ function isPublicAssistantRoute(url: string): boolean {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AssistantWidgetComponent],
+  imports: [RouterOutlet, AssistantWidgetComponent, GlobalSearchModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <router-outlet />
+    @if (showPublicSearch()) {
+      <app-global-search-modal />
+    }
     @if (showPublicAssistant()) {
       @defer (on idle) {
         <app-assistant-widget />
@@ -47,4 +68,5 @@ export class App {
   );
 
   protected readonly showPublicAssistant = computed(() => isPublicAssistantRoute(this.currentUrl()));
+  protected readonly showPublicSearch = computed(() => isPublicSiteRoute(this.currentUrl()));
 }

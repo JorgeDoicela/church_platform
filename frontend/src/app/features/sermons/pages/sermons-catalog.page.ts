@@ -334,14 +334,38 @@ export class SermonsCatalogPageComponent implements OnInit {
       });
 
     this.titleService.setTitle('Sermones · IBSS');
-    const qp = this.route.snapshot.queryParamMap;
-    this.selectedSeries.set(qp.get('series'));
-    this.selectedSpeaker.set(qp.get('speaker') ?? '');
-    this.selectedBibleBook.set(qp.get('bibleBook') ?? '');
-    this.selectedTag.set(qp.get('tag'));
-    this.searchTerm.set(qp.get('search') ?? '');
-    const initialPage = Number(qp.get('page') ?? '1');
-    this.page.set(Number.isFinite(initialPage) && initialPage > 0 ? initialPage : 1);
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((qp) => {
+        const nextSeries = qp.get('series');
+        const nextSpeaker = qp.get('speaker') ?? '';
+        const nextBibleBook = qp.get('bibleBook') ?? '';
+        const nextTag = qp.get('tag');
+        const nextSearch = qp.get('search') ?? '';
+        const parsedPage = Number(qp.get('page') ?? '1');
+        const nextPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+        const changed =
+          this.selectedSeries() !== nextSeries ||
+          this.selectedSpeaker() !== nextSpeaker ||
+          this.selectedBibleBook() !== nextBibleBook ||
+          this.selectedTag() !== nextTag ||
+          this.searchTerm() !== nextSearch ||
+          this.page() !== nextPage;
+
+        if (!changed && !this.loading()) {
+          return;
+        }
+
+        this.selectedSeries.set(nextSeries);
+        this.selectedSpeaker.set(nextSpeaker);
+        this.selectedBibleBook.set(nextBibleBook);
+        this.selectedTag.set(nextTag);
+        this.searchTerm.set(nextSearch);
+        this.page.set(nextPage);
+        this.loadCatalog();
+      });
 
     this.api.getFeatured(3).subscribe({
       next: (res) => {
@@ -361,7 +385,6 @@ export class SermonsCatalogPageComponent implements OnInit {
       },
       error: () => this.showcaseSermons.set([])
     });
-    this.loadCatalog();
   }
 
   protected onBillboardSeriesSelected(slug: string): void {

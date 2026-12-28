@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { GlobalSearchService } from '../../search/global-search.service';
 import { TopNavbarAnnouncementComponent } from './top-navbar-announcement.component';
 import { TopNavbarItemComponent } from './top-navbar-item.component';
 import { TopNavbarSearchComponent } from './top-navbar-search.component';
@@ -62,6 +63,7 @@ const BREAKPOINT_WIDTHS: Readonly<Record<NavbarBreakpoint, number>> = {
     '[class.host-sticky]': 'behavior() === "sticky" || behavior() === "smart-hide"',
     '[class.host-fixed]': 'behavior() === "fixed"',
     '[class.is-mobile]': 'isMobileViewport()',
+    '[class.is-search-open]': 'globalSearch.isOpen()',
     '(document:keydown.escape)': 'onEscape()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)'
   }
@@ -71,6 +73,7 @@ export class TopNavbarComponent {
   private readonly document = inject(DOCUMENT);
   private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router, { optional: true });
+  protected readonly globalSearch = inject(GlobalSearchService);
 
   readonly brand = input<NavbarBrand | null>(null);
   readonly items = input<readonly NavbarItem[]>([]);
@@ -202,7 +205,8 @@ export class TopNavbarComponent {
       !this.focusInside() &&
       !this.mobileMenuOpen() &&
       this.openGroupId() === null &&
-      !this.userMenuOpen()
+      !this.userMenuOpen() &&
+      !this.globalSearch.isOpen()
   );
 
   constructor() {
@@ -487,6 +491,10 @@ export class TopNavbarComponent {
     if (action.disabled) {
       event.preventDefault();
       return;
+    }
+    if (action.id === 'search' && action.kind === 'action') {
+      this.closeAllMenus();
+      this.globalSearch.toggle();
     }
     this.actionSelected.emit(action);
     if (closeMobile) {

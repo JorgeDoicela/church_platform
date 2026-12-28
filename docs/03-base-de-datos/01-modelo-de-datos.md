@@ -298,8 +298,8 @@ Configurado en [SermonsConfigurations.cs](../../backend/src/ChurchPlatform.Infra
 
 | Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
 | :--- | :--- | :--- | :--- |
-| `sermons.sermon_series` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, Status, DisplayOrder)` | `SetNull` hacia `sermons.SeriesId`; `Status` `varchar(24)` |
-| `sermons.sermons` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(Status, PreachedOn)`, `(MinistryId, Status, PreachedOn)`, `(SeriesId, Status, PreachedOn)`, `(Status, IsFeatured)`, `GIN (TagsJson)` | `SetNull` desde `sermon_series`; `TagsJson` en `jsonb`; `NotesMarkdown` hasta `24000` chars |
+| `sermons.sermon_series` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, Status, DisplayOrder)`, `GIN (immutable_unaccent(lower(Title)) gin_trgm_ops)` | `SetNull` hacia `sermons.SeriesId`; `Status` `varchar(24)` |
+| `sermons.sermons` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(Status, PreachedOn)`, `(MinistryId, Status, PreachedOn)`, `(SeriesId, Status, PreachedOn)`, `(Status, IsFeatured)`, `GIN (TagsJson)`, `GIN (search_tsv)` (`spanish` + `immutable_unaccent`), `GIN (title gin_trgm_ops)`, `GIN (meta gin_trgm_ops)` | `SetNull` desde `sermon_series`; `TagsJson` en `jsonb`; `NotesMarkdown` hasta `24000` chars |
 
 ### 2.5 Schema `schedules`
 
@@ -327,6 +327,9 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 8 | `20261224174905_AddPasswordResetTokens` | Tabla `identity.password_reset_tokens` e índices (`TokenHash` único, `UserId`, `ExpiresAtUtc`) para restablecimiento de contraseña. |
 | 9 | `20261224175243_AddUserUsername` | Columna `Username` (`varchar(100)`) e índice único `IX_users_Username` en `identity.users` con backfill SQL desde `Email`. |
 | 10 | `20261226042951_RemoveEphemeralMediaAndAddPerformanceIndexes` | Eliminación de `communications.media_jobs` y `communications.media_assets`; índices GIN en `sermons.TagsJson` y compuestos en `live_broadcasts (Status, EndedAtUtc)`, `broadcast_metric_snapshots (BroadcastId, CapturedAtUtc)` y `broadcast_engagement_events (BroadcastId, OccurredAtUtc)`. |
+| 11 | `20261228173223_AddAssistantConversations` | Schema `assistant` con `assistant_conversations` y `assistant_messages`. |
+| 12 | `20261228182035_AddDonationsModule` | Schema `donations` con `donation_channels`, `donation_funds` y `donation_faqs`. |
+| 13 | `20261228193000_AddPublicSearchIndexes` | Extensiones PostgreSQL `unaccent` y `pg_trgm`, función `public.immutable_unaccent(text)` e índices GIN (`ix_sermons_search_tsv`, `ix_sermons_search_title_trgm`, `ix_sermons_search_meta_trgm`, `ix_sermon_series_title_trgm`) para búsqueda global en español tolerante a tildes y errores tipográficos. |
 
 ### Comandos de Generación y Aplicación
 

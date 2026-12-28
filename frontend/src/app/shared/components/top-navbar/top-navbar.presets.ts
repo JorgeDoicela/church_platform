@@ -54,7 +54,7 @@ export const PUBLIC_USER_MENU_ITEMS: readonly NavbarUserMenuItem[] = [
 export function buildPublicNavbarItems(hasLiveNow = false): readonly NavbarItem[] {
   return [
     { id: 'home', kind: 'route', label: 'Inicio', route: '/', exact: true },
-    { id: 'conocenos', kind: 'action', label: 'Conócenos' },
+    { id: 'conocenos', kind: 'route', label: 'Conócenos', route: '/conocenos' },
     { id: 'sermones', kind: 'route', label: 'Sermones', route: '/sermones' },
     { id: 'visitanos', kind: 'route', label: 'Visítanos', route: '/visitanos' },
     {
@@ -64,7 +64,7 @@ export function buildPublicNavbarItems(hasLiveNow = false): readonly NavbarItem[
       route: '/envivo',
       indicator: hasLiveNow ? 'live' : 'none'
     },
-    { id: 'donaciones', kind: 'action', label: 'Donaciones' }
+    { id: 'donaciones', kind: 'route', label: 'Donaciones', route: '/donaciones' }
   ];
 }
 

@@ -29,6 +29,14 @@ Implementados en [PublicSermonsController.cs](../../backend/src/ChurchPlatform.A
 > [!NOTE]
 > Los endpoints públicos `GET` utilizan la política `OutputCachePolicies.PublicSermons` (`public-sermons`), invalidada automáticamente mediante `IOutputCacheStore.EvictByTagAsync` en todas las mutaciones de `SermonsController` y `SermonSeriesController`.
 
+### 2.1 Búsqueda Global Pública (`/api/public/search`)
+
+Implementada en [PublicSearchController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Search/PublicSearchController.cs) (`[AllowAnonymous]`) sobre [PublicSearchService.cs](../../backend/src/ChurchPlatform.Application/Search/Services/PublicSearchService.cs) y [PublicSearchRepository.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Repositories/PublicSearchRepository.cs):
+
+| Método | Ruta | Protección | Descripción | Códigos HTTP |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/public/search?q=&limit=8` | Anónimo · `OutputCache` (`60 s`, `VaryByQuery("q", "limit")`, tag `public-sermons`) · Rate Limit `public-search` (90/min) | Búsqueda híbrida en PostgreSQL 17 sobre sermones publicados combinando Full-Text Search en español (`to_tsvector('spanish', immutable_unaccent(...))` con pesos A/B/C), coincidencia por prefijo (`:*`), similitud por trigramas (`pg_trgm` `word_similarity`) y subcadena normalizada. `q` requiere mínimo 2 y máximo 120 caracteres; `limit` se acota a `[1, 20]`. Devuelve `{ query, totalSermons, sermons }`. | `200`, `400`, `429` |
+
 ## 3. Endpoints Administrativos RBAC
 
 Todos los endpoints administrativos están acotados por `ministryId` y protegidos con `[HasPermission]`.

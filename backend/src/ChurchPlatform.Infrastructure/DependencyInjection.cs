@@ -49,12 +49,17 @@ public static class DependencyInjection
         services.AddScoped<IMinistryRepository, MinistryRepository>();
         services.AddScoped<IMediaProjectRepository, MediaProjectRepository>();
         services.AddScoped<ICoordinationTaskRepository, CoordinationTaskRepository>();
+        services.AddScoped<IFeaturedQuoteRepository, FeaturedQuoteRepository>();
         services.AddScoped<ILiveBroadcastRepository, LiveBroadcastRepository>();
         services.AddScoped<IBroadcastAnalyticsRepository, BroadcastAnalyticsRepository>();
         services.AddScoped<IBroadcastPrayerRepository, BroadcastPrayerRepository>();
         services.AddScoped<ISermonRepository, SermonRepository>();
         services.AddScoped<ISermonSeriesRepository, SermonSeriesRepository>();
+        services.AddScoped<IPublicSearchRepository, PublicSearchRepository>();
         services.AddScoped<IServiceScheduleRepository, ServiceScheduleRepository>();
+        services.AddScoped<IDonationChannelRepository, DonationChannelRepository>();
+        services.AddScoped<IDonationFundRepository, DonationFundRepository>();
+        services.AddScoped<IDonationFaqRepository, DonationFaqRepository>();
         services.AddScoped<IAssistantConversationRepository, AssistantConversationRepository>();
         services.AddScoped<IAssistantContextProvider, CachedAssistantContextProvider>();
         services.AddSingleton<IAssistantChatClient, GroqChatClient>();

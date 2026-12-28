@@ -5,4 +5,7 @@ public static class OutputCachePolicies
     public const string PublicSchedules = "public-schedules";
     public const string PublicSermons = "public-sermons";
     public const string PublicBroadcasts = "public-broadcasts";
+    public const string PublicDonations = "public-donations";
+    public const string PublicFeaturedQuote = "public-featured-quote";
+    public const string PublicSearch = "public-search";
 }

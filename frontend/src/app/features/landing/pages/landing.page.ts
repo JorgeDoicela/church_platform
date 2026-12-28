@@ -70,6 +70,14 @@ interface PublicArchivePayload {
   readonly items: readonly PublicBroadcastSummary[];
 }
 
+interface PublicFeaturedQuotePayload {
+  readonly id: string;
+  readonly heading: string;
+  readonly quoteText: string;
+  readonly attribution: string;
+  readonly updatedAtUtc: string;
+}
+
 @Component({
   selector: 'app-landing-page',
   standalone: true,
@@ -139,9 +147,10 @@ interface PublicArchivePayload {
       </section>
 
       <app-quote-banner
+        [heading]="content().quoteHeading"
         [quoteText]="content().quoteText"
         [attribution]="content().quoteAttribution"
-        [backgroundUrl]="content().quoteBackgroundUrl" />
+        [cards]="content().quoteCards" />
 
       <section id="eventos" class="public-section public-section-tinted" aria-labelledby="events-heading">
         <div class="public-container stack-lg">
@@ -217,6 +226,26 @@ export class LandingPageComponent implements OnInit {
         // Keep default fallback content if schedules API is unavailable
       }
     });
+
+    this.http
+      .get<PublicFeaturedQuotePayload | null>(`${environment.apiBaseUrl}/public/featured-quote`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (quote) => {
+          if (!quote || !quote.quoteText) {
+            return;
+          }
+          this.content.update((current) => ({
+            ...current,
+            quoteHeading: quote.heading || current.quoteHeading,
+            quoteText: quote.quoteText,
+            quoteAttribution: quote.attribution || current.quoteAttribution
+          }));
+        },
+        error: () => {
+          // Mantiene la frase por defecto si el endpoint no esta disponible
+        }
+      });
 
     this.http
       .get<PublicFeaturedSermonsPayload>(`${environment.apiBaseUrl}/public/sermons/featured?recentCount=3`)

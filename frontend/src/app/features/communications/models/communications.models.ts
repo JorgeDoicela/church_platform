@@ -38,3 +38,28 @@ export interface CreateCoordinationTaskRequest {
   assignedUserId: string | null;
   dueDateUtc: string | null;
 }
+
+export interface FeaturedQuoteItem {
+  id: string;
+  ministryId: string;
+  heading: string;
+  quoteText: string;
+  attribution: string;
+  isActive: boolean;
+  createdAtUtc: string;
+  updatedAtUtc: string | null;
+}
+
+export interface CreateFeaturedQuoteRequest {
+  heading: string;
+  quoteText: string;
+  attribution: string;
+  isActive: boolean;
+}
+
+export interface UpdateFeaturedQuoteRequest {
+  heading: string;
+  quoteText: string;
+  attribution: string;
+  isActive: boolean;
+}

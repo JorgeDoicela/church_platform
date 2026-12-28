@@ -1,4 +1,5 @@
 :host { display: block; position: relative; z-index: 40; }
+:host(.is-search-open) { z-index: 970; }
 :host(.host-sticky) { position: sticky; top: 0; }
 :host(.host-fixed) { position: fixed; inset: 0 0 auto 0; }
 
@@ -49,6 +50,18 @@
   --nb-bg: color-mix(in srgb, var(--surface-card) 82%, transparent);
   backdrop-filter: saturate(180%) blur(16px);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+.navbar.is-search-open {
+  --nb-bg: var(--surface-card);
+  --nb-bd: transparent;
+  --nb-fg: var(--text-primary);
+  --nb-mut: var(--text-secondary);
+  --nb-acc: var(--accent-primary);
+  --nb-hov: var(--surface-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .variant-transparent {

@@ -1,0 +1,104 @@
+@if (searchService.isOpen()) {
+  <div
+    class="gs-backdrop"
+    [style.top.px]="sheetTopPx()"
+    (click)="closeModal()"
+    aria-hidden="true">
+  </div>
+
+  <section
+    class="gs-sheet"
+    [style.top.px]="sheetTopPx()"
+    [style.max-height]="'calc(100vh - ' + sheetTopPx() + 'px)'"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Buscador global de la iglesia">
+    <div class="gs-container">
+      <div class="gs-input-bar">
+        <svg
+          class="gs-search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+
+        <input
+          #searchInput
+          id="global-search-input"
+          type="search"
+          class="gs-input font-heading"
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-label="Buscar en IBSS"
+          [attr.aria-expanded]="true"
+          aria-controls="global-search-listbox"
+          [attr.aria-activedescendant]="activeOptionDomId()"
+          [value]="searchService.query()"
+          placeholder="Buscar en IBSS"
+          (input)="onQueryInput($event)"
+          (keydown)="onInputKeydown($event)" />
+
+        @if (searchService.remoteStatus() === 'loading') {
+          <app-loader
+            class="gs-loader"
+            mode="inline"
+            size="xs"
+            tone="primary"
+            aria-label="Buscando sermones" />
+        }
+
+        @if (searchService.query().length > 0) {
+          <button
+            type="button"
+            class="gs-clear-btn"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar"
+            (click)="clearAndFocus()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        }
+      </div>
+
+      <div
+        #resultsViewport
+        id="global-search-listbox"
+        class="gs-results-scroll"
+        role="listbox"
+        aria-label="Resultados de búsqueda">
+        <app-global-search-results
+          [trimmedQuery]="searchService.trimmedQuery()"
+          [activeIndex]="activeIndex()"
+          [recentSearches]="searchService.recentSearches()"
+          [featuredShortcuts]="searchService.featuredShortcuts"
+          [sermonHits]="searchService.sermonHits()"
+          [totalSermons]="searchService.totalSermons()"
+          [siteHits]="searchService.siteHits()"
+          [hasAnyResults]="searchService.hasAnyResults()"
+          [hasCatalogOverflowLink]="hasCatalogOverflowLink()"
+          [sermonCatalogLinkIndex]="sermonCatalogLinkIndex()"
+          [siteHitsStartIndex]="siteHitsStartIndex()"
+          [remoteStatus]="searchService.remoteStatus()"
+          [remoteError]="searchService.remoteError()"
+          (activeIndexChange)="setActiveIndex($event)"
+          (sermonSelected)="selectSermon($event)"
+          (siteSelected)="selectSiteItem($event)"
+          (openCatalog)="openFullSermonCatalog()"
+          (applyRecent)="applyRecentSearch($event)"
+          (removeRecent)="searchService.removeRecentSearch($event)"
+          (clearRecent)="searchService.clearRecentSearches()"
+          (retryRemote)="searchService.retryRemoteSearch()"
+          (clearSearch)="clearAndFocus()" />
+      </div>
+    </div>
+  </section>
+}

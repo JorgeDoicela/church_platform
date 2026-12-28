@@ -6,8 +6,11 @@ import {
   CoordinationTask,
   CoordinationTaskStatus,
   CreateCoordinationTaskRequest,
+  CreateFeaturedQuoteRequest,
   CreateMediaProjectRequest,
-  MediaProject
+  FeaturedQuoteItem,
+  MediaProject,
+  UpdateFeaturedQuoteRequest
 } from '../models/communications.models';
 
 @Injectable({ providedIn: 'root' })
@@ -39,5 +42,33 @@ export class CommunicationsApiService {
 
   updateTaskStatus(ministryId: string, taskId: string, status: CoordinationTaskStatus): Observable<CoordinationTask> {
     return this.http.patch<CoordinationTask>(`${this.baseUrl(ministryId)}/tasks/${taskId}/status`, { status });
+  }
+
+  private quotesUrl(ministryId: string): string {
+    return `${environment.apiBaseUrl}/ministries/${ministryId}/featured-quotes`;
+  }
+
+  listFeaturedQuotes(ministryId: string): Observable<FeaturedQuoteItem[]> {
+    return this.http.get<FeaturedQuoteItem[]>(this.quotesUrl(ministryId));
+  }
+
+  createFeaturedQuote(ministryId: string, request: CreateFeaturedQuoteRequest): Observable<FeaturedQuoteItem> {
+    return this.http.post<FeaturedQuoteItem>(this.quotesUrl(ministryId), request);
+  }
+
+  updateFeaturedQuote(
+    ministryId: string,
+    quoteId: string,
+    request: UpdateFeaturedQuoteRequest
+  ): Observable<FeaturedQuoteItem> {
+    return this.http.put<FeaturedQuoteItem>(`${this.quotesUrl(ministryId)}/${quoteId}`, request);
+  }
+
+  activateFeaturedQuote(ministryId: string, quoteId: string): Observable<FeaturedQuoteItem> {
+    return this.http.post<FeaturedQuoteItem>(`${this.quotesUrl(ministryId)}/${quoteId}/activate`, {});
+  }
+
+  deleteFeaturedQuote(ministryId: string, quoteId: string): Observable<void> {
+    return this.http.delete<void>(`${this.quotesUrl(ministryId)}/${quoteId}`);
   }
 }

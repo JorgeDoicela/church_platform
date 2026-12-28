@@ -1,4 +1,5 @@
 using ChurchPlatform.Application.Common.Interfaces;
+using ChurchPlatform.Domain.Communications;
 using ChurchPlatform.Domain.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -102,6 +103,54 @@ public sealed class DbInitializer(
             }
         }
 
+        var treasuryMinistry = await dbContext.Ministries
+            .FirstOrDefaultAsync(m => m.Code == "treasury", cancellationToken);
+
+        if (treasuryMinistry is null)
+        {
+            treasuryMinistry = Ministry.Create(
+                "treasury",
+                "Tesorería",
+                "Treasury, donation channels, offering funds and financial transparency.");
+            await dbContext.Ministries.AddAsync(treasuryMinistry, cancellationToken);
+        }
+
+        var treasuryLeaderRole = await dbContext.Roles
+            .Include(r => r.RolePermissions)
+            .FirstOrDefaultAsync(r => r.Name == "Treasury Leader", cancellationToken);
+
+        if (treasuryLeaderRole is null)
+        {
+            treasuryLeaderRole = Role.Create(
+                "Treasury Leader",
+                "Full operational access to Treasury and Donations management.",
+                isSystemRole: true);
+            await dbContext.Roles.AddAsync(treasuryLeaderRole, cancellationToken);
+        }
+
+        foreach (var perm in existingPermissions.Values.Where(p => p.Module == "Donations"))
+        {
+            treasuryLeaderRole.GrantPermission(perm.Id);
+        }
+
+        var treasuryViewerRole = await dbContext.Roles
+            .Include(r => r.RolePermissions)
+            .FirstOrDefaultAsync(r => r.Name == "Treasury Viewer", cancellationToken);
+
+        if (treasuryViewerRole is null)
+        {
+            treasuryViewerRole = Role.Create(
+                "Treasury Viewer",
+                "Read-only access to Treasury and Donations catalog.",
+                isSystemRole: true);
+            await dbContext.Roles.AddAsync(treasuryViewerRole, cancellationToken);
+        }
+
+        if (existingPermissions.TryGetValue(Permissions.Donations.CatalogRead, out var donationsReadPerm))
+        {
+            treasuryViewerRole.GrantPermission(donationsReadPerm.Id);
+        }
+
         foreach (var seed in bootstrapAdmins)
         {
             if (string.IsNullOrWhiteSpace(seed.Email) || string.IsNullOrWhiteSpace(seed.Password))
@@ -128,13 +177,29 @@ public sealed class DbInitializer(
                     username: seed.Username);
 
                 admin.AssignRole(leaderRole.Id, commsMinistry.Id);
+                admin.AssignRole(treasuryLeaderRole.Id, treasuryMinistry.Id);
                 await dbContext.Users.AddAsync(admin, cancellationToken);
                 logger.LogInformation("Bootstrap super administrator account created for {Email}.", normalizedEmail);
             }
             else
             {
                 existingUser.AssignRole(leaderRole.Id, commsMinistry.Id);
+                existingUser.AssignRole(treasuryLeaderRole.Id, treasuryMinistry.Id);
             }
+        }
+
+        var hasFeaturedQuote = await dbContext.FeaturedQuotes
+            .AnyAsync(q => q.MinistryId == commsMinistry.Id, cancellationToken);
+
+        if (!hasFeaturedQuote)
+        {
+            var defaultQuote = FeaturedQuote.Create(
+                commsMinistry.Id,
+                "Gracia que preserva.",
+                "La misma gracia de Dios que nos trajo a Su presencia es la gracia que nos mantiene en Su presencia y nos preserva hasta el final.",
+                "Enseñanza Dominical",
+                isActive: true);
+            await dbContext.FeaturedQuotes.AddAsync(defaultQuote, cancellationToken);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

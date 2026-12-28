@@ -3,6 +3,7 @@ using ChurchPlatform.Domain.Assistant;
 using ChurchPlatform.Domain.Broadcasting;
 using ChurchPlatform.Domain.Common;
 using ChurchPlatform.Domain.Communications;
+using ChurchPlatform.Domain.Donations;
 using ChurchPlatform.Domain.Identity;
 using ChurchPlatform.Domain.Schedules;
 using ChurchPlatform.Domain.Sermons;
@@ -26,6 +27,7 @@ public sealed class ApplicationDbContext(
 
     public DbSet<MediaProject> MediaProjects => Set<MediaProject>();
     public DbSet<CoordinationTask> CoordinationTasks => Set<CoordinationTask>();
+    public DbSet<FeaturedQuote> FeaturedQuotes => Set<FeaturedQuote>();
 
     public DbSet<LiveBroadcast> LiveBroadcasts => Set<LiveBroadcast>();
     public DbSet<BroadcastPlatformLink> BroadcastPlatformLinks => Set<BroadcastPlatformLink>();
@@ -37,6 +39,10 @@ public sealed class ApplicationDbContext(
     public DbSet<Sermon> Sermons => Set<Sermon>();
 
     public DbSet<ServiceSchedule> ServiceSchedules => Set<ServiceSchedule>();
+
+    public DbSet<DonationChannel> DonationChannels => Set<DonationChannel>();
+    public DbSet<DonationFund> DonationFunds => Set<DonationFund>();
+    public DbSet<DonationFaq> DonationFaqs => Set<DonationFaq>();
 
     public DbSet<AssistantConversation> AssistantConversations => Set<AssistantConversation>();
     public DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();

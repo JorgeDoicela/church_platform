@@ -100,6 +100,12 @@ export interface VisitInfo {
   readonly mapCoordinatesLabel: string;
 }
 
+export interface QuoteShowcaseCard {
+  readonly id: string;
+  readonly imageUrl: string;
+  readonly imageAlt: string;
+}
+
 export interface ChurchLandingContent {
   readonly churchShortName: string;
   readonly churchFullName: string;
@@ -115,9 +121,11 @@ export interface ChurchLandingContent {
   readonly eventsHeading: string;
   readonly eventsSubtitle: string;
   readonly events: readonly ChurchEventItem[];
+  readonly quoteHeading: string;
   readonly quoteText: string;
   readonly quoteAttribution: string;
   readonly quoteBackgroundUrl: string;
+  readonly quoteCards: readonly QuoteShowcaseCard[];
   readonly recentSermons: readonly SermonItem[];
   readonly visitInfo: VisitInfo;
   readonly serviceTimes: readonly string[];

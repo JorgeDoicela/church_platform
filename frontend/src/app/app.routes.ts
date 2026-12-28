@@ -21,6 +21,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/visit/visit.routes').then((m) => m.VISIT_ROUTES)
   },
   {
+    path: 'conocenos',
+    loadChildren: () => import('./features/about/about.routes').then((m) => m.ABOUT_ROUTES)
+  },
+  {
+    path: 'donaciones',
+    loadChildren: () => import('./features/donations/donations.routes').then((m) => m.DONATIONS_ROUTES)
+  },
+  {
     path: 'auth',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES)
   },
@@ -77,6 +85,17 @@ export const routes: Routes = [
         ],
         loadChildren: () =>
           import('./features/schedules-admin/schedules-admin.routes').then((m) => m.SCHEDULES_ADMIN_ROUTES)
+      },
+      {
+        path: 'donations',
+        canActivate: [
+          permissionGuard([
+            PERMISSIONS.donations.catalogRead,
+            PERMISSIONS.donations.catalogManage
+          ])
+        ],
+        loadChildren: () =>
+          import('./features/donations-admin/donations-admin.routes').then((m) => m.DONATIONS_ADMIN_ROUTES)
       },
       {
         path: 'security',

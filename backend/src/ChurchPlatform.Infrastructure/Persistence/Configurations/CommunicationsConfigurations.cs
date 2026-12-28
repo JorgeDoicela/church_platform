@@ -39,3 +39,20 @@ public sealed class CoordinationTaskConfiguration : IEntityTypeConfiguration<Coo
             .OnDelete(DeleteBehavior.SetNull);
     }
 }
+
+public sealed class FeaturedQuoteConfiguration : IEntityTypeConfiguration<FeaturedQuote>
+{
+    public void Configure(EntityTypeBuilder<FeaturedQuote> builder)
+    {
+        builder.ToTable("featured_quotes", "communications");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Heading).HasMaxLength(FeaturedQuote.MaxHeadingLength).IsRequired();
+        builder.Property(x => x.QuoteText).HasMaxLength(FeaturedQuote.MaxQuoteTextLength).IsRequired();
+        builder.Property(x => x.Attribution).HasMaxLength(FeaturedQuote.MaxAttributionLength).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+
+        builder.HasIndex(x => new { x.MinistryId, x.IsActive });
+        builder.HasIndex(x => x.IsActive);
+    }
+}

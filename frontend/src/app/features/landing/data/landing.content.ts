@@ -131,10 +131,33 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
       imagePosition: 'center 35%'
     }
   ],
+  quoteHeading: 'Gracia que preserva.',
   quoteText:
     'La misma gracia de Dios que nos trajo a Su presencia es la gracia que nos mantiene en Su presencia y nos preserva hasta el final.',
   quoteAttribution: 'Enseñanza Dominical',
   quoteBackgroundUrl: '/images/landing/community/03-auditorio-adoracion-amplio.webp',
+  quoteCards: [
+    {
+      id: 'quote-card-1',
+      imageUrl: '/images/landing/quote/quote-card-1.webp',
+      imageAlt: 'Biblia de cuero azul marino con cinta dorada sobre lino claro'
+    },
+    {
+      id: 'quote-card-2',
+      imageUrl: '/images/landing/quote/quote-card-2.webp',
+      imageAlt: 'Cuaderno de estudio bíblico con bolígrafo dorado y café sobre madera clara'
+    },
+    {
+      id: 'quote-card-3',
+      imageUrl: '/images/landing/quote/quote-card-3.webp',
+      imageAlt: 'Interior luminoso del santuario con luz natural de mañana'
+    },
+    {
+      id: 'quote-card-4',
+      imageUrl: '/images/landing/quote/quote-card-4.webp',
+      imageAlt: 'Manos sosteniendo ramas de olivo y espigas de trigo en luz cálida'
+    }
+  ],
   recentSermons: [
     {
       id: 'sermon-02',

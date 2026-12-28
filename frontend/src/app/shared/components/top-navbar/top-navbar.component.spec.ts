@@ -1,6 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
+import { GlobalSearchService } from '../../search/global-search.service';
 import { TopNavbarComponent } from './top-navbar.component';
 import {
   NavbarActionButton,
@@ -15,7 +17,7 @@ describe('TopNavbarComponent', () => {
   const setup = () => {
     TestBed.configureTestingModule({
       imports: [TopNavbarComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideHttpClient()]
     });
     return TestBed.createComponent(TopNavbarComponent);
   };
@@ -227,5 +229,30 @@ describe('TopNavbarComponent', () => {
 
     flushScroll(180);
     expect(shell.classList.contains('is-hidden')).toBe(false);
+  });
+
+  it('abre el buscador global al hacer clic en la acción de búsqueda del navbar', () => {
+    const fixture = setup();
+    const searchService = TestBed.inject(GlobalSearchService);
+    const actions: readonly NavbarActionButton[] = [
+      {
+        id: 'search',
+        kind: 'action',
+        label: 'Buscar',
+        icon: 'search',
+        iconOnly: true,
+        ariaLabel: 'Buscar'
+      }
+    ];
+    fixture.componentRef.setInput('actions', actions);
+    fixture.detectChanges();
+
+    expect(searchService.isOpen()).toBe(false);
+    const searchBtn = fixture.nativeElement.querySelector('button[aria-label="Buscar"]') as HTMLButtonElement;
+    expect(searchBtn).toBeTruthy();
+
+    searchBtn.click();
+    expect(searchService.isOpen()).toBe(true);
+    searchService.close();
   });
 });

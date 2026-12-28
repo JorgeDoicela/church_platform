@@ -36,12 +36,12 @@ import { HeroShowcase } from '../models/landing.models';
           [poster]="hero().posterUrl"
           autoplay
           muted
-          loop
           playsinline
           preload="auto"
           (canplay)="videoReady.set(true)"
           (playing)="onVideoPlaying()"
-          (pause)="isPlaying.set(false)">
+          (pause)="isPlaying.set(false)"
+          (ended)="onVideoEnded()">
         </video>
 
         <div class="hero-fade"></div>
@@ -84,13 +84,18 @@ import { HeroShowcase } from '../models/landing.models';
       <button
         type="button"
         class="hero-media-toggle"
-        [attr.aria-label]="isPlaying() ? 'Pausar video' : 'Reproducir video'"
-        [attr.title]="isPlaying() ? 'Pausar' : 'Reproducir'"
+        [attr.aria-label]="isPlaying() ? 'Pausar video' : hasEnded() ? 'Volver a reproducir video' : 'Reproducir video'"
+        [attr.title]="isPlaying() ? 'Pausar' : hasEnded() ? 'Volver a reproducir' : 'Reproducir'"
         (click)="togglePlayback()">
         @if (isPlaying()) {
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect x="6" y="5" width="4" height="14" rx="1" />
             <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        } @else if (hasEnded()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
           </svg>
         } @else {
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -110,6 +115,7 @@ export class LandingHeroComponent {
 
   protected readonly videoReady = signal(false);
   protected readonly isPlaying = signal(true);
+  protected readonly hasEnded = signal(false);
 
   constructor() {
     afterNextRender(() => {
@@ -141,6 +147,12 @@ export class LandingHeroComponent {
   protected onVideoPlaying(): void {
     this.videoReady.set(true);
     this.isPlaying.set(true);
+    this.hasEnded.set(false);
+  }
+
+  protected onVideoEnded(): void {
+    this.isPlaying.set(false);
+    this.hasEnded.set(true);
   }
 
   protected togglePlayback(): void {
@@ -149,7 +161,11 @@ export class LandingHeroComponent {
       return;
     }
 
-    if (video.paused) {
+    if (video.paused || video.ended) {
+      if (video.ended || this.hasEnded()) {
+        video.currentTime = 0;
+        this.hasEnded.set(false);
+      }
       video.play().catch(() => {
         this.isPlaying.set(false);
       });

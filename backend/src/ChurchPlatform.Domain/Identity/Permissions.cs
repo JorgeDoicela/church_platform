@@ -43,6 +43,13 @@ public static class Permissions
         public const string CatalogDelete = "schedules:catalog:delete";
     }
 
+    public static class Donations
+    {
+        public const string CatalogRead = "donations:catalog:read";
+        public const string CatalogManage = "donations:catalog:manage";
+        public const string CatalogDelete = "donations:catalog:delete";
+    }
+
     public static IReadOnlyList<(string Code, string Module, string Description)> All() =>
     [
         (Identity.UsersRead, "Identity", "View platform users"),
@@ -69,6 +76,10 @@ public static class Permissions
 
         (Schedules.CatalogRead, "Schedules", "View church service schedules in the admin panel"),
         (Schedules.CatalogManage, "Schedules", "Create, edit, reorder and toggle church service schedules"),
-        (Schedules.CatalogDelete, "Schedules", "Delete church service schedules")
+        (Schedules.CatalogDelete, "Schedules", "Delete church service schedules"),
+
+        (Donations.CatalogRead, "Donations", "View donation channels, offering funds and FAQs in the admin panel"),
+        (Donations.CatalogManage, "Donations", "Create, edit, reorder, toggle donation channels, funds, FAQs and upload QR images"),
+        (Donations.CatalogDelete, "Donations", "Delete donation channels, offering funds and FAQs")
     ];
 }

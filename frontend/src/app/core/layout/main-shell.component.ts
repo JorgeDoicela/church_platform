@@ -296,6 +296,14 @@ export class MainShellComponent implements OnInit {
       ]
     },
     {
+      label: 'Donaciones',
+      route: '/donations',
+      requiredPermissions: [
+        PERMISSIONS.donations.catalogRead,
+        PERMISSIONS.donations.catalogManage
+      ]
+    },
+    {
       label: 'Seguridad y acceso',
       route: '/security',
       requiredPermissions: []

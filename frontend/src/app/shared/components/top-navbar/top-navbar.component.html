@@ -35,6 +35,7 @@
     [class.is-borderless]="!bordered()"
     [class.elevate-on-scroll]="elevatedOnScroll()"
     [class.is-menu-open]="mobileMenuOpen()"
+    [class.is-search-open]="globalSearch.isOpen()"
     [class.variant-glass]="variant() === 'glass'"
     [class.variant-transparent]="variant() === 'transparent'"
     [class.variant-solid-dark]="variant() === 'solid-dark'"
@@ -211,7 +212,7 @@
         @for (action of trailingSearchActions(); track action.id) {
           <button
             type="button"
-            class="nav-icon-action desktop-action"
+            class="nav-icon-action"
             [disabled]="action.disabled ?? false"
             [attr.aria-label]="action.ariaLabel ?? action.label"
             [attr.title]="action.label"

@@ -88,6 +88,16 @@ builder.Services.AddOutputCache(options =>
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicSchedules));
 
+    options.AddPolicy(OutputCachePolicies.PublicDonations, policy =>
+        policy.Expire(TimeSpan.FromMinutes(5))
+            .SetVaryByHeader("Origin")
+            .Tag(OutputCachePolicies.PublicDonations));
+
+    options.AddPolicy(OutputCachePolicies.PublicFeaturedQuote, policy =>
+        policy.Expire(TimeSpan.FromMinutes(5))
+            .SetVaryByHeader("Origin")
+            .Tag(OutputCachePolicies.PublicFeaturedQuote));
+
     options.AddPolicy(OutputCachePolicies.PublicSermons, policy =>
         policy.Expire(TimeSpan.FromMinutes(2))
             .SetVaryByQuery("*")
@@ -99,6 +109,13 @@ builder.Services.AddOutputCache(options =>
             .SetVaryByQuery("*")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicBroadcasts));
+
+    options.AddPolicy(OutputCachePolicies.PublicSearch, policy =>
+        policy.Expire(TimeSpan.FromSeconds(60))
+            .SetVaryByQuery("q", "limit")
+            .SetVaryByHeader("Origin")
+            .Tag(OutputCachePolicies.PublicSearch)
+            .Tag(OutputCachePolicies.PublicSermons));
 });
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql");
@@ -156,6 +173,18 @@ builder.Services.AddRateLimiter(options =>
                 PermitLimit = 12,
                 Window = TimeSpan.FromMinutes(5),
                 SegmentsPerWindow = 5,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
+    options.AddPolicy(RateLimitingPolicies.PublicSearch, httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: ResolveClientIp(httpContext),
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 90,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 4,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             }));

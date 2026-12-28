@@ -1,107 +1,139 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
+  afterNextRender,
+  inject,
+  input,
+  viewChild
+} from '@angular/core';
+import { QuoteShowcaseCard } from '../models/landing.models';
+
+const DEFAULT_CARDS: readonly QuoteShowcaseCard[] = [
+  {
+    id: 'quote-card-1',
+    imageUrl: '/images/landing/quote/quote-card-1.webp',
+    imageAlt: 'Biblia de cuero azul marino con cinta dorada sobre lino claro'
+  },
+  {
+    id: 'quote-card-2',
+    imageUrl: '/images/landing/quote/quote-card-2.webp',
+    imageAlt: 'Cuaderno de estudio bíblico con bolígrafo dorado y café sobre madera clara'
+  },
+  {
+    id: 'quote-card-3',
+    imageUrl: '/images/landing/quote/quote-card-3.webp',
+    imageAlt: 'Interior luminoso del santuario con luz natural de mañana'
+  },
+  {
+    id: 'quote-card-4',
+    imageUrl: '/images/landing/quote/quote-card-4.webp',
+    imageAlt: 'Manos sosteniendo ramas de olivo y espigas de trigo en luz cálida'
+  }
+];
 
 @Component({
   selector: 'app-quote-banner',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="quote-banner" aria-label="Cita destacada">
-      <img class="quote-bg" [src]="backgroundUrl()" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-      <div class="quote-scrim" aria-hidden="true"></div>
+    <section #track class="quote-showcase" aria-labelledby="landing-quote-heading">
+      <div #stage class="quote-stage">
+        <div class="quote-copy">
+          <h2 id="landing-quote-heading" class="quote-heading">{{ heading() }}</h2>
+          <div class="quote-body">
+            <blockquote class="quote-text">“{{ quoteText() }}”</blockquote>
+            <p class="quote-author">— {{ attribution() }}</p>
+          </div>
+        </div>
 
-      <div class="quote-inner">
-        <svg class="quote-icon" viewBox="0 0 36 28" fill="currentColor" aria-hidden="true">
-          <path d="M0 16.4C0 8.5 4.8 2.9 13.4 0l2.1 4.1C10.4 6 8.3 8.8 7.9 12.8H15V28H0V16.4Zm21 0C21 8.5 25.8 2.9 34.4 0l2.1 4.1c-5.1 1.9-7.2 4.7-7.6 8.7H36V28H21V16.4Z" />
-        </svg>
-        <blockquote class="quote-text">“{{ quoteText() }}”</blockquote>
-        <p class="quote-author">— {{ attribution() }}</p>
+        <div class="quote-cards" aria-hidden="true">
+          @for (card of cards(); track card.id; let idx = $index) {
+            <figure class="quote-card" [class]="'quote-card quote-card-' + idx">
+              <img [src]="card.imageUrl" [alt]="card.imageAlt" loading="lazy" decoding="async" />
+            </figure>
+          }
+        </div>
       </div>
     </section>
   `,
-  styles: [`
-    .quote-banner {
-      position: relative;
-      overflow: hidden;
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
-      padding: clamp(4.5rem, 8vw, 6.5rem) var(--space-6);
-      text-align: center;
-    }
-
-    .quote-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(2px);
-      transform: scale(1.04);
-    }
-
-    .quote-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(var(--scrim-rgb), 0.90) 0%, rgba(var(--scrim-rgb), 0.80) 100%);
-    }
-
-    .quote-inner {
-      position: relative;
-      z-index: 1;
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-4);
-    }
-
-    .quote-icon {
-      width: 34px;
-      height: 26px;
-      color: var(--brand-sky);
-      opacity: 0.85;
-    }
-
-    .quote-text {
-      margin: 0;
-      font-size: clamp(1.3rem, 2.4vw, 1.8rem);
-      font-weight: 300;
-      font-style: italic;
-      line-height: 1.55;
-      color: var(--brand-white);
-    }
-
-    .quote-author {
-      font-family: var(--font-heading);
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--brand-gold);
-      letter-spacing: 0.05em;
-    }
-
-    @media (max-width: 640px) {
-      .quote-banner {
-        padding: 2.75rem var(--space-4);
-      }
-
-      .quote-icon {
-        width: 24px;
-        height: 18px;
-      }
-
-      .quote-text {
-        font-size: 1.05rem;
-        line-height: 1.5;
-      }
-
-      .quote-author {
-        font-size: 0.78rem;
-      }
-    }
-  `]
+  styleUrl: './quote-banner.component.scss'
 })
 export class QuoteBannerComponent {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly trackRef = viewChild<ElementRef<HTMLElement>>('track');
+  private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stage');
+
+  readonly heading = input<string>('Gracia que preserva.');
   readonly quoteText = input.required<string>();
   readonly attribution = input.required<string>();
-  readonly backgroundUrl = input.required<string>();
+  readonly backgroundUrl = input<string>('');
+  readonly cards = input<readonly QuoteShowcaseCard[]>(DEFAULT_CARDS);
+
+  constructor() {
+    afterNextRender(() => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+
+      const track = this.trackRef()?.nativeElement;
+      const stage = this.stageRef()?.nativeElement;
+      if (!track || !stage) {
+        return;
+      }
+
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        stage.style.setProperty('--p', '1');
+        stage.style.setProperty('--head-p', '1');
+        stage.style.setProperty('--copy-p', '1');
+        return;
+      }
+
+      let rafId: number | null = null;
+
+      const updateProgress = (): void => {
+        rafId = null;
+        if (window.innerWidth < 900) {
+          stage.style.setProperty('--p', '1');
+          stage.style.setProperty('--head-p', '1');
+          stage.style.setProperty('--copy-p', '1');
+          return;
+        }
+
+        const rect = track.getBoundingClientRect();
+        const scrollableDistance = Math.max(1, track.offsetHeight - window.innerHeight);
+        const raw = -rect.top / scrollableDistance;
+        const p = Math.min(1, Math.max(0, raw));
+        const headP = Math.min(1, Math.max(0, (p - 0.08) / 0.26));
+        const copyP = Math.min(1, Math.max(0, (p - 0.34) / 0.44));
+
+        stage.style.setProperty('--p', p.toFixed(4));
+        stage.style.setProperty('--head-p', headP.toFixed(4));
+        stage.style.setProperty('--copy-p', copyP.toFixed(4));
+      };
+
+      const scheduleUpdate = (): void => {
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(updateProgress);
+        }
+      };
+
+      updateProgress();
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+        }
+      });
+    });
+  }
 }
