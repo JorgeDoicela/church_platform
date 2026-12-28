@@ -5,7 +5,6 @@ import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import {
-  buildFooterServiceTimes,
   buildHeroBadgeFromSchedules,
   buildScheduleSummary
 } from '../../../shared/schedules/public-schedule.utils';
@@ -157,14 +156,13 @@ interface PublicFeaturedQuotePayload {
           <div class="public-section-header">
             <span class="public-eyebrow">{{ content().eventsEyebrow }}</span>
             <h2 id="events-heading" class="public-heading">{{ content().eventsHeading }}</h2>
-            <p class="public-subtitle">{{ content().eventsSubtitle }}</p>
           </div>
           <app-events-grid [events]="content().events" />
         </div>
       </section>
 
       <section id="visitanos" class="public-section public-section-white" aria-labelledby="visit-heading">
-        <div class="public-container">
+        <div class="public-container-wide">
           <app-visit-section [info]="content().visitInfo" />
         </div>
       </section>
@@ -173,9 +171,7 @@ interface PublicFeaturedQuotePayload {
     <app-landing-footer
       [churchShortName]="content().churchShortName"
       [churchName]="content().churchFullName"
-      [address]="content().visitInfo.address"
-      [mapsUrl]="content().visitInfo.mapsUrl"
-      [serviceTimes]="content().serviceTimes" />
+      [theme]="themeService.theme()" />
   `
 })
 export class LandingPageComponent implements OnInit {
@@ -217,8 +213,7 @@ export class LandingPageComponent implements OnInit {
             visitInfo: {
               ...current.visitInfo,
               scheduleSummary: buildScheduleSummary(schedules, current.visitInfo.scheduleSummary)
-            },
-            serviceTimes: buildFooterServiceTimes(schedules, current.serviceTimes)
+            }
           };
         });
       },

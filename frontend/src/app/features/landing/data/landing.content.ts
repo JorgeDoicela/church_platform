@@ -88,7 +88,6 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
   },
   eventsEyebrow: 'EVENTOS',
   eventsHeading: 'Próximas actividades',
-  eventsSubtitle: 'Encuentra actividades abiertas para participar, registrarte y compartir en comunidad.',
   events: [
     {
       id: 'evt-adoracion',
@@ -201,7 +200,6 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
   visitInfo: {
     eyebrow: 'UBICACIÓN',
     title: 'Visítanos',
-    subtitle: 'Estamos aquí para recibirte.',
     address: 'Guamaní - Cornejo, Leopoldo Chávez y Francisco Campos · Quito',
     mapsUrl: 'https://maps.app.goo.gl/rHErApan2rfUk6YG8',
     directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-0.3262868,-78.5592133',

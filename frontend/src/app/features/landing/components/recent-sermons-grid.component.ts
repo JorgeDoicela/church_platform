@@ -97,12 +97,6 @@ import { SermonItem } from '../models/landing.models';
           }
         </div>
       </div>
-
-      @if (hasOverflow()) {
-        <div class="rail-progress" aria-hidden="true">
-          <div class="rail-progress-bar" [style.width.%]="scrollProgress()"></div>
-        </div>
-      }
     </div>
   `,
   styles: [`
@@ -347,23 +341,6 @@ import { SermonItem } from '../models/landing.models';
       text-overflow: ellipsis;
     }
 
-    .rail-progress {
-      height: 3px;
-      width: min(220px, 46%);
-      margin-inline: auto;
-      border-radius: var(--radius-pill);
-      background-color: var(--border-subtle);
-      overflow: hidden;
-    }
-
-    .rail-progress-bar {
-      height: 100%;
-      min-width: 18%;
-      border-radius: var(--radius-pill);
-      background-color: var(--accent-primary);
-      transition: width 180ms ease-out;
-    }
-
     @media (max-width: 900px) {
       .sermon-slide {
         flex: 0 0 clamp(300px, 54vw, 420px);
@@ -407,8 +384,7 @@ import { SermonItem } from '../models/landing.models';
       }
 
       .slide-poster,
-      .rail-nav-btn,
-      .rail-progress-bar {
+      .rail-nav-btn {
         transition: none;
       }
     }
@@ -423,7 +399,6 @@ export class RecentSermonsGridComponent implements AfterViewInit {
   protected readonly hasOverflow = signal(false);
   protected readonly canScrollPrev = signal(false);
   protected readonly canScrollNext = signal(false);
-  protected readonly scrollProgress = signal(22);
   protected readonly isDragging = signal(false);
 
   private dragStartX = 0;
@@ -472,14 +447,6 @@ export class RecentSermonsGridComponent implements AfterViewInit {
     this.hasOverflow.set(hasMore);
     this.canScrollPrev.set(el.scrollLeft > 8);
     this.canScrollNext.set(hasMore && el.scrollLeft < maxScroll - 8);
-
-    if (!hasMore) {
-      this.scrollProgress.set(100);
-      return;
-    }
-
-    const ratio = el.scrollLeft / maxScroll;
-    this.scrollProgress.set(Math.round(18 + ratio * 82));
   }
 
   protected onPointerDown(event: PointerEvent): void {

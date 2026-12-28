@@ -192,8 +192,8 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
     .cinema-play-btn:hover .play-ring,
     .cinema-play-btn:focus-visible .play-ring {
       transform: scale(1.08);
-      background-color: var(--brand-gold);
-      box-shadow: 0 0 0 14px rgba(217, 177, 88, 0.24), var(--shadow-md);
+      background-color: var(--brand-white);
+      box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.24), var(--shadow-md);
     }
 
     .cinema-bottom {

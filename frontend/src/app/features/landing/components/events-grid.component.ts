@@ -8,38 +8,26 @@ import { ChurchEventItem } from '../models/landing.models';
   template: `
     <div class="events-grid grid-3">
       @for (event of events(); track event.id) {
-        <article class="card event-card">
-          <div class="event-media">
+        <article class="event-item">
+          <div class="event-poster">
             <img
               class="event-image"
               [src]="event.imageUrl"
               [alt]="event.imageAlt"
-              [style.object-position]="event.imagePosition ?? 'center 25%'"
+              [style.object-position]="event.imagePosition ?? 'center 30%'"
               loading="lazy"
               decoding="async" />
+            <div class="event-scrim" aria-hidden="true"></div>
           </div>
 
-          <div class="event-body">
+          <div class="event-copy">
             <span class="event-date">{{ event.dateLabel }}</span>
             <h3 class="event-title">{{ event.title }}</h3>
-
-            <ul class="event-meta">
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <path d="M16 2v4M8 2v4M3 10h18" />
-                </svg>
-                <span>{{ event.timeRange }}</span>
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>{{ event.location }}</span>
-              </li>
-            </ul>
-
+            <p class="event-meta">
+              <span>{{ event.timeRange }}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>{{ event.location }}</span>
+            </p>
             <p class="event-description">{{ event.description }}</p>
           </div>
         </article>
@@ -48,40 +36,68 @@ import { ChurchEventItem } from '../models/landing.models';
   `,
   styles: [`
     .events-grid {
-      gap: var(--space-6);
+      width: 100%;
+      max-width: 1340px;
+      margin-inline: auto;
+      gap: clamp(1.5rem, 2.5vw, 2.25rem);
     }
 
-    .event-card {
-      padding: 0;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
+    .event-item {
       display: flex;
       flex-direction: column;
-      transition: box-shadow var(--transition-fast);
+      gap: var(--space-4);
     }
 
-    .event-card:hover {
+    .event-poster {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: var(--surface-sidebar);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      transition: box-shadow 260ms ease;
+    }
+
+    .event-item:hover .event-poster {
       box-shadow: var(--shadow-md);
     }
 
-    .event-media {
-      aspect-ratio: 16 / 9;
-      background-color: var(--surface-sidebar);
-      overflow: hidden;
-    }
-
     .event-image {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .event-body {
-      padding: var(--space-6);
+    .event-item:hover .event-image {
+      transform: scale(1.035);
+    }
+
+    .event-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(var(--scrim-rgb), 0.34) 0%,
+        transparent 44%
+      );
+      opacity: 0.72;
+      transition: opacity 260ms ease;
+      pointer-events: none;
+    }
+
+    .event-item:hover .event-scrim {
+      opacity: 0.42;
+    }
+
+    .event-copy {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
-      flex: 1;
+      gap: 0.4rem;
+      padding-inline: var(--space-1);
     }
 
     .event-date {
@@ -94,40 +110,29 @@ import { ChurchEventItem } from '../models/landing.models';
     }
 
     .event-title {
-      font-size: var(--text-card-title);
+      margin: 0;
+      font-size: clamp(1.12rem, 1.4vw, 1.32rem);
       font-weight: 700;
-      line-height: 1.28;
+      line-height: 1.25;
       letter-spacing: var(--tracking-sub);
       color: var(--text-heading);
     }
 
     .event-meta {
-      list-style: none;
       margin: 0;
-      padding: 0;
       display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-    }
-
-    .event-meta li {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-2);
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
       font-size: var(--text-sm);
-      color: var(--text-secondary);
-      line-height: 1.48;
-    }
-
-    .event-meta svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      margin-top: 2px;
-      color: var(--accent-gold-text);
+      font-weight: 500;
+      color: var(--text-primary);
+      opacity: 0.82;
+      line-height: 1.45;
     }
 
     .event-description {
+      margin: 0.15rem 0 0;
       font-size: var(--text-sm);
       font-weight: 400;
       color: var(--text-secondary);
@@ -140,25 +145,36 @@ import { ChurchEventItem } from '../models/landing.models';
 
     @media (max-width: 640px) {
       .events-grid {
-        gap: var(--space-4);
+        gap: var(--space-6);
       }
 
-      .event-body {
-        padding: var(--space-4);
-        gap: var(--space-2);
+      .event-item {
+        gap: var(--space-3);
+      }
+
+      .event-poster {
+        border-radius: var(--radius-lg);
       }
 
       .event-title {
-        font-size: 1rem;
+        font-size: 1.05rem;
       }
 
-      .event-meta li {
-        font-size: 0.8rem;
-      }
-
+      .event-meta,
       .event-description {
         font-size: 0.84rem;
-        line-height: 1.55;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .event-poster,
+      .event-image,
+      .event-scrim {
+        transition: none;
+      }
+
+      .event-item:hover .event-image {
+        transform: none;
       }
     }
   `]

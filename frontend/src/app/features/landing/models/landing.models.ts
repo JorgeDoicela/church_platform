@@ -88,7 +88,6 @@ export interface ChurchEventItem {
 export interface VisitInfo {
   readonly eyebrow: string;
   readonly title: string;
-  readonly subtitle: string;
   readonly address: string;
   readonly mapsUrl: string;
   readonly directionsUrl?: string;
@@ -117,7 +116,6 @@ export interface ChurchLandingContent {
   readonly featuredSermon: SermonItem;
   readonly eventsEyebrow: string;
   readonly eventsHeading: string;
-  readonly eventsSubtitle: string;
   readonly events: readonly ChurchEventItem[];
   readonly quoteHeading: string;
   readonly quoteText: string;
