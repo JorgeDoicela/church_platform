@@ -4,7 +4,7 @@
 
 El proyecto opera de forma nativa tanto en desarrollo local como en producción:
 
-- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons` y `schedules`.
+- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules` y `assistant`.
 - **Almacenamiento público de imágenes WebP:** las portadas cargadas desde el panel administrativo se convierten con `cwebp` (paquete `webp`, `<= 10 MiB`, lectura por streaming acotada y directorio temporal `PublicMedia:RootPath/.tmp` en el mismo filesystem para movimiento atómico) y se almacenan de forma persistente en `PublicMedia:RootPath` (en local apunta a `frontend/public/images/uploads`; en producción a `/var/lib/church_platform/uploads`).
 - **Frontend (Angular 21):** no almacena secretos; usa [environment.ts](../../frontend/src/environments/environment.ts) en desarrollo (`http://localhost:5000/api`) y [environment.prod.ts](../../frontend/src/environments/environment.prod.ts) en producción (`/api`).
 
@@ -52,6 +52,12 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `YouTubeApi:ApiKey` | `string` | `""` | No | Clave de YouTube Data API v3 para polling automático de espectadores concurrentes durante transmisiones en estado `Live`. |
 | `YouTubeApi:PollingIntervalSeconds` | `int` | `180` | No | Intervalo en segundos del worker `BroadcastMetricsSyncBackgroundService` (acotado entre `60` y `900`). |
 | `BroadcastingAnalytics:DailySalt` | `string` | `""` | No | Sal secreta utilizada junto a la fecha UTC para derivar `session_hash` anónimo en telemetría web (sin almacenar IPs). |
+| `Groq:ApiKey` | `string` | `""` | No | Clave de API de Groq para el asistente virtual público (`POST /api/public/assistant/chat`). Se guarda en `dotnet user-secrets` en local y en `/etc/church_platform/appsettings.Production.json` en producción. |
+| `Groq:BaseUrl` | `string` | `https://api.groq.com/openai/v1/` | No | URL base compatible con OpenAI para el endpoint `chat/completions` de Groq. |
+| `Groq:Model` | `string` | `llama-3.1-8b-instant` | No | Modelo de Groq utilizado para generar respuestas del asistente virtual. |
+| `Groq:MaxCompletionTokens` | `int` | `450` | No | Límite máximo de tokens de salida por respuesta del asistente (acotado entre `64` y `1024`). |
+| `Groq:Temperature` | `double` | `0.3` | No | Temperatura de generación (acotada entre `0.0` y `1.0`). |
+| `Groq:TimeoutSeconds` | `int` | `15` | No | Timeout HTTP en segundos hacia Groq (acotado entre `5` y `45`). |
 
 ## 3. Verificación Operativa Local y Pruebas
 

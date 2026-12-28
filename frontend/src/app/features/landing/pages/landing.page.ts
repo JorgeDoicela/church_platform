@@ -13,13 +13,13 @@ import { PublicSchedulesService } from '../../../shared/schedules/public-schedul
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import {
   IBSS_NAVBAR_BRAND,
-  NavbarActionButton,
   NavbarAnnouncement,
   NavbarBrand,
-  NavbarItem,
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildPublicNavbarActions,
+  buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { EventsGridComponent } from '../components/events-grid.component';
@@ -95,6 +95,7 @@ interface PublicArchivePayload {
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
       variant="glass"
+      alignment="grouped"
       [elevatedOnScroll]="true"
       [scrollSpy]="true"
       [revealOnTopHover]="true"
@@ -105,7 +106,7 @@ interface PublicArchivePayload {
     </app-top-navbar>
 
     <main>
-      <app-landing-hero [slides]="content().heroSlides" />
+      <app-landing-hero [hero]="content().hero" />
 
       <section id="involucrate" class="public-section public-section-white" aria-labelledby="involvement-heading">
         <div class="public-container stack-lg">
@@ -318,18 +319,7 @@ export class LandingPageComponent implements OnInit {
     fullName: this.content().churchFullName
   }));
 
-  protected readonly navItems = computed<readonly NavbarItem[]>(() => [
-    { id: 'home', kind: 'route', label: 'Inicio', route: '/', exact: true },
-    { id: 'sermones', kind: 'route', label: 'Sermones', route: '/sermones' },
-    { id: 'visitanos', kind: 'route', label: 'Visítanos', route: '/visitanos' },
-    {
-      id: 'envivo',
-      kind: 'route',
-      label: this.hasLiveNow() ? 'En vivo ahora' : 'En vivo',
-      route: '/envivo',
-      indicator: this.hasLiveNow() ? 'live' : 'none'
-    }
-  ]);
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
 
   protected readonly liveAnnouncement = computed<NavbarAnnouncement | null>(() => {
     if (!this.hasLiveNow()) {
@@ -346,20 +336,9 @@ export class LandingPageComponent implements OnInit {
     };
   });
 
-  protected readonly navActions = computed<readonly NavbarActionButton[]>(() => {
-    if (this.authService.isAuthenticated()) {
-      return [];
-    }
-    return [
-      {
-        id: 'login',
-        kind: 'route',
-        label: 'Ingresar',
-        route: '/auth/login',
-        variant: 'primary'
-      }
-    ];
-  });
+  protected readonly navActions = computed(() =>
+    buildPublicNavbarActions(this.authService.isAuthenticated())
+  );
 
   protected readonly navbarUser = computed(() =>
     this.authService.isAuthenticated() ? toNavbarUser(this.authService.user()) : null

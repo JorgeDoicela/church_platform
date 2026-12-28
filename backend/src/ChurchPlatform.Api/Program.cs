@@ -148,6 +148,18 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             }));
 
+    options.AddPolicy(RateLimitingPolicies.PublicAssistant, httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: ResolveClientIp(httpContext),
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 12,
+                Window = TimeSpan.FromMinutes(5),
+                SegmentsPerWindow = 5,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
     options.AddPolicy(RateLimitingPolicies.AuthLogin, httpContext =>
         RateLimitPartition.GetSlidingWindowLimiter(
             partitionKey: ResolveClientIp(httpContext),

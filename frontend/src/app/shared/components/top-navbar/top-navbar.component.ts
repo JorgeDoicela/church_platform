@@ -159,20 +159,34 @@ export class TopNavbarComponent {
     if (!brandConfig) {
       return null;
     }
+    if (brandConfig.monochromeLogo) {
+      return brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null;
+    }
     return this.isDarkSurface()
       ? (brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null)
       : (brandConfig.logoLightUrl ?? brandConfig.logoUrl ?? brandConfig.logoDarkUrl ?? null);
   });
+
+  protected readonly isMonochromeLightLogo = computed<boolean>(
+    () => Boolean(this.brand()?.monochromeLogo) && !this.isDarkSurface()
+  );
 
   protected readonly resolvedDrawerLogoUrl = computed<string | null>(() => {
     const brandConfig = this.brand();
     if (!brandConfig) {
       return null;
     }
+    if (brandConfig.monochromeLogo) {
+      return brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null;
+    }
     return this.theme() === 'dark'
       ? (brandConfig.logoDarkUrl ?? brandConfig.logoUrl ?? brandConfig.logoLightUrl ?? null)
       : (brandConfig.logoLightUrl ?? brandConfig.logoUrl ?? brandConfig.logoDarkUrl ?? null);
   });
+
+  protected readonly isDrawerMonochromeLightLogo = computed<boolean>(
+    () => Boolean(this.brand()?.monochromeLogo) && this.theme() !== 'dark'
+  );
 
   protected readonly isHidden = computed(
     () =>

@@ -22,6 +22,82 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantConversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastMessageAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SourceRoute")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("VisitorSessionHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastMessageAtUtc");
+
+                    b.HasIndex("VisitorSessionHash", "LastMessageAtUtc");
+
+                    b.ToTable("assistant_conversations", "assistant");
+                });
+
+            modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("CompletionTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("LatencyMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int?>("PromptTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId", "CreatedAtUtc");
+
+                    b.ToTable("assistant_messages", "assistant");
+                });
+
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastEngagementEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1067,6 +1143,15 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("sermon_series", "sermons");
                 });
 
+            modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantMessage", b =>
+                {
+                    b.HasOne("ChurchPlatform.Domain.Assistant.AssistantConversation", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastEngagementEvent", b =>
                 {
                     b.HasOne("ChurchPlatform.Domain.Broadcasting.LiveBroadcast", "Broadcast")
@@ -1196,6 +1281,11 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Series");
+                });
+
+            modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantConversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.LiveBroadcast", b =>

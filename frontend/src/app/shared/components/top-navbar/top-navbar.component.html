@@ -28,6 +28,7 @@
     [class.size-md]="size() === 'md'"
     [class.size-lg]="size() === 'lg'"
     [class.align-center]="alignment() === 'center'"
+    [class.align-grouped]="alignment() === 'grouped'"
     [class.align-start]="alignment() === 'start'"
     [class.is-scrolled]="isScrolled()"
     [class.is-compact]="compactOnScroll() && isScrolled()"
@@ -62,11 +63,12 @@
             @if (resolvedLogoUrl(); as logoSrc) {
               <img
                 class="brand-logo"
+                [class.is-monochrome-light]="isMonochromeLightLogo()"
                 [src]="logoSrc"
                 [alt]="brandConfig.logoAlt ?? brandConfig.fullName ?? brandConfig.shortName ?? ''"
                 decoding="async" />
             }
-            <span class="brand-names">
+            <span class="brand-names" [class.sr-only]="brandConfig.iconOnly">
               @if (brandConfig.shortName) {
                 <strong class="brand-short font-heading">{{ brandConfig.shortName }}</strong>
               }
@@ -111,7 +113,39 @@
         <ng-content select="[navbarActions]" />
 
         @for (action of actions(); track action.id) {
-          @if (action.kind === 'route' && action.route) {
+          @if (action.iconOnly && action.icon) {
+            @if (action.kind === 'route' && action.route) {
+              <a
+                class="nav-icon-action desktop-action"
+                [routerLink]="action.route"
+                [attr.aria-label]="action.ariaLabel ?? action.label"
+                [attr.title]="action.label"
+                (click)="onActionClick(action, $event)">
+                <app-top-navbar-icon [name]="action.icon" />
+              </a>
+            } @else if (action.kind === 'external' && action.href) {
+              <a
+                class="nav-icon-action desktop-action"
+                [href]="action.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="action.ariaLabel ?? action.label"
+                [attr.title]="action.label"
+                (click)="onActionClick(action, $event)">
+                <app-top-navbar-icon [name]="action.icon" />
+              </a>
+            } @else {
+              <button
+                type="button"
+                class="nav-icon-action desktop-action"
+                [disabled]="action.disabled ?? false"
+                [attr.aria-label]="action.ariaLabel ?? action.label"
+                [attr.title]="action.label"
+                (click)="onActionClick(action, $event)">
+                <app-top-navbar-icon [name]="action.icon" />
+              </button>
+            }
+          } @else if (action.kind === 'route' && action.route) {
             <a
               class="btn btn-sm desktop-action"
               [class]="actionVariantClass(action)"
@@ -165,16 +199,16 @@
         @if (theme(); as currentTheme) {
           <button
             type="button"
-            class="icon-btn theme-toggle-btn"
+            class="nav-icon-action theme-toggle-btn"
             (click)="themeToggle.emit()"
             [attr.aria-label]="currentTheme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'"
             [attr.title]="currentTheme === 'light' ? 'Modo oscuro' : 'Modo claro'">
             @if (currentTheme === 'light') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
               </svg>
             } @else {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
               </svg>
@@ -235,6 +269,7 @@
           @if (resolvedDrawerLogoUrl(); as drawerLogoSrc) {
             <img
               class="drawer-brand-logo"
+              [class.is-monochrome-light]="isDrawerMonochromeLightLogo()"
               [src]="drawerLogoSrc"
               [alt]="brandConfig.logoAlt ?? brandConfig.fullName ?? brandConfig.shortName ?? ''"
               decoding="async" />

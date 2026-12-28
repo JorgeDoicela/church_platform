@@ -3,6 +3,18 @@ import { ChurchLandingContent } from '../models/landing.models';
 export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
   churchShortName: 'IBSS',
   churchFullName: 'Iglesia Bautista Soberano Señor',
+  hero: {
+    eyebrow: 'Iglesia Bautista Soberano Señor',
+    title: 'Una familia en ',
+    titleAccent: 'Cristo Jesús',
+    ctaLabel: 'Planifica tu visita',
+    ctaHref: '/visitanos',
+    ctaRoute: '/visitanos',
+    sequenceBaseUrl: '/videos/landing/hero-bible-studio-frames',
+    videoUrl: '/videos/landing/hero-bible-studio.mp4',
+    posterUrl: '/videos/landing/hero-bible-studio-frames/frame-0001.webp',
+    videoAlt: 'Biblia abierta sobre madera clara bañada en luz cálida de mañana mientras una mano pasa una página'
+  },
   heroSlides: [
     {
       id: 'slide-bienvenida',

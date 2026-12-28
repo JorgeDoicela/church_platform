@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "hero-bible-studio.mp4",
+  "frameCount": 144,
+  "fps": 18,
+  "durationSeconds": 8,
+  "width": 1440,
+  "height": 810,
+  "prefix": "frame-",
+  "pad": 4,
+  "extension": "webp",
+  "poster": "frame-0001.webp",
+  "totalBytes": 5152256
+}

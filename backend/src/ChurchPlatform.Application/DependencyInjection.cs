@@ -1,3 +1,4 @@
+using ChurchPlatform.Application.Assistant.Services;
 using ChurchPlatform.Application.Broadcasting.Services;
 using ChurchPlatform.Application.Communications.Services;
 using ChurchPlatform.Application.Identity;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<ISermonService, SermonService>();
         services.AddScoped<ISermonSeriesService, SermonSeriesService>();
         services.AddScoped<IServiceScheduleService, ServiceScheduleService>();
+        services.AddScoped<IAssistantService, AssistantService>();
 
         return services;
     }

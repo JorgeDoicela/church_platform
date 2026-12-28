@@ -43,6 +43,7 @@ flowchart TD
 | `ErrorType.Conflict` | `409 Conflict` | `error.Code` |
 | `DomainException` (regla de dominio violada) | `422 Unprocessable Entity` | `domainEx.Code` |
 | Política `RateLimitingPolicies` excedida | `429 Too Many Requests` | `RateLimit.Exceeded` |
+| `ErrorType.ServiceUnavailable` | `503 Service Unavailable` | `error.Code` |
 | `ErrorType.Failure` / excepción no controlada | `500 Internal Server Error` | `error.Code` o `Internal.ServerError` |
 
 2. **Auditoría Automática:** Toda entidad que hereda de `AuditableEntity` recibe automáticamente `CreatedAtUtc`, `CreatedBy`, `UpdatedAtUtc` y `UpdatedBy` dentro de `ApplicationDbContext.SaveChangesAsync` usando `IDateTimeProvider` e `ICurrentUserService`.

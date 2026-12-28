@@ -1,4 +1,10 @@
-import { NavbarBrand, NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
+import {
+  NavbarActionButton,
+  NavbarBrand,
+  NavbarItem,
+  NavbarUser,
+  NavbarUserMenuItem
+} from './top-navbar.models';
 
 export const IBSS_NAVBAR_BRAND: NavbarBrand = {
   fullName: 'Iglesia Bautista Soberano Señor',
@@ -6,8 +12,9 @@ export const IBSS_NAVBAR_BRAND: NavbarBrand = {
   logoLightUrl: '/images/brand/logo.webp',
   logoDarkUrl: '/images/brand/logo-blanco.webp',
   logoAlt: 'Logo oficial Iglesia Bautista Soberano Señor (IBSS)',
+  iconOnly: true,
   route: '/',
-  ariaLabel: 'Inicio'
+  ariaLabel: 'Iglesia Bautista Soberano Señor — Inicio'
 };
 
 export const PUBLIC_USER_MENU_ITEMS: readonly NavbarUserMenuItem[] = [
@@ -43,6 +50,53 @@ export const PUBLIC_USER_MENU_ITEMS: readonly NavbarUserMenuItem[] = [
     dividerBefore: true
   }
 ];
+
+export function buildPublicNavbarItems(hasLiveNow = false): readonly NavbarItem[] {
+  return [
+    { id: 'home', kind: 'route', label: 'Inicio', route: '/', exact: true },
+    { id: 'conocenos', kind: 'action', label: 'Conócenos' },
+    { id: 'sermones', kind: 'route', label: 'Sermones', route: '/sermones' },
+    { id: 'visitanos', kind: 'route', label: 'Visítanos', route: '/visitanos' },
+    {
+      id: 'envivo',
+      kind: 'route',
+      label: hasLiveNow ? 'En vivo ahora' : 'En vivo',
+      route: '/envivo',
+      indicator: hasLiveNow ? 'live' : 'none'
+    },
+    { id: 'donaciones', kind: 'action', label: 'Donaciones' }
+  ];
+}
+
+export function buildPublicNavbarActions(isAuthenticated: boolean): readonly NavbarActionButton[] {
+  const searchAction: NavbarActionButton = {
+    id: 'search',
+    kind: 'action',
+    label: 'Buscar',
+    icon: 'search',
+    iconOnly: true,
+    ariaLabel: 'Buscar',
+    showInMobile: false
+  };
+
+  if (isAuthenticated) {
+    return [searchAction];
+  }
+
+  return [
+    searchAction,
+    {
+      id: 'login',
+      kind: 'route',
+      label: 'Ingresar',
+      route: '/auth/login',
+      variant: 'primary',
+      icon: 'user',
+      iconOnly: true,
+      ariaLabel: 'Ingresar al portal'
+    }
+  ];
+}
 
 export function toNavbarUser(
   user: { readonly fullName: string; readonly email: string } | null

@@ -1,4 +1,5 @@
 using ChurchPlatform.Application.Common.Interfaces;
+using ChurchPlatform.Domain.Assistant;
 using ChurchPlatform.Domain.Broadcasting;
 using ChurchPlatform.Domain.Common;
 using ChurchPlatform.Domain.Communications;
@@ -36,6 +37,9 @@ public sealed class ApplicationDbContext(
     public DbSet<Sermon> Sermons => Set<Sermon>();
 
     public DbSet<ServiceSchedule> ServiceSchedules => Set<ServiceSchedule>();
+
+    public DbSet<AssistantConversation> AssistantConversations => Set<AssistantConversation>();
+    public DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

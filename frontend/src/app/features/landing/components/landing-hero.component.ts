@@ -2,192 +2,159 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   PLATFORM_ID,
-  computed,
-  effect,
+  afterNextRender,
   inject,
   input,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
-import { HeroSlide } from '../models/landing.models';
+import { RouterLink } from '@angular/router';
+import { HeroShowcase } from '../models/landing.models';
 
 @Component({
   selector: 'app-landing-hero',
   standalone: true,
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (activeSlide(); as slide) {
-      <section
-        class="hero"
-        [class.is-dragging]="isDragging()"
-        aria-roledescription="carousel"
-        aria-label="Destacados principales"
-        (pointerenter)="paused.set(true)"
-        (pointerleave)="onPointerLeave()"
-        (pointerdown)="onPointerDown($event)"
-        (pointermove)="onPointerMove($event)"
-        (pointerup)="onPointerUp($event)"
-        (pointercancel)="resetDrag()"
-        (focusin)="paused.set(true)"
-        (focusout)="paused.set(false)">
-        @for (item of slides(); track item.id; let idx = $index) {
-          <img
-            class="hero-image"
-            [class.is-visible]="idx === currentIndex()"
-            [src]="item.imageUrl"
-            [style.object-position]="item.imagePosition ?? 'center 30%'"
-            [attr.fetchpriority]="idx === 0 ? 'high' : 'low'"
-            [attr.loading]="idx === 0 ? 'eager' : 'lazy'"
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-            decoding="async" />
+    <section class="hero" aria-labelledby="landing-hero-title">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          class="hero-poster"
+          [src]="hero().posterUrl"
+          [alt]="hero().videoAlt"
+          fetchpriority="high"
+          decoding="async" />
+
+        <video
+          #heroVideo
+          class="hero-video"
+          [class.is-ready]="videoReady()"
+          [src]="hero().videoUrl"
+          [poster]="hero().posterUrl"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          (canplay)="videoReady.set(true)"
+          (playing)="onVideoPlaying()"
+          (pause)="isPlaying.set(false)">
+        </video>
+
+        <div class="hero-fade"></div>
+      </div>
+
+      <header class="hero-header">
+        <p class="hero-eyebrow">{{ hero().eyebrow }}</p>
+        <h1 id="landing-hero-title" class="hero-title">
+          <span>{{ hero().title }}</span>
+          @if (hero().titleAccent) {
+            <span class="hero-title-accent">{{ hero().titleAccent }}</span>
+          }
+        </h1>
+        @if (hero().subtitle) {
+          <p class="hero-subtitle">{{ hero().subtitle }}</p>
         }
 
-        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-actions">
+          @if (hero().ctaRoute; as route) {
+            <a [routerLink]="route" class="btn btn-primary hero-cta">
+              {{ hero().ctaLabel }}
+            </a>
+          } @else {
+            <a [href]="hero().ctaHref" class="btn btn-primary hero-cta">
+              {{ hero().ctaLabel }}
+            </a>
+          }
 
-        <div class="hero-inner">
-          <div class="hero-container">
-            <div class="hero-content">
-              <h1 class="hero-title">
-                <span>{{ slide.title }}</span>
-                <span class="hero-accent">{{ slide.accentTitle }}</span>
-              </h1>
-
-              @if (slide.subtitle) {
-                <p class="hero-subtitle">{{ slide.subtitle }}</p>
-              }
-
-              <div class="hero-actions">
-                <a [href]="slide.primaryCtaHref" class="btn btn-gold hero-cta">
-                  <span>{{ slide.primaryCtaLabel }}</span>
-                  <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M5 12h14m-6-6 6 6-6 6" />
-                  </svg>
-                </a>
-                @if (slide.secondaryCtaLabel && slide.secondaryCtaHref) {
-                  <a [href]="slide.secondaryCtaHref" class="btn btn-outline-light hero-cta hero-cta-glass">
-                    {{ slide.secondaryCtaLabel }}
-                  </a>
-                }
-              </div>
-            </div>
-          </div>
+          @if (hero().secondaryCtaLabel && hero().secondaryCtaRoute; as secondaryRoute) {
+            <a [routerLink]="secondaryRoute" class="hero-link">
+              <span>{{ hero().secondaryCtaLabel }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </a>
+          }
         </div>
-      </section>
-    }
+      </header>
+
+      <button
+        type="button"
+        class="hero-media-toggle"
+        [attr.aria-label]="isPlaying() ? 'Pausar video' : 'Reproducir video'"
+        [attr.title]="isPlaying() ? 'Pausar' : 'Reproducir'"
+        (click)="togglePlayback()">
+        @if (isPlaying()) {
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+          </svg>
+        }
+      </button>
+    </section>
   `,
   styleUrl: './landing-hero.component.scss'
 })
 export class LandingHeroComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly videoRef = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
 
-  readonly slides = input.required<readonly HeroSlide[]>();
-  readonly autoPlayMs = input(4500);
+  readonly hero = input.required<HeroShowcase>();
 
-  protected readonly currentIndex = signal(0);
-  protected readonly paused = signal(false);
-  protected readonly isDragging = signal(false);
-
-  private activePointerId: number | null = null;
-  private dragStartX = 0;
-  private dragStartY = 0;
-
-  protected readonly activeSlide = computed<HeroSlide | null>(() => {
-    const list = this.slides();
-    if (list.length === 0) {
-      return null;
-    }
-    return list[this.currentIndex() % list.length];
-  });
+  protected readonly videoReady = signal(false);
+  protected readonly isPlaying = signal(true);
 
   constructor() {
-    effect((onCleanup) => {
+    afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
 
-      const count = this.slides().length;
-      const intervalMs = this.autoPlayMs();
-      if (count <= 1 || intervalMs <= 0 || this.paused()) {
+      const video = this.videoRef()?.nativeElement;
+      if (!video) {
         return;
       }
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        video.pause();
+        this.isPlaying.set(false);
         return;
       }
 
-      const timerId = window.setInterval(() => {
-        this.currentIndex.update((i) => (i + 1) % count);
-      }, intervalMs);
-
-      onCleanup(() => window.clearInterval(timerId));
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          this.isPlaying.set(false);
+        });
+      }
     });
   }
 
-  protected onPointerDown(event: PointerEvent): void {
-    if (this.slides().length <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) {
+  protected onVideoPlaying(): void {
+    this.videoReady.set(true);
+    this.isPlaying.set(true);
+  }
+
+  protected togglePlayback(): void {
+    const video = this.videoRef()?.nativeElement;
+    if (!video) {
       return;
     }
 
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('a, button')) {
-      return;
+    if (video.paused) {
+      video.play().catch(() => {
+        this.isPlaying.set(false);
+      });
+    } else {
+      video.pause();
     }
-
-    this.activePointerId = event.pointerId;
-    this.dragStartX = event.clientX;
-    this.dragStartY = event.clientY;
-    this.paused.set(true);
-  }
-
-  protected onPointerMove(event: PointerEvent): void {
-    if (this.activePointerId !== event.pointerId) {
-      return;
-    }
-
-    const deltaX = event.clientX - this.dragStartX;
-    const deltaY = event.clientY - this.dragStartY;
-
-    if (!this.isDragging()) {
-      if (Math.abs(deltaX) < 10 || Math.abs(deltaX) <= Math.abs(deltaY)) {
-        return;
-      }
-      this.isDragging.set(true);
-      (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
-    }
-  }
-
-  protected onPointerUp(event: PointerEvent): void {
-    if (this.activePointerId !== event.pointerId) {
-      return;
-    }
-
-    const deltaX = event.clientX - this.dragStartX;
-    const count = this.slides().length;
-    if (this.isDragging() && count > 1 && Math.abs(deltaX) >= 48) {
-      if (deltaX < 0) {
-        this.currentIndex.update((i) => (i + 1) % count);
-      } else {
-        this.currentIndex.update((i) => (i - 1 + count) % count);
-      }
-    }
-
-    this.resetDrag();
-    if (event.pointerType !== 'mouse') {
-      this.paused.set(false);
-    }
-  }
-
-  protected onPointerLeave(): void {
-    this.paused.set(false);
-    if (!this.isDragging()) {
-      this.resetDrag();
-    }
-  }
-
-  protected resetDrag(): void {
-    this.activePointerId = null;
-    this.isDragging.set(false);
   }
 }

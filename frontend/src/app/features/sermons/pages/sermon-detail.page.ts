@@ -12,11 +12,11 @@ import { ErrorBannerComponent } from '../../../shared/components/error-banner.co
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import {
   IBSS_NAVBAR_BRAND,
-  NavbarActionButton,
-  NavbarItem,
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildPublicNavbarActions,
+  buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { SermonCardComponent } from '../components/sermon-card.component';
@@ -53,6 +53,7 @@ import {
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
       variant="glass"
+      alignment="grouped"
       [elevatedOnScroll]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
@@ -330,17 +331,10 @@ export class SermonDetailPageComponent implements OnInit {
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
 
-  protected readonly navItems: readonly NavbarItem[] = [
-    { id: 'home', kind: 'route', label: 'Inicio', route: '/', exact: true },
-    { id: 'sermones', kind: 'route', label: 'Sermones', route: '/sermones' },
-    { id: 'visitanos', kind: 'route', label: 'Visítanos', route: '/visitanos' },
-    { id: 'envivo', kind: 'route', label: 'En vivo', route: '/envivo' }
-  ];
+  protected readonly navItems = buildPublicNavbarItems();
 
-  protected readonly navActions = computed<readonly NavbarActionButton[]>(() =>
-    this.authService.isAuthenticated()
-      ? []
-      : [{ id: 'login', kind: 'route', label: 'Ingresar', route: '/auth/login', variant: 'primary' }]
+  protected readonly navActions = computed(() =>
+    buildPublicNavbarActions(this.authService.isAuthenticated())
   );
 
   protected readonly navbarUser = computed(() =>

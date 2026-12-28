@@ -1,5 +1,6 @@
 using System.Text;
 using ChurchPlatform.Application.Common.Interfaces;
+using ChurchPlatform.Infrastructure.Assistant;
 using ChurchPlatform.Infrastructure.Auth;
 using ChurchPlatform.Infrastructure.Broadcasting;
 using ChurchPlatform.Infrastructure.Email;
@@ -54,6 +55,9 @@ public static class DependencyInjection
         services.AddScoped<ISermonRepository, SermonRepository>();
         services.AddScoped<ISermonSeriesRepository, SermonSeriesRepository>();
         services.AddScoped<IServiceScheduleRepository, ServiceScheduleRepository>();
+        services.AddScoped<IAssistantConversationRepository, AssistantConversationRepository>();
+        services.AddScoped<IAssistantContextProvider, CachedAssistantContextProvider>();
+        services.AddSingleton<IAssistantChatClient, GroqChatClient>();
         services.AddScoped<ISermonVideoMetadataProvider, SermonVideoMetadataProvider>();
         services.AddScoped<ILivePlatformMetadataProvider, PlatformMetadataProvider>();
         services.AddSingleton<IYouTubeMetricsClient, YouTubeMetricsClient>();
@@ -73,6 +77,7 @@ public static class DependencyInjection
         services.Configure<PublicMediaOptions>(configuration.GetSection(PublicMediaOptions.SectionName));
         services.Configure<YouTubeApiOptions>(configuration.GetSection(YouTubeApiOptions.SectionName));
         services.Configure<BroadcastingAnalyticsOptions>(configuration.GetSection(BroadcastingAnalyticsOptions.SectionName));
+        services.Configure<GroqOptions>(configuration.GetSection(GroqOptions.SectionName));
 
         services.AddMemoryCache();
         var webAuthnOptions = configuration.GetSection(WebAuthnOptions.SectionName).Get<WebAuthnOptions>()
@@ -100,6 +105,18 @@ public static class DependencyInjection
         services.AddHttpClient("YouTubeDataApi", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
+        var groqOptions = configuration.GetSection(GroqOptions.SectionName).Get<GroqOptions>() ?? new GroqOptions();
+        var groqBaseUrl = string.IsNullOrWhiteSpace(groqOptions.BaseUrl)
+            ? "https://api.groq.com/openai/v1/"
+            : groqOptions.BaseUrl.TrimEnd('/') + "/";
+        var groqTimeout = TimeSpan.FromSeconds(Math.Clamp(groqOptions.TimeoutSeconds, 5, 45));
+
+        services.AddHttpClient("GroqApi", client =>
+        {
+            client.BaseAddress = new Uri(groqBaseUrl);
+            client.Timeout = groqTimeout;
         });
 
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()

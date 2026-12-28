@@ -7,7 +7,8 @@ public enum ErrorType
     Conflict = 2,
     Unauthorized = 3,
     Forbidden = 4,
-    Failure = 5
+    Failure = 5,
+    ServiceUnavailable = 6
 }
 
 public sealed record Error(string Code, string Description, ErrorType Type)
@@ -20,6 +21,7 @@ public sealed record Error(string Code, string Description, ErrorType Type)
     public static Error Unauthorized(string code, string description) => new(code, description, ErrorType.Unauthorized);
     public static Error Forbidden(string code, string description) => new(code, description, ErrorType.Forbidden);
     public static Error Failure(string code, string description) => new(code, description, ErrorType.Failure);
+    public static Error ServiceUnavailable(string code, string description) => new(code, description, ErrorType.ServiceUnavailable);
 }
 
 public class Result

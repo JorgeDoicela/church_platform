@@ -58,6 +58,7 @@
   --space-8: 2rem;
 
   /* Public Layout */
+  --public-navbar-height: 48px;
   --public-navbar-max: calc(1220px + 2 * var(--public-section-x));
   --public-navbar-x: var(--public-section-x);
   --public-container-max: 1580px;

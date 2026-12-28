@@ -1,3 +1,34 @@
+export interface HeroFrameSequenceManifest {
+  readonly version: number;
+  readonly source: string;
+  readonly frameCount: number;
+  readonly fps: number;
+  readonly durationSeconds: number;
+  readonly width: number;
+  readonly height: number;
+  readonly prefix: string;
+  readonly pad: number;
+  readonly extension: string;
+  readonly poster: string;
+  readonly totalBytes: number;
+}
+
+export interface HeroShowcase {
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly titleAccent?: string;
+  readonly subtitle?: string;
+  readonly ctaLabel: string;
+  readonly ctaHref: string;
+  readonly ctaRoute?: string;
+  readonly secondaryCtaLabel?: string;
+  readonly secondaryCtaRoute?: string;
+  readonly sequenceBaseUrl?: string;
+  readonly videoUrl: string;
+  readonly posterUrl: string;
+  readonly videoAlt: string;
+}
+
 export interface HeroSlide {
   readonly id: string;
   readonly badge: string;
@@ -72,6 +103,7 @@ export interface VisitInfo {
 export interface ChurchLandingContent {
   readonly churchShortName: string;
   readonly churchFullName: string;
+  readonly hero: HeroShowcase;
   readonly heroSlides: readonly HeroSlide[];
   readonly involvementTitle: string;
   readonly involvementSubtitle: string;

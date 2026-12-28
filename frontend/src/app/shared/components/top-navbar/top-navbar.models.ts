@@ -1,7 +1,7 @@
 export type NavbarBehavior = 'sticky' | 'smart-hide' | 'fixed' | 'static';
 export type NavbarVariant = 'surface' | 'glass' | 'transparent' | 'solid-dark';
 export type NavbarSize = 'sm' | 'md' | 'lg';
-export type NavbarAlignment = 'between' | 'center' | 'start';
+export type NavbarAlignment = 'between' | 'center' | 'grouped' | 'start';
 export type NavbarBreakpoint = 'md' | 'lg' | 'xl';
 export type NavbarTheme = 'light' | 'dark';
 export type NavbarIndicator = 'none' | 'live' | 'dot';
@@ -36,6 +36,8 @@ export interface NavbarBrand {
   readonly logoLightUrl?: string;
   readonly logoDarkUrl?: string;
   readonly logoAlt?: string;
+  readonly iconOnly?: boolean;
+  readonly monochromeLogo?: boolean;
   readonly route?: string | readonly string[];
   readonly ariaLabel?: string;
 }
@@ -96,6 +98,7 @@ export interface NavbarActionButton {
   readonly href?: string;
   readonly variant?: NavbarActionVariant;
   readonly icon?: NavbarIconName;
+  readonly iconOnly?: boolean;
   readonly disabled?: boolean;
   readonly ariaLabel?: string;
   readonly showInMobile?: boolean;

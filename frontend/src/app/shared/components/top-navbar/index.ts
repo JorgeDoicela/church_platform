@@ -4,7 +4,13 @@ export { TopNavbarIconComponent } from './top-navbar.icons';
 export { TopNavbarItemComponent } from './top-navbar-item.component';
 export { TopNavbarSearchComponent } from './top-navbar-search.component';
 export { TopNavbarUserMenuComponent } from './top-navbar-user-menu.component';
-export { IBSS_NAVBAR_BRAND, PUBLIC_USER_MENU_ITEMS, toNavbarUser } from './top-navbar.presets';
+export {
+  IBSS_NAVBAR_BRAND,
+  PUBLIC_USER_MENU_ITEMS,
+  buildPublicNavbarActions,
+  buildPublicNavbarItems,
+  toNavbarUser
+} from './top-navbar.presets';
 export type {
   NavbarActionButton,
   NavbarActionItem,

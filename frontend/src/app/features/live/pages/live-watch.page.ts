@@ -9,11 +9,11 @@ import { ErrorBannerComponent } from '../../../shared/components/error-banner.co
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import {
   IBSS_NAVBAR_BRAND,
-  NavbarActionButton,
-  NavbarItem,
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildPublicNavbarActions,
+  buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { BroadcastArchiveGridComponent } from '../components/broadcast-archive-grid.component';
@@ -49,6 +49,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
       variant="glass"
+      alignment="grouped"
       [elevatedOnScroll]="true"
       [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
@@ -258,33 +259,13 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
 
-  protected readonly navItems = computed<readonly NavbarItem[]>(() => [
-    { id: 'inicio', kind: 'route', label: 'Inicio', route: '/', exact: true },
-    { id: 'sermones', kind: 'route', label: 'Sermones', route: '/sermones' },
-    { id: 'visitanos', kind: 'route', label: 'Visítanos', route: '/visitanos' },
-    {
-      id: 'envivo',
-      kind: 'route',
-      label: this.activeLive() ? 'En vivo ahora' : 'En vivo',
-      route: '/envivo',
-      indicator: this.activeLive() ? 'live' : 'none'
-    }
-  ]);
+  protected readonly navItems = computed(() =>
+    buildPublicNavbarItems(Boolean(this.activeLive()))
+  );
 
-  protected readonly navActions = computed<readonly NavbarActionButton[]>(() => {
-    if (this.authService.isAuthenticated()) {
-      return [];
-    }
-    return [
-      {
-        id: 'login',
-        kind: 'route',
-        label: 'Ingresar',
-        route: '/auth/login',
-        variant: 'primary'
-      }
-    ];
-  });
+  protected readonly navActions = computed(() =>
+    buildPublicNavbarActions(this.authService.isAuthenticated())
+  );
 
   protected readonly navbarUser = computed(() =>
     this.authService.isAuthenticated() ? toNavbarUser(this.authService.user()) : null
