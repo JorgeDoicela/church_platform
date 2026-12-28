@@ -21,6 +21,8 @@ import {
   buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
+import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import { EventsGridComponent } from '../components/events-grid.component';
 import { FeaturedSermonCardComponent } from '../components/featured-sermon-card.component';
@@ -89,9 +91,25 @@ interface PublicFeaturedQuotePayload {
     QuoteBannerComponent,
     RecentSermonsGridComponent,
     VisitSectionComponent,
-    PublicFooterComponent
+    PublicFooterComponent,
+    EmptyStateComponent,
+    LoaderComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    .sermon-stage-skeleton {
+      width: 100%;
+      max-width: 1280px;
+      margin-inline: auto;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      border-radius: var(--radius-xl);
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+    }
+  `],
   template: `
     <app-top-navbar
       [brand]="navbarBrand()"
@@ -121,19 +139,31 @@ interface PublicFeaturedQuotePayload {
             <span class="public-eyebrow">{{ content().featuredSermonEyebrow }}</span>
             <h2 id="featured-sermon-heading" class="public-heading">{{ content().featuredSermonHeading }}</h2>
           </div>
-          <app-featured-sermon-card [sermon]="content().featuredSermon" />
+          @if (sermonsLoading()) {
+            <div class="sermon-stage-skeleton" aria-busy="true">
+              <app-loader mode="block" size="md" label="Cargando prédica destacada..." />
+            </div>
+          } @else if (content().featuredSermon; as featured) {
+            <app-featured-sermon-card [sermon]="featured" />
+          } @else {
+            <app-empty-state
+              title="Aún no hay predicaciones publicadas"
+              description="Muy pronto encontrarás aquí nuestros sermones dominicales y estudios bíblicos." />
+          }
         </div>
       </section>
 
-      <section id="sermones" class="public-section public-section-white" aria-labelledby="recent-heading">
-        <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <span class="public-eyebrow">ENSEÑANZA BÍBLICA</span>
-            <h2 id="recent-heading" class="public-heading">Nuestros sermones recientes</h2>
+      @if (!sermonsLoading() && content().recentSermons.length > 0) {
+        <section id="sermones" class="public-section public-section-white" aria-labelledby="recent-heading">
+          <div class="public-container stack-lg">
+            <div class="public-section-header">
+              <span class="public-eyebrow">ENSEÑANZA BÍBLICA</span>
+              <h2 id="recent-heading" class="public-heading">Nuestros sermones recientes</h2>
+            </div>
+            <app-recent-sermons-grid [sermons]="content().recentSermons" />
           </div>
-          <app-recent-sermons-grid [sermons]="content().recentSermons" />
-        </div>
-      </section>
+        </section>
+      }
 
       <app-quote-banner
         [heading]="content().quoteHeading"
@@ -183,6 +213,7 @@ export class LandingPageComponent implements OnInit {
   protected readonly themeService = inject(ThemeService);
   protected readonly content = signal(DEFAULT_LANDING_CONTENT);
   protected readonly hasLiveNow = signal(false);
+  protected readonly sermonsLoading = signal(true);
 
   ngOnInit(): void {
     this.publicBroadcastActive
@@ -248,14 +279,16 @@ export class LandingPageComponent implements OnInit {
       .subscribe({
         next: (res) => {
           if (res.featured || (res.recent && res.recent.length > 0)) {
+            const featured = res.featured
+              ? this.mapSermonToCard(res.featured)
+              : this.mapSermonToCard(res.recent[0]);
+            const recentSource = res.featured ? (res.recent ?? []) : (res.recent ?? []).slice(1);
             this.content.update((current) => ({
               ...current,
-              featuredSermon: res.featured ? this.mapSermonToCard(res.featured) : current.featuredSermon,
-              recentSermons:
-                res.recent && res.recent.length > 0
-                  ? res.recent.map((s) => this.mapSermonToCard(s))
-                  : current.recentSermons
+              featuredSermon: featured,
+              recentSermons: recentSource.map((s) => this.mapSermonToCard(s))
             }));
+            this.sermonsLoading.set(false);
             return;
           }
           this.loadBroadcastArchiveFallback();
@@ -271,6 +304,12 @@ export class LandingPageComponent implements OnInit {
       .subscribe({
         next: (res) => {
           if (!res.items || res.items.length === 0) {
+            this.content.update((current) => ({
+              ...current,
+              featuredSermon: null,
+              recentSermons: []
+            }));
+            this.sermonsLoading.set(false);
             return;
           }
           const mapped = res.items.map((item) => this.mapBroadcastToSermon(item));
@@ -278,11 +317,17 @@ export class LandingPageComponent implements OnInit {
           this.content.update((current) => ({
             ...current,
             featuredSermon: first,
-            recentSermons: rest.length > 0 ? rest : current.recentSermons
+            recentSermons: rest
           }));
+          this.sermonsLoading.set(false);
         },
         error: () => {
-          // Keep static fallback content if public archive is unavailable
+          this.content.update((current) => ({
+            ...current,
+            featuredSermon: null,
+            recentSermons: []
+          }));
+          this.sermonsLoading.set(false);
         }
       });
   }
@@ -306,7 +351,7 @@ export class LandingPageComponent implements OnInit {
       seriesTag: item.seriesTitle ? item.seriesTitle.toUpperCase() : 'ÚLTIMA PREDICACIÓN',
       title: item.title,
       excerpt: item.summary || 'Escucha y estudia este sermón en nuestra biblioteca de predicaciones.',
-      preacher: item.speakerName || 'Pastor Adrián Muñoz',
+      preacher: item.speakerName?.trim() || 'IBSS',
       preacherRole: item.speakerRole || 'Pastor',
       dateLabel,
       scriptureRef: item.scriptureReference || 'Enseñanza bíblica',
@@ -329,7 +374,7 @@ export class LandingPageComponent implements OnInit {
       seriesTag: item.seriesName ? item.seriesName.toUpperCase() : 'TRANSMISIÓN',
       title: item.title,
       excerpt: item.description || 'Mira la transmisión completa de este servicio en nuestra sección En vivo.',
-      preacher: item.speakerName || 'Pastor Adrián Muñoz',
+      preacher: item.speakerName?.trim() || 'IBSS',
       preacherRole: 'Pastor',
       dateLabel,
       scriptureRef: item.scriptureReference || 'Enseñanza bíblica',

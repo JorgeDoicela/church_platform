@@ -15,7 +15,7 @@ interface NextRegularService {
   readonly startDate: Date;
 }
 
-const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 7:30 PM';
+const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 6:30 PM';
 
 @Component({
   selector: 'app-live-offline-hero',
@@ -232,7 +232,7 @@ function computeNextRegularService(
     : [
         { dayOfWeek: 0, hour: 8, minute: 0, label: 'DOMINGO · 8:00 AM' },
         { dayOfWeek: 0, hour: 11, minute: 0, label: 'DOMINGO · 11:00 AM' },
-        { dayOfWeek: 3, hour: 19, minute: 30, label: 'MIÉRCOLES · 7:30 PM' }
+        { dayOfWeek: 3, hour: 18, minute: 30, label: 'MIÉRCOLES · 6:30 PM' }
       ];
 
   let best: NextRegularService | null = null;

@@ -80,9 +80,13 @@ import { PublicBroadcast } from '../models/live.models';
                 </span>
                 <h3 class="archive-title">{{ item.title }}</h3>
                 <p class="archive-byline">
-                  <span>{{ item.speakerName || 'Pastor Adrián Muñoz' }}</span>
-                  @if (item.endedAtUtc || item.actualStartUtc) {
+                  @if (item.speakerName) {
+                    <span>{{ item.speakerName }}</span>
+                  }
+                  @if (item.speakerName && (item.endedAtUtc || item.actualStartUtc)) {
                     <span aria-hidden="true">&middot;</span>
+                  }
+                  @if (item.endedAtUtc || item.actualStartUtc) {
                     <span>{{ (item.endedAtUtc || item.actualStartUtc) | date: 'dd MMM yyyy' }}</span>
                   }
                 </p>

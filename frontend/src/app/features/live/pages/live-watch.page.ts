@@ -254,7 +254,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   protected readonly seekSeconds = signal<number | null>(null);
 
   protected readonly featuredBroadcast = computed<PublicBroadcast | null>(() =>
-    this.selectedBroadcast() ?? this.activeLive() ?? this.latestReplay()
+    this.selectedBroadcast() ?? this.activeLive() ?? this.nextScheduled() ?? this.latestReplay()
   );
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
@@ -327,7 +327,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
           this.latestReplay.set(result.latestReplay);
           this.loading.set(false);
 
-          const target = result.activeLive ?? result.latestReplay ?? result.nextScheduled;
+          const target = result.activeLive ?? result.nextScheduled ?? result.latestReplay;
           if (target) {
             this.initTelemetryFor(target);
           }

@@ -71,21 +71,7 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
   ],
   featuredSermonEyebrow: 'SERMÓN DESTACADO',
   featuredSermonHeading: 'Prédica de la semana',
-  featuredSermon: {
-    id: 'sermon-01',
-    seriesTag: 'EL EVANGELIO SEGÚN LUCAS',
-    title: 'La Navidad es de Todos y por Todos',
-    excerpt:
-      '«Os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor». Una exposición sobre Lucas 2:4-20, la humildad de la encarnación y las buenas nuevas de gran gozo para todo el pueblo.',
-    preacher: 'Pastor Adrián Muñoz',
-    preacherRole: 'Pastor',
-    dateLabel: '14 dic 2026',
-    scriptureRef: 'Lucas 2:4-20',
-    videoEmbedUrl: 'https://www.youtube-nocookie.com/embed/p4GRD8Kw09A?rel=0&modestbranding=1',
-    imageUrl: '/images/uploads/sermons/2026/12/la-navidad-es-de-todos-y-por-todos.webp',
-    imageAlt: 'La Navidad es de Todos y por Todos — Pastor Adrián Muñoz, Lucas 2:4-20',
-    imagePosition: 'center center'
-  },
+  featuredSermon: null,
   eventsEyebrow: 'EVENTOS',
   eventsHeading: 'Próximas actividades',
   events: [
@@ -153,50 +139,7 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
       imageAlt: 'Manos sosteniendo ramas de olivo y espigas de trigo en luz cálida'
     }
   ],
-  recentSermons: [
-    {
-      id: 'sermon-02',
-      seriesTag: 'HEBREOS 8',
-      title: 'Un nuevo pacto y una mejor relación con Dios',
-      excerpt:
-        'Un recorrido por las promesas cumplidas en Cristo y la seguridad de acercarnos con confianza al trono de la gracia.',
-      preacher: 'Pastor Adrián Muñoz',
-      preacherRole: 'Pastor',
-      dateLabel: '29 nov 2026',
-      scriptureRef: 'Hebreos 8:1-13',
-      imageUrl: '/images/landing/sermon-1.webp',
-      imageAlt: 'Biblia abierta iluminada por luz natural cálida',
-      imagePosition: 'center'
-    },
-    {
-      id: 'sermon-03',
-      seriesTag: 'HEBREOS 7',
-      title: 'Cristo, nuestro sumo sacerdote fiel',
-      excerpt:
-        'La suficiencia de la obra intercesora de Cristo y cómo transforma nuestra vida diaria de adoración y servicio.',
-      preacher: 'Alex Rodrigo',
-      preacherRole: 'Predicador',
-      dateLabel: '22 nov 2026',
-      scriptureRef: 'Hebreos 7:1-19',
-      imageUrl: '/images/landing/sermon-2.webp',
-      imageAlt: 'Silueta minimalista de una cruz al atardecer',
-      imagePosition: 'center'
-    },
-    {
-      id: 'sermon-04',
-      seriesTag: 'LUCAS 23',
-      title: 'Gracia redentora en la cruz',
-      excerpt:
-        'Reflexión sobre el evangelio, el perdón inmerecido y la esperanza viva que sustenta a toda la congregación.',
-      preacher: 'Pastor Adrián Muñoz',
-      preacherRole: 'Pastor',
-      dateLabel: '15 nov 2026',
-      scriptureRef: 'Lucas 23:33-43',
-      imageUrl: '/images/landing/sermon-3.webp',
-      imageAlt: 'Auditorio congregacional con iluminación cálida tenue',
-      imagePosition: 'center'
-    }
-  ],
+  recentSermons: [],
   visitInfo: {
     eyebrow: 'UBICACIÓN',
     title: 'Visítanos',

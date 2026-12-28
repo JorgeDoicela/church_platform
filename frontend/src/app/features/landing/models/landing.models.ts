@@ -113,7 +113,7 @@ export interface ChurchLandingContent {
   readonly involvementCards: readonly InvolvementCardItem[];
   readonly featuredSermonEyebrow: string;
   readonly featuredSermonHeading: string;
-  readonly featuredSermon: SermonItem;
+  readonly featuredSermon: SermonItem | null;
   readonly eventsEyebrow: string;
   readonly eventsHeading: string;
   readonly events: readonly ChurchEventItem[];
