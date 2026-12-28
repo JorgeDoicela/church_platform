@@ -15,11 +15,12 @@ import {
   PublicAssistantService
 } from '../../assistant/public-assistant.service';
 import { LoaderComponent } from '../loader/loader.component';
+import { MarkdownContentComponent } from '../markdown-content/markdown-content.component';
 
 @Component({
   selector: 'app-assistant-widget',
   standalone: true,
-  imports: [FormsModule, LoaderComponent],
+  imports: [FormsModule, LoaderComponent, MarkdownContentComponent],
   templateUrl: './assistant-widget.component.html',
   styleUrl: './assistant-widget.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

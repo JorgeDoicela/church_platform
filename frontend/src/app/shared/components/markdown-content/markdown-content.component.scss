@@ -1,0 +1,112 @@
+.md-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  word-break: break-word;
+
+  strong {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.md-compact {
+  gap: var(--space-2);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.md-h1,
+.md-h2,
+.md-h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.md-h1 { font-size: 1.05rem; }
+.md-h2 { font-size: 0.96rem; }
+.md-h3 { font-size: 0.88rem; }
+
+.md-p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.md-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  li::marker {
+    color: var(--text-secondary);
+  }
+}
+
+.md-quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.md-code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  background-color: var(--surface-card);
+}
+
+.md-link {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+
+  &:hover {
+    color: var(--accent-primary-hover);
+  }
+}
+
+.md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+
+  th,
+  td {
+    padding: 0.4rem 0.55rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  th {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--text-primary);
+    background-color: var(--surface-elevated);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}

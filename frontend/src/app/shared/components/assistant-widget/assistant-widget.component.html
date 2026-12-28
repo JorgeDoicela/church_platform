@@ -52,7 +52,11 @@
                 [class.assistant-bubble-user]="msg.role === 'user'"
                 [class.assistant-bubble-bot]="msg.role === 'assistant'"
               >
-                <p class="assistant-bubble-text">{{ msg.content }}</p>
+                @if (msg.role === 'assistant') {
+                  <app-markdown-content [content]="msg.content" variant="compact" />
+                } @else {
+                  <p class="assistant-bubble-text">{{ msg.content }}</p>
+                }
               </article>
             }
 
