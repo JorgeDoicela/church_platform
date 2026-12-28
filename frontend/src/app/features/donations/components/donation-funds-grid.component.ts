@@ -9,10 +9,10 @@ import { PublicDonationFund } from '../models/donations.models';
   template: `
     <div class="funds-grid">
       @for (fund of funds(); track fund.id) {
-        <article class="card fund-card">
+        <article class="fund-card">
           <div class="fund-body">
             @if (fund.scriptureReference) {
-              <span class="eyebrow">{{ fund.scriptureReference }}</span>
+              <span class="public-eyebrow">{{ fund.scriptureReference }}</span>
             }
             <h3 class="fund-title">{{ fund.name }}</h3>
             <p class="fund-description">{{ fund.description }}</p>
@@ -37,17 +37,24 @@ import { PublicDonationFund } from '../models/donations.models';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .funds-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-5);
     }
 
     .fund-card {
+      background-color: var(--surface-canvas);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.6rem, 2.8vw, 2.25rem);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
     .fund-body {
@@ -58,19 +65,21 @@ import { PublicDonationFund } from '../models/donations.models';
 
     .fund-title {
       margin: 0;
+      font-family: var(--font-heading);
       font-size: 1.15rem;
-      color: var(--text-primary);
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .fund-description {
       margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-size: 0.93rem;
+      line-height: 1.65;
       color: var(--text-secondary);
     }
 
     .fund-footer {
-      padding-top: var(--space-3);
+      padding-top: var(--space-4);
       border-top: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -97,6 +106,18 @@ import { PublicDonationFund } from '../models/donations.models';
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-primary);
+    }
+
+    @media (max-width: 1024px) {
+      .funds-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .funds-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `]
 })

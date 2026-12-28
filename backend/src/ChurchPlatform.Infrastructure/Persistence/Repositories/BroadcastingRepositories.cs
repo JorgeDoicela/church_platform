@@ -249,14 +249,14 @@ public sealed class BroadcastAnalyticsRepository(ApplicationDbContext dbContext)
                 .CountAsync(cancellationToken)
             : 0;
 
-        var heartbeatAvgNullable = await baseQuery
+        var heartbeatCounts = await baseQuery
             .Where(e => e.EventType == EngagementEventType.Heartbeat)
             .GroupBy(e => e.SessionHash)
-            .Select(g => (double?)g.Count())
-            .AverageAsync(cancellationToken);
+            .Select(g => g.Count())
+            .ToArrayAsync(cancellationToken);
 
-        var averageWatchMinutes = heartbeatAvgNullable.HasValue
-            ? Math.Round(heartbeatAvgNullable.Value, 1)
+        var averageWatchMinutes = heartbeatCounts.Length > 0
+            ? Math.Round(heartbeatCounts.Average(), 1)
             : 0.0;
 
         var countsByType = await baseQuery
@@ -279,25 +279,35 @@ public sealed class BroadcastAnalyticsRepository(ApplicationDbContext dbContext)
                 g.Count(e => e.EventType == EngagementEventType.PlatformSwitch)))
             .ToArrayAsync(cancellationToken);
 
-        var trafficSources = await baseQuery
-            .GroupBy(e => e.UtmSource != null && e.UtmSource != ""
-                ? e.UtmSource
-                : e.ReferrerHost != null && e.ReferrerHost != ""
-                    ? e.ReferrerHost
-                    : "Directo")
-            .Select(g => new TrafficSourceAggregate(
-                g.Key,
-                g.Select(x => x.SessionHash).Distinct().Count(),
-                g.Count()))
-            .OrderByDescending(x => x.UniqueSessions)
-            .Take(10)
+        var trafficSourceSessions = await baseQuery
+            .GroupBy(e => new
+            {
+                Source = e.UtmSource != null && e.UtmSource != ""
+                    ? e.UtmSource
+                    : e.ReferrerHost != null && e.ReferrerHost != ""
+                        ? e.ReferrerHost
+                        : "Directo",
+                e.SessionHash
+            })
+            .Select(g => new { g.Key.Source, Events = g.Count() })
             .ToArrayAsync(cancellationToken);
 
-        var deviceBreakdown = await baseQuery
-            .GroupBy(e => e.DeviceType)
-            .Select(g => new DeviceBreakdownAggregate(
+        var trafficSources = trafficSourceSessions
+            .GroupBy(x => x.Source, StringComparer.Ordinal)
+            .Select(g => new TrafficSourceAggregate(
                 g.Key,
-                g.Select(x => x.SessionHash).Distinct().Count()))
+                g.Count(),
+                g.Sum(x => x.Events)))
+            .OrderByDescending(x => x.UniqueSessions)
+            .ThenByDescending(x => x.TotalEvents)
+            .Take(10)
+            .ToArray();
+
+        var deviceSessions = await baseQuery
+            .Select(e => new { e.DeviceType, e.SessionHash })
+            .Distinct()
+            .GroupBy(x => x.DeviceType)
+            .Select(g => new DeviceBreakdownAggregate(g.Key, g.Count()))
             .OrderByDescending(x => x.UniqueSessions)
             .ToArrayAsync(cancellationToken);
 
@@ -311,7 +321,7 @@ public sealed class BroadcastAnalyticsRepository(ApplicationDbContext dbContext)
             TotalCtaClicks: countsByType.GetValueOrDefault(EngagementEventType.CtaClick),
             PlatformActions: platformActions,
             TrafficSources: trafficSources,
-            DeviceBreakdown: deviceBreakdown);
+            DeviceBreakdown: deviceSessions);
     }
 
     public async Task<MinistryOverviewAggregates> GetOverviewAggregatesAsync(
@@ -335,15 +345,24 @@ public sealed class BroadcastAnalyticsRepository(ApplicationDbContext dbContext)
                 g.Max(s => s.LikesCount)))
             .ToArrayAsync(cancellationToken);
 
-        var eventTotals = await dbContext.BroadcastEngagementEvents
+        var eventSessions = await dbContext.BroadcastEngagementEvents
             .AsNoTracking()
             .Where(e => broadcastIds.Contains(e.BroadcastId))
-            .GroupBy(e => e.BroadcastId)
+            .GroupBy(e => new { e.BroadcastId, e.SessionHash })
+            .Select(g => new
+            {
+                g.Key.BroadcastId,
+                ExternalClicks = g.Count(e => e.EventType == EngagementEventType.ExternalClick)
+            })
+            .ToArrayAsync(cancellationToken);
+
+        var eventTotals = eventSessions
+            .GroupBy(x => x.BroadcastId)
             .Select(g => new BroadcastOverviewEventAggregate(
                 g.Key,
-                g.Select(e => e.SessionHash).Distinct().Count(),
-                g.Count(e => e.EventType == EngagementEventType.ExternalClick)))
-            .ToArrayAsync(cancellationToken);
+                g.Count(),
+                g.Sum(x => x.ExternalClicks)))
+            .ToArray();
 
         return new MinistryOverviewAggregates(platformSnapshots, eventTotals);
     }

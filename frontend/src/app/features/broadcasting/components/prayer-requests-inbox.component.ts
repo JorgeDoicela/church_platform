@@ -2,13 +2,12 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { BadgeTone, StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { BroadcastPrayerRequest, PrayerRequestStatus } from '../models/broadcasting.models';
 
 @Component({
   selector: 'app-prayer-requests-inbox',
   standalone: true,
-  imports: [DatePipe, LoaderComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [DatePipe, LoaderComponent, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -23,13 +22,18 @@ import { BroadcastPrayerRequest, PrayerRequestStatus } from '../models/broadcast
           <article class="card prayer-card">
             <div class="prayer-head">
               <div class="prayer-meta">
-                <app-status-badge [label]="statusLabel(prayer.status)" [tone]="statusTone(prayer.status)" />
-                <strong>{{ prayer.isAnonymous ? 'Anónimo' : (prayer.requesterName || 'Sin nombre') }}</strong>
-                <span class="text-muted meta-text">· {{ prayer.broadcastTitle }}</span>
-                <span class="text-muted meta-text">· {{ prayer.createdAtUtc | date: 'dd MMM yyyy, h:mm a' }}</span>
+                <span class="prayer-status font-heading" [attr.data-status]="prayer.status">
+                  {{ statusLabel(prayer.status) }}
+                </span>
+                <span class="meta-sep" aria-hidden="true">&middot;</span>
+                <strong class="prayer-author">{{ prayer.isAnonymous ? 'Anónimo' : (prayer.requesterName || 'Sin nombre') }}</strong>
+                <span class="meta-sep" aria-hidden="true">&middot;</span>
+                <span class="meta-text">{{ prayer.broadcastTitle }}</span>
+                <span class="meta-sep" aria-hidden="true">&middot;</span>
+                <span class="meta-text">{{ prayer.createdAtUtc | date: 'dd MMM yyyy, h:mm a' }}</span>
               </div>
               @if (prayer.contactInfo) {
-                <span class="badge badge-neutral">Contacto: {{ prayer.contactInfo }}</span>
+                <span class="contact-info">Contacto: {{ prayer.contactInfo }}</span>
               }
             </div>
 
@@ -77,7 +81,7 @@ import { BroadcastPrayerRequest, PrayerRequestStatus } from '../models/broadcast
     .prayer-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-2);
+      gap: 0.45rem;
       align-items: center;
     }
 
@@ -85,20 +89,34 @@ import { BroadcastPrayerRequest, PrayerRequestStatus } from '../models/broadcast
       justify-content: space-between;
     }
 
-    .meta-text {
-      font-size: 0.85rem;
+    .prayer-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
     }
+
+    .prayer-status[data-status='Pending'] { color: var(--accent-gold-text); }
+    .prayer-status[data-status='Reviewed'] { color: var(--status-info-text); }
+    .prayer-status[data-status='Prayed'] { color: var(--status-success-text); }
+
+    .meta-sep { color: var(--border-strong); }
+    .prayer-author { font-size: 0.92rem; color: var(--text-heading); }
+    .meta-text { font-size: 0.84rem; color: var(--text-secondary); }
+    .contact-info { font-size: 0.82rem; font-weight: 600; color: var(--accent-primary); }
 
     .prayer-body {
       margin: 0;
       color: var(--text-primary);
-      line-height: 1.6;
+      line-height: 1.65;
       white-space: pre-line;
     }
 
     .prayer-actions {
-      padding-top: var(--space-2);
+      padding-top: var(--space-3);
       border-top: 1px solid var(--border-subtle);
+      gap: var(--space-2);
     }
   `]
 })
@@ -116,15 +134,6 @@ export class PrayerRequestsInboxComponent {
       case 'Reviewed': return 'Revisada';
       case 'Prayed': return 'Orada';
       case 'Archived': return 'Archivada';
-    }
-  }
-
-  protected statusTone(status: PrayerRequestStatus): BadgeTone {
-    switch (status) {
-      case 'Pending': return 'gold';
-      case 'Reviewed': return 'info';
-      case 'Prayed': return 'success';
-      default: return 'neutral';
     }
   }
 }

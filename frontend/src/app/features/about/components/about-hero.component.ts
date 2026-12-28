@@ -6,141 +6,177 @@ import { AboutHeroContent } from '../models/about.models';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="about-hero" aria-labelledby="about-hero-heading">
-      <img
-        class="hero-bg"
-        [src]="hero().imageUrl"
-        [alt]="hero().imageAlt"
-        width="1600"
-        height="900"
-        fetchpriority="high"
-        decoding="async" />
-      <div class="hero-scrim" aria-hidden="true"></div>
+    <section class="about-hero public-section-white" aria-labelledby="about-hero-heading">
+      <div class="public-container hero-stack">
+        <header class="hero-header">
+          <span class="public-eyebrow">{{ hero().eyebrow }}</span>
+          <h1 id="about-hero-heading" class="hero-title">{{ hero().title }}</h1>
+          <p class="hero-subtitle">{{ hero().subtitle }}</p>
 
-      <div class="hero-inner">
-        <span class="hero-eyebrow">{{ hero().eyebrow }}</span>
-        <h1 id="about-hero-heading" class="hero-title">{{ hero().title }}</h1>
-        <p class="hero-subtitle">{{ hero().subtitle }}</p>
+          <nav class="hero-anchors" aria-label="Secciones de Conócenos">
+            <a href="#mision-vision">Misión y Visión</a>
+            <span class="anchor-sep" aria-hidden="true">&middot;</span>
+            <a href="#historia">Historia</a>
+            <span class="anchor-sep" aria-hidden="true">&middot;</span>
+            <a href="#pastor">Nuestro Pastor</a>
+            <span class="anchor-sep" aria-hidden="true">&middot;</span>
+            <a href="#que-creemos">Qué creemos</a>
+            <span class="anchor-sep" aria-hidden="true">&middot;</span>
+            <a href="#ministerios">Ministerios</a>
+          </nav>
+        </header>
+
+        <figure class="hero-media">
+          <img
+            class="hero-photo"
+            [src]="hero().imageUrl"
+            [alt]="hero().imageAlt"
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="async" />
+        </figure>
 
         <blockquote class="hero-verse">
-          <p class="verse-text font-script">{{ hero().verseText }}</p>
+          <p class="verse-text">{{ hero().verseText }}</p>
           <footer class="verse-ref">{{ hero().verseReference }}</footer>
         </blockquote>
-
-        <nav class="hero-jumps" aria-label="Secciones de Conócenos">
-          <a href="#mision-vision" class="btn btn-gold btn-sm">Misión y Visión</a>
-          <a href="#historia" class="btn btn-outline-light btn-sm">Historia</a>
-          <a href="#pastor" class="btn btn-outline-light btn-sm">Nuestro Pastor</a>
-          <a href="#que-creemos" class="btn btn-outline-light btn-sm">Qué Creemos</a>
-        </nav>
       </div>
     </section>
   `,
   styles: [`
-    .about-hero {
-      position: relative;
-      overflow: hidden;
-      min-height: clamp(460px, 60vh, 620px);
-      display: grid;
-      place-items: center;
-      background-color: var(--brand-navy);
-      color: var(--brand-white);
-      padding: clamp(5rem, 9vw, 7rem) var(--public-section-x) clamp(3.5rem, 6vw, 5rem);
-      text-align: center;
+    :host {
+      display: block;
     }
 
-    .hero-bg {
-      position: absolute;
-      inset: 0;
+    .about-hero {
+      padding: clamp(2.75rem, 5.5vw, 4.75rem) var(--public-section-x) clamp(3rem, 5.5vw, 4.75rem);
+    }
+
+    .hero-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(2rem, 4vw, 3.25rem);
+    }
+
+    .hero-header {
+      max-width: 820px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4.1vw, 3.5rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.03em;
+      color: var(--text-heading);
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      margin: var(--space-1) 0 0;
+      max-width: 58ch;
+      font-size: var(--text-lead);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      text-wrap: balance;
+    }
+
+    .hero-anchors {
+      margin-top: var(--space-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .hero-anchors a {
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-link);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .hero-anchors a:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
+    }
+
+    .anchor-sep {
+      color: var(--border-strong);
+      font-size: 0.85rem;
+    }
+
+    .hero-media {
+      margin: 0;
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: var(--surface-canvas);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-photo {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 36%;
     }
 
-    .hero-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(4, 15, 38, 0.72) 0%,
-        rgba(4, 15, 38, 0.82) 55%,
-        rgba(4, 15, 38, 0.92) 100%
-      );
-    }
-
-    .hero-inner {
-      position: relative;
-      z-index: 1;
-      max-width: 840px;
-      margin-inline: auto;
+    .hero-verse {
+      margin: 0;
+      max-width: 720px;
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--space-4);
-    }
-
-    .hero-eyebrow {
-      font-family: var(--font-heading);
-      font-size: var(--text-eyebrow);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--brand-sky);
-    }
-
-    .hero-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: var(--text-display);
-      font-weight: 700;
-      line-height: var(--leading-display);
-      letter-spacing: var(--tracking-display);
-      color: var(--brand-white);
-      text-wrap: balance;
-    }
-
-    .hero-subtitle {
-      margin: 0;
-      max-width: 58ch;
-      font-size: var(--text-lead);
-      font-weight: 400;
-      line-height: var(--leading-body);
-      color: rgba(255, 255, 255, 0.88);
-      text-wrap: balance;
-    }
-
-    .hero-verse {
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      max-width: 660px;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
 
     .verse-text {
       margin: 0;
-      font-size: clamp(1.35rem, 2.3vw, 1.75rem);
-      line-height: 1.4;
-      color: var(--brand-gold);
+      font-family: var(--font-sans);
+      font-size: clamp(1rem, 1.4vw, 1.18rem);
+      font-style: italic;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      text-wrap: balance;
     }
 
     .verse-ref {
       font-family: var(--font-heading);
-      font-size: 0.76rem;
+      font-size: var(--text-eyebrow);
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: var(--tracking-eyebrow);
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.76);
+      color: var(--accent-gold-text);
     }
 
-    .hero-jumps {
-      margin-top: var(--space-3);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-2);
+    @media (max-width: 768px) {
+      .hero-media {
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius-lg);
+      }
+
+      .anchor-sep {
+        display: none;
+      }
+
+      .hero-anchors {
+        gap: var(--space-2) var(--space-4);
+      }
     }
   `]
 })

@@ -8,7 +8,7 @@ import { DoctrinalPillar } from '../models/about.models';
   template: `
     <div class="beliefs-stack">
       <div class="beliefs-toolbar">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleAll()">
+        <button type="button" class="toggle-all-btn font-heading" (click)="toggleAll()">
           {{ allExpanded() ? 'Contraer todos los artículos' : 'Expandir todos los artículos' }}
         </button>
       </div>
@@ -45,34 +45,47 @@ import { DoctrinalPillar } from '../models/about.models';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .beliefs-stack {
+      max-width: 860px;
+      margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: var(--space-3);
     }
 
     .beliefs-toolbar {
       display: flex;
-      justify-content: flex-start;
+      justify-content: flex-end;
+    }
+
+    .toggle-all-btn {
+      background: none;
+      border: 0;
+      padding: var(--space-2) 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-link);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .toggle-all-btn:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
     }
 
     .beliefs-list {
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
-      max-width: 920px;
     }
 
     .belief-item {
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: border-color var(--transition-fast);
-    }
-
-    .belief-item.is-open {
-      border-color: var(--border-strong);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .belief-trigger {
@@ -81,38 +94,45 @@ import { DoctrinalPillar } from '../models/about.models';
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
-      padding: 1.15rem 1.4rem;
+      padding: 1.35rem 0;
       background: transparent;
       border: 0;
       text-align: left;
       cursor: pointer;
-      color: var(--text-primary);
+      color: var(--text-heading);
       font-family: var(--font-heading);
-      font-size: 1.02rem;
-      font-weight: 600;
+      font-size: clamp(1rem, 1.4vw, 1.14rem);
+      font-weight: 700;
+      transition: color var(--transition-fast);
+    }
+
+    .belief-trigger:hover {
+      color: var(--accent-link);
     }
 
     .belief-heading {
       display: inline-flex;
       align-items: baseline;
-      gap: var(--space-3);
+      gap: var(--space-4);
     }
 
     .belief-index {
       font-size: 0.8rem;
       font-weight: 700;
-      color: var(--accent-primary);
+      color: var(--accent-gold-text);
+      min-width: 1.5rem;
     }
 
     .belief-icon {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
+      font-weight: 400;
       line-height: 1;
-      color: var(--accent-primary);
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
     .belief-body {
-      padding: 0 1.4rem 1.35rem;
+      padding: 0 0 1.65rem 2.75rem;
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
@@ -120,8 +140,8 @@ import { DoctrinalPillar } from '../models/about.models';
 
     .belief-summary {
       margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.68;
+      font-size: 0.98rem;
+      line-height: 1.75;
       color: var(--text-secondary);
     }
 
@@ -133,11 +153,16 @@ import { DoctrinalPillar } from '../models/about.models';
 
     .belief-ref {
       font-family: var(--font-heading);
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--accent-primary);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent-gold-text);
+    }
+
+    @media (max-width: 640px) {
+      .belief-body {
+        padding-left: 0;
+      }
     }
   `]
 })

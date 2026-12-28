@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { CoordinationBoardComponent } from '../components/coordination-board.component';
 import { FeaturedQuotesPanelComponent } from '../components/featured-quotes-panel.component';
@@ -14,6 +15,7 @@ type CommunicationsTab = 'board' | 'quotes';
   imports: [
     PageHeaderComponent,
     ErrorBannerComponent,
+    LoaderComponent,
     CoordinationBoardComponent,
     FeaturedQuotesPanelComponent
   ],
@@ -21,9 +23,12 @@ type CommunicationsTab = 'board' | 'quotes';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
-      title="Ministerio de Comunicaciones"
-      subtitle="Proyectos, coordinación del equipo y frase destacada de la portada.">
-      <button type="button" class="btn btn-secondary" (click)="state.refreshWorkspace()">Actualizar</button>
+      eyebrow="MINISTERIO"
+      title="Comunicaciones"
+      subtitle="Coordinación del equipo y gestión de la frase destacada de la portada.">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="state.refreshWorkspace()">
+        Actualizar
+      </button>
     </app-page-header>
 
     <div class="tabs" role="tablist" aria-label="Secciones de Comunicaciones">
@@ -50,7 +55,7 @@ type CommunicationsTab = 'board' | 'quotes';
     <app-error-banner [message]="state.error()" />
 
     @if (state.loading()) {
-      <div class="card" role="status">Cargando espacio de trabajo...</div>
+      <app-loader mode="block" size="md" label="Cargando espacio de trabajo..." />
     } @else if (activeTab() === 'board') {
       <app-coordination-board
         [tasks]="state.tasks()"

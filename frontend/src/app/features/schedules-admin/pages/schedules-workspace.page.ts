@@ -8,7 +8,6 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state.comp
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import {
   DAY_OF_WEEK_OPTIONS,
   SCHEDULE_MODALITY_OPTIONS
@@ -35,22 +34,22 @@ import { SchedulesAdminStateService } from '../services/schedules-admin-state.se
     ErrorBannerComponent,
     EmptyStateComponent,
     LoaderComponent,
-    StatusBadgeComponent,
     ScheduleAdminRowComponent,
     ScheduleEditorDrawerComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      eyebrow="REUNIONES SEMANALES"
       title="Gestión de Horarios"
       subtitle="Administra los horarios semanales de cultos y reuniones visibles en la portada y en /visitanos.">
-      <app-status-badge [label]="state.activeCount() + ' activos'" tone="success" />
-      <a class="btn btn-secondary" routerLink="/visitanos" target="_blank" rel="noopener noreferrer">
+      <span class="active-counter font-heading">{{ state.activeCount() }} activos</span>
+      <a class="btn btn-secondary btn-sm" routerLink="/visitanos" target="_blank" rel="noopener noreferrer">
         Ver página pública
       </a>
-      <button type="button" class="btn btn-secondary" (click)="state.refresh()">Actualizar</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="state.refresh()">Actualizar</button>
       @if (canManage()) {
-        <button type="button" class="btn btn-primary" (click)="openCreate()">Nuevo horario</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="openCreate()">Nuevo horario</button>
       }
     </app-page-header>
 
@@ -65,9 +64,8 @@ import { SchedulesAdminStateService } from '../services/schedules-admin-state.se
         @for (tab of statusTabs; track tab.value) {
           <button
             type="button"
-            class="btn btn-sm"
-            [class.btn-primary]="state.statusFilter() === tab.value"
-            [class.btn-secondary]="state.statusFilter() !== tab.value"
+            class="filter-pill"
+            [class.active]="state.statusFilter() === tab.value"
             (click)="state.setStatusFilter(tab.value)">
             {{ tab.label }}
           </button>
@@ -164,20 +162,20 @@ import { SchedulesAdminStateService } from '../services/schedules-admin-state.se
     }
   `,
   styles: [`
-    .notice-banner {
-      padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
-      background-color: var(--accent-soft);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      margin-bottom: var(--space-4);
+    .active-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--status-success-text);
+      margin-right: var(--space-1);
     }
 
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-3);
       flex-wrap: wrap;
       margin-bottom: var(--space-5);
     }
@@ -186,22 +184,34 @@ import { SchedulesAdminStateService } from '../services/schedules-admin-state.se
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
+      flex-shrink: 0;
     }
 
     .filter-controls {
       display: flex;
       align-items: center;
       gap: var(--space-2);
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex: 1 1 auto;
+      justify-content: flex-end;
     }
 
     .compact-select {
       width: auto;
-      min-width: 175px;
+      min-width: 150px;
+      border-radius: var(--radius-pill);
     }
 
     .search-input {
-      width: min(260px, 100%);
+      width: min(240px, 100%);
+      border-radius: var(--radius-pill);
+    }
+
+    @media (max-width: 1120px) {
+      .filter-controls {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
     }
   `]
 })

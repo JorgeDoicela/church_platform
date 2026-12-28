@@ -188,6 +188,17 @@ public sealed class DbInitializer(
             }
         }
 
+        var existingSuperAdmins = await dbContext.Users
+            .Include(u => u.MinistryRoles)
+            .Where(u => u.IsSuperAdmin)
+            .ToListAsync(cancellationToken);
+
+        foreach (var superAdmin in existingSuperAdmins)
+        {
+            superAdmin.AssignRole(leaderRole.Id, commsMinistry.Id);
+            superAdmin.AssignRole(treasuryLeaderRole.Id, treasuryMinistry.Id);
+        }
+
         var hasFeaturedQuote = await dbContext.FeaturedQuotes
             .AnyAsync(q => q.MinistryId == commsMinistry.Id, cancellationToken);
 

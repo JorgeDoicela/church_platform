@@ -1,10 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { PublicServiceSchedule } from '../../../shared/schedules/public-schedule.models';
+import {
+  buildScheduleSummary,
+  formatTime12h,
+  getDayLabel,
+  parseTimeParts
+} from '../../../shared/schedules/public-schedule.utils';
+import { PublicSchedulesService } from '../../../shared/schedules/public-schedules.service';
 
 interface NextRegularService {
   readonly label: string;
-  readonly startUtc: Date;
+  readonly startDate: Date;
 }
+
+const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 7:30 PM';
 
 @Component({
   selector: 'app-live-offline-hero',
@@ -35,11 +46,7 @@ interface NextRegularService {
             Próximo culto en vivo
           </h1>
 
-          <p class="billboard-meta">
-            <span>Domingos 8:00 AM y 11:00 AM</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>Miércoles 7:30 PM</span>
-          </p>
+          <p class="billboard-meta">{{ scheduleSummary() }}</p>
 
           <p class="billboard-summary">
             Al iniciar el servicio, el reproductor aparecerá automáticamente aquí con señal simultánea en YouTube, Facebook y TikTok.
@@ -108,7 +115,7 @@ interface NextRegularService {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: calc(1220px + 2 * var(--public-section-x));
+      max-width: calc(var(--public-container-max) + 2 * var(--public-section-x));
       margin-inline: auto;
       padding: clamp(5rem, 9vh, 6.5rem) var(--public-section-x) clamp(3rem, 5vw, 4.25rem);
       display: grid;
@@ -126,7 +133,7 @@ interface NextRegularService {
 
     .billboard-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 3.15rem)/1.08 var(--font-heading); letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
 
-    .billboard-meta { margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .88rem; font-weight: 500; color: rgba(255, 255, 255, .86); }
+    .billboard-meta { margin: 0; font-size: .9rem; font-weight: 500; color: rgba(255, 255, 255, .86); }
 
     .billboard-summary { margin: 0; font-size: .96rem; line-height: 1.7; color: rgba(255, 255, 255, .78); max-width: 50ch; }
 
@@ -168,16 +175,22 @@ interface NextRegularService {
     }
   `]
 })
-export class LiveOfflineHeroComponent {
+export class LiveOfflineHeroComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly publicSchedulesService = inject(PublicSchedulesService);
   private readonly nowMs = signal(Date.now());
+  private readonly schedules = signal<readonly PublicServiceSchedule[]>([]);
+
+  protected readonly scheduleSummary = computed(() =>
+    buildScheduleSummary(this.schedules(), DEFAULT_SCHEDULE_SUMMARY)
+  );
 
   protected readonly nextService = computed<NextRegularService>(() =>
-    computeNextRegularService(new Date(this.nowMs()))
+    computeNextRegularService(new Date(this.nowMs()), this.schedules())
   );
 
   protected readonly remaining = computed(() => {
-    const diffSec = Math.max(0, Math.floor((this.nextService().startUtc.getTime() - this.nowMs()) / 1000));
+    const diffSec = Math.max(0, Math.floor((this.nextService().startDate.getTime() - this.nowMs()) / 1000));
     const days = Math.floor(diffSec / 86400);
     const hours = Math.floor((diffSec % 86400) / 3600);
     const minutes = Math.floor((diffSec % 3600) / 60);
@@ -190,36 +203,60 @@ export class LiveOfflineHeroComponent {
     const timer = setInterval(() => this.nowMs.set(Date.now()), 1000);
     this.destroyRef.onDestroy(() => clearInterval(timer));
   }
+
+  ngOnInit(): void {
+    this.publicSchedulesService
+      .listPublic()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (items) => this.schedules.set(items),
+        error: () => this.schedules.set([])
+      });
+  }
 }
 
-function computeNextRegularService(now: Date): NextRegularService {
-  const slots: readonly { dayOfWeek: number; hourUtc: number; minuteUtc: number; label: string }[] = [
-    { dayOfWeek: 0, hourUtc: 13, minuteUtc: 0, label: 'DOMINGO · 8:00 AM' },
-    { dayOfWeek: 0, hourUtc: 16, minuteUtc: 0, label: 'DOMINGO · 11:00 AM' },
-    { dayOfWeek: 4, hourUtc: 0, minuteUtc: 30, label: 'MIÉRCOLES · 7:30 PM' }
-  ];
+function computeNextRegularService(
+  now: Date,
+  schedules: readonly PublicServiceSchedule[]
+): NextRegularService {
+  const candidates = schedules.length > 0
+    ? schedules.map((s) => {
+        const { hour, minute } = parseTimeParts(s.startTime);
+        return {
+          dayOfWeek: s.dayOfWeek,
+          hour,
+          minute,
+          label: `${getDayLabel(s.dayOfWeek, false).toUpperCase()} · ${formatTime12h(s.startTime)}`
+        };
+      })
+    : [
+        { dayOfWeek: 0, hour: 8, minute: 0, label: 'DOMINGO · 8:00 AM' },
+        { dayOfWeek: 0, hour: 11, minute: 0, label: 'DOMINGO · 11:00 AM' },
+        { dayOfWeek: 3, hour: 19, minute: 30, label: 'MIÉRCOLES · 7:30 PM' }
+      ];
 
   let best: NextRegularService | null = null;
 
-  for (const slot of slots) {
-    const candidate = new Date(Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-      slot.hourUtc,
-      slot.minuteUtc,
+  for (const slot of candidates) {
+    const candidate = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      slot.hour,
+      slot.minute,
+      0,
       0
-    ));
+    );
 
-    const deltaDays = (slot.dayOfWeek - candidate.getUTCDay() + 7) % 7;
-    candidate.setUTCDate(candidate.getUTCDate() + deltaDays);
+    const deltaDays = (slot.dayOfWeek - candidate.getDay() + 7) % 7;
+    candidate.setDate(candidate.getDate() + deltaDays);
 
     if (candidate.getTime() <= now.getTime()) {
-      candidate.setUTCDate(candidate.getUTCDate() + 7);
+      candidate.setDate(candidate.getDate() + 7);
     }
 
-    if (!best || candidate.getTime() < best.startUtc.getTime()) {
-      best = { label: slot.label, startUtc: candidate };
+    if (!best || candidate.getTime() < best.startDate.getTime()) {
+      best = { label: slot.label, startDate: candidate };
     }
   }
 

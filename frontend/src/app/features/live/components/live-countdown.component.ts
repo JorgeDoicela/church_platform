@@ -111,7 +111,7 @@ const FALLBACK_LIVE_COVER = '/images/landing/community/03-auditorio-adoracion-am
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: calc(1220px + 2 * var(--public-section-x));
+      max-width: calc(var(--public-container-max) + 2 * var(--public-section-x));
       margin-inline: auto;
       padding: clamp(5rem, 9vh, 6.5rem) var(--public-section-x) clamp(3rem, 5vw, 4.25rem);
       display: grid;
@@ -127,7 +127,7 @@ const FALLBACK_LIVE_COVER = '/images/landing/community/03-auditorio-adoracion-am
     .kicker-dot { color: rgba(255, 255, 255, .42); }
     .kicker-series { color: var(--brand-sky); }
 
-    .billboard-title { margin: 0; font: 800 clamp(2rem, 3.6vw, 3.05rem)/1.08 var(--font-heading); letter-spacing: -.028em; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
+    .billboard-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 3.05rem)/1.08 var(--font-heading); letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
 
     .billboard-meta { margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .88rem; color: rgba(255, 255, 255, .82); }
     .meta-strong { font-weight: 600; color: var(--brand-white); }

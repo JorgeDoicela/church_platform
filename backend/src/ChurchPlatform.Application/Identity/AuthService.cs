@@ -12,6 +12,7 @@ public interface IAuthService
 
 public sealed class AuthService(
     IUserRepository userRepository,
+    IMinistryRepository ministryRepository,
     IPasswordHasher passwordHasher,
     IJwtTokenGenerator jwtTokenGenerator,
     ICurrentUserService currentUserService) : IAuthService
@@ -32,9 +33,12 @@ public sealed class AuthService(
         }
 
         var permissions = await userRepository.GetEffectivePermissionsAsync(user.Id, null, cancellationToken);
+        var activeMinistries = user.IsSuperAdmin
+            ? await ministryRepository.ListActiveAsync(cancellationToken)
+            : null;
         var token = jwtTokenGenerator.GenerateAccessToken(user, permissions);
 
-        return new AuthResponse(token.AccessToken, token.ExpiresAtUtc, MapProfile(user, permissions));
+        return new AuthResponse(token.AccessToken, token.ExpiresAtUtc, MapProfile(user, permissions, activeMinistries));
     }
 
     public async Task<Result<UserProfileDto>> GetCurrentUserProfileAsync(CancellationToken cancellationToken = default)
@@ -51,10 +55,16 @@ public sealed class AuthService(
         }
 
         var permissions = await userRepository.GetEffectivePermissionsAsync(user.Id, null, cancellationToken);
-        return MapProfile(user, permissions);
+        var activeMinistries = user.IsSuperAdmin
+            ? await ministryRepository.ListActiveAsync(cancellationToken)
+            : null;
+        return MapProfile(user, permissions, activeMinistries);
     }
 
-    internal static UserProfileDto MapProfile(User user, IReadOnlyCollection<string> permissions)
+    internal static UserProfileDto MapProfile(
+        User user,
+        IReadOnlyCollection<string> permissions,
+        IReadOnlyList<Ministry>? activeMinistries = null)
     {
         var ministries = user.MinistryRoles
             .Select(mr => new MinistryRoleSummaryDto(
@@ -62,7 +72,27 @@ public sealed class AuthService(
                 mr.Ministry?.Code,
                 mr.Ministry?.Name,
                 mr.Role.Name))
-            .ToArray();
+            .ToList();
+
+        if (user.IsSuperAdmin && activeMinistries is not null)
+        {
+            var assignedIds = ministries
+                .Where(m => m.MinistryId.HasValue)
+                .Select(m => m.MinistryId!.Value)
+                .ToHashSet();
+
+            foreach (var ministry in activeMinistries)
+            {
+                if (!assignedIds.Contains(ministry.Id))
+                {
+                    ministries.Add(new MinistryRoleSummaryDto(
+                        ministry.Id,
+                        ministry.Code,
+                        ministry.Name,
+                        "SuperAdmin"));
+                }
+            }
+        }
 
         return new UserProfileDto(
             user.Id,

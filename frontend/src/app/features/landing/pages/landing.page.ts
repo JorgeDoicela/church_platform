@@ -21,10 +21,10 @@ import {
   buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import { EventsGridComponent } from '../components/events-grid.component';
 import { FeaturedSermonCardComponent } from '../components/featured-sermon-card.component';
 import { InvolvementCardsComponent } from '../components/involvement-cards.component';
-import { LandingFooterComponent } from '../components/landing-footer.component';
 import { LandingHeroComponent } from '../components/landing-hero.component';
 import { QuoteBannerComponent } from '../components/quote-banner.component';
 import { RecentSermonsGridComponent } from '../components/recent-sermons-grid.component';
@@ -89,7 +89,7 @@ interface PublicFeaturedQuotePayload {
     QuoteBannerComponent,
     RecentSermonsGridComponent,
     VisitSectionComponent,
-    LandingFooterComponent
+    PublicFooterComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -168,7 +168,7 @@ interface PublicFeaturedQuotePayload {
       </section>
     </main>
 
-    <app-landing-footer
+    <app-public-footer
       [churchShortName]="content().churchShortName"
       [churchName]="content().churchFullName"
       [theme]="themeService.theme()" />

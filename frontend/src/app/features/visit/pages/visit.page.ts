@@ -1,12 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -40,8 +42,8 @@ import {
   selector: 'app-visit-page',
   standalone: true,
   imports: [
-    RouterLink,
     TopNavbarComponent,
+    PublicFooterComponent,
     EmptyStateComponent,
     ErrorBannerComponent,
     LoaderComponent,
@@ -55,7 +57,7 @@ import {
   template: `
     <app-top-navbar
       [brand]="navbarBrand"
-      [items]="navItems"
+      [items]="navItems()"
       [actions]="navActions()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
@@ -63,6 +65,7 @@ import {
       variant="glass"
       alignment="grouped"
       [elevatedOnScroll]="true"
+      [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
       (themeToggle)="themeService.toggle()"
@@ -76,8 +79,8 @@ import {
         [addressCopied]="addressCopied()"
         (copyAddressRequested)="copyAddress()" />
 
-      <section class="visit-section public-section-white" aria-labelledby="schedules-heading">
-        <div class="visit-container section-stack">
+      <section class="public-section public-section-tinted" aria-labelledby="schedules-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">HORARIOS DE REUNIÓN</span>
             <h2 id="schedules-heading" class="public-heading">Nuestras reuniones semanales</h2>
@@ -109,8 +112,8 @@ import {
         </div>
       </section>
 
-      <section id="como-llegar" class="visit-section public-section-tinted" aria-labelledby="map-hub-heading">
-        <div class="visit-container section-stack">
+      <section id="como-llegar" class="public-section public-section-white visit-anchor" aria-labelledby="map-hub-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">UBICACIÓN Y RUTAS</span>
             <h2 id="map-hub-heading" class="public-heading">Cómo llegar a IBSS</h2>
@@ -127,8 +130,8 @@ import {
         </div>
       </section>
 
-      <section class="visit-section public-section-white" aria-labelledby="first-visit-heading">
-        <div class="visit-container section-stack">
+      <section class="public-section public-section-tinted" aria-labelledby="first-visit-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">TU PRIMERA VISITA</span>
             <h2 id="first-visit-heading" class="public-heading">Qué esperar al llegar</h2>
@@ -141,24 +144,17 @@ import {
         </div>
       </section>
 
-      <section class="visit-section public-section-tinted" aria-labelledby="visit-faq-heading">
-        <div class="visit-container">
+      <section class="public-section public-section-white" aria-labelledby="visit-faq-heading">
+        <div class="public-container">
           <app-visit-faq [faqs]="content.faqs" />
         </div>
       </section>
     </main>
 
-    <footer class="visit-footer">
-      <div class="visit-container footer-inner">
-        <span class="footer-brand font-heading">{{ content.churchShortName }} &middot; {{ content.churchFullName }}</span>
-        <div class="footer-links">
-          <a routerLink="/">Inicio</a>
-          <a routerLink="/sermones">Sermones</a>
-          <a routerLink="/visitanos">Visítanos</a>
-          <a routerLink="/envivo">En vivo</a>
-        </div>
-      </div>
-    </footer>
+    <app-public-footer
+      [churchShortName]="content.churchShortName"
+      [churchName]="content.churchFullName"
+      [theme]="themeService.theme()" />
   `,
   styles: [`
     :host {
@@ -173,60 +169,16 @@ import {
       flex-direction: column;
     }
 
-    .visit-section {
-      padding: clamp(4rem, 7vw, 6rem) var(--public-section-x);
-    }
-
-    .visit-container {
-      width: 100%;
-      max-width: 1220px;
-      margin-inline: auto;
-    }
-
-    .section-stack {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(2.25rem, 4vw, 3.25rem);
-    }
-
-    .visit-footer {
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
-      padding: var(--space-6) var(--public-section-x);
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .footer-brand {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: var(--space-4);
-      font-size: 0.85rem;
-    }
-
-    .footer-links a {
-      color: var(--text-muted-on-dark);
-      text-decoration: none;
-    }
-
-    .footer-links a:hover {
-      color: var(--brand-sky);
+    .visit-anchor {
+      scroll-margin-top: 64px;
     }
   `]
 })
 export class VisitPageComponent implements OnInit {
   private readonly titleService = inject(Title);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly publicSchedulesService = inject(PublicSchedulesService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
@@ -234,8 +186,9 @@ export class VisitPageComponent implements OnInit {
   protected readonly content = VISIT_PAGE_CONTENT;
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
+  protected readonly hasLiveNow = signal(false);
 
-  protected readonly navItems = buildPublicNavbarItems();
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -256,6 +209,13 @@ export class VisitPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.titleService.setTitle('Visítanos · IBSS');
+    this.publicBroadcastActive
+      .getActive()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
+        error: () => this.hasLiveNow.set(false)
+      });
     this.loadSchedules();
   }
 

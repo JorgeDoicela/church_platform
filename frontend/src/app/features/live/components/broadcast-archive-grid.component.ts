@@ -11,19 +11,24 @@ import { PublicBroadcast } from '../models/live.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="archive-header">
-      <div>
+      <div class="archive-title-group">
         <span class="public-eyebrow">ARCHIVO DE TRANSMISIONES</span>
-        <h2 class="public-heading">Prédicas y cultos anteriores</h2>
+        <h2 class="public-heading archive-heading">Prédicas y cultos anteriores</h2>
       </div>
+
       <div class="archive-search">
         <label for="archive-search-input" class="sr-only">Buscar prédica o serie</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        </svg>
         <input
           id="archive-search-input"
           type="search"
-          class="input"
+          class="search-input"
           [value]="searchTerm()"
           (input)="onSearchInput($event)"
-          placeholder="Buscar por título, serie o pasaje" />
+          placeholder="Buscar por título, serie o pasaje..." />
       </div>
     </div>
 
@@ -33,7 +38,7 @@ import { PublicBroadcast } from '../models/live.models';
           title="Sin resultados para tu búsqueda"
           description="Intenta con otro título, serie bíblica o nombre de predicador." />
       } @else {
-        <div class="card archive-welcome">
+        <div class="archive-welcome">
           <div class="welcome-copy">
             <h3 class="welcome-title">Nuestra videoteca de transmisiones se irá llenando aquí</h3>
             <p class="welcome-text">
@@ -47,163 +52,307 @@ import { PublicBroadcast } from '../models/live.models';
         </div>
       }
     } @else {
-      <div class="grid-3">
+      <div class="archive-grid">
         @for (item of items(); track item.id) {
-          <article class="card archive-card">
+          <article class="archive-item">
             <a
-              class="thumb-link"
+              class="archive-link-wrap"
               [routerLink]="['/envivo', item.slug]"
               [attr.aria-label]="'Ver replay: ' + item.title">
-              @if (item.thumbnailUrl) {
-                <img class="card-thumb" [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" decoding="async" />
-              } @else {
-                <div class="card-thumb thumb-fallback">{{ item.seriesName || 'REPLAY' }}</div>
-              }
-              <div class="thumb-scrim" aria-hidden="true"></div>
-            </a>
-
-            <div class="card-body">
-              <div class="card-kicker">
-                <span>{{ item.seriesName || 'Transmisión' }}</span>
-                @if (item.endedAtUtc || item.actualStartUtc) {
-                  <span>{{ (item.endedAtUtc || item.actualStartUtc) | date: 'dd MMM yyyy' }}</span>
+              <div class="archive-poster">
+                @if (item.thumbnailUrl) {
+                  <img
+                    class="poster-img"
+                    [src]="item.thumbnailUrl"
+                    [alt]="item.title"
+                    loading="lazy"
+                    decoding="async" />
+                } @else {
+                  <div class="poster-fallback font-heading">{{ item.seriesName || 'REPLAY' }}</div>
                 }
+                <div class="poster-scrim" aria-hidden="true"></div>
+                <span class="poster-tag font-heading">Replay</span>
               </div>
 
-              <h3 class="card-title">
-                <a [routerLink]="['/envivo', item.slug]">{{ item.title }}</a>
-              </h3>
-
-              @if (item.description) {
-                <p class="card-desc">{{ item.description }}</p>
-              }
-            </div>
-
-            <footer class="card-footer">
-              <span class="card-meta">{{ item.speakerName || 'Pastor Adrián Muñoz' }}</span>
-              <a class="watch-link" [routerLink]="['/envivo', item.slug]">Ver replay &rarr;</a>
-            </footer>
+              <div class="archive-meta">
+                <span class="archive-kicker">
+                  {{ item.scriptureReference || item.seriesName || 'Transmisión' }}
+                </span>
+                <h3 class="archive-title">{{ item.title }}</h3>
+                <p class="archive-byline">
+                  <span>{{ item.speakerName || 'Pastor Adrián Muñoz' }}</span>
+                  @if (item.endedAtUtc || item.actualStartUtc) {
+                    <span aria-hidden="true">&middot;</span>
+                    <span>{{ (item.endedAtUtc || item.actualStartUtc) | date: 'dd MMM yyyy' }}</span>
+                  }
+                </p>
+              </div>
+            </a>
           </article>
         }
       </div>
     }
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
     .archive-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: var(--space-4);
+      gap: var(--space-5);
       flex-wrap: wrap;
-      margin-bottom: var(--space-5);
+      margin-bottom: clamp(2rem, 3.5vw, 2.75rem);
     }
 
-    .archive-search { width: min(380px, 100%); }
-    .archive-search .input { width: 100%; }
+    .archive-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .archive-heading {
+      margin: 0;
+    }
+
+    .archive-search {
+      position: relative;
+      width: min(380px, 100%);
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      width: 17px;
+      height: 17px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 1rem 0.6rem 2.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--surface-card);
+    }
 
     .archive-welcome {
+      background-color: var(--surface-canvas);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.75rem, 3.5vw, 2.75rem);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: var(--space-5);
       flex-wrap: wrap;
-      padding: var(--space-6);
     }
 
-    .welcome-copy { display: flex; flex-direction: column; gap: var(--space-2); max-width: 62ch; }
-    .welcome-title { margin: 0; font-size: 1.1rem; color: var(--text-primary); }
-    .welcome-text { margin: 0; color: var(--text-secondary); line-height: 1.6; }
-    .welcome-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-
-    .archive-card {
-      padding: 0;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
+    .welcome-copy {
       display: flex;
       flex-direction: column;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+      gap: var(--space-2);
+      max-width: 60ch;
     }
-    .archive-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 
-    .thumb-link {
+    .welcome-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .welcome-text {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .welcome-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 3vw, 2.75rem) var(--space-6);
+    }
+
+    .archive-link-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      text-decoration: none;
+      color: inherit;
+      outline-offset: 6px;
+      border-radius: var(--radius-xl);
+    }
+
+    .archive-poster {
       position: relative;
-      display: block;
       aspect-ratio: 16 / 9;
-      background: var(--brand-navy);
+      border-radius: var(--radius-xl);
       overflow: hidden;
+      background-color: var(--surface-sidebar);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      transition: box-shadow 260ms ease;
     }
 
-    .card-thumb {
+    .archive-link-wrap:hover .archive-poster,
+    .archive-link-wrap:focus-visible .archive-poster {
+      box-shadow: var(--shadow-md);
+    }
+
+    .poster-img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 350ms ease;
+      object-position: center 25%;
+      transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .archive-card:hover .card-thumb { transform: scale(1.035); }
 
-    .thumb-fallback {
+    .archive-link-wrap:hover .poster-img {
+      transform: scale(1.03);
+    }
+
+    .poster-fallback {
+      position: absolute;
+      inset: 0;
       color: var(--brand-white);
       display: grid;
       place-items: center;
-      font: 700 .78rem/1 var(--font-heading);
-      letter-spacing: .08em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
-    .thumb-scrim {
+    .poster-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(var(--scrim-rgb), .48) 0%, transparent 45%);
+      background: linear-gradient(to top, rgba(var(--scrim-rgb), 0.38) 0%, transparent 44%);
+      pointer-events: none;
     }
 
-    .card-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
-
-    .card-kicker {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-2);
-      font: 600 var(--text-xs)/1 var(--font-heading);
-      letter-spacing: var(--tracking-eyebrow);
+    .poster-tag {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+      z-index: 1;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--accent-gold-text);
+      color: var(--brand-white);
+      text-shadow: 0 1px 6px rgba(var(--scrim-rgb), 0.85);
     }
 
-    .card-title { margin: 0; font-size: var(--text-card-title); font-weight: 700; line-height: 1.28; letter-spacing: var(--tracking-sub); }
-    .card-title a { color: var(--text-heading); text-decoration: none; }
-    .card-title a:hover { color: var(--accent-link); }
+    .archive-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding-inline: var(--space-1);
+    }
 
-    .card-desc {
+    .archive-kicker {
+      font-family: var(--font-heading);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--accent-gold-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .archive-title {
       margin: 0;
-      font-size: var(--text-sm);
-      color: var(--text-secondary);
-      line-height: 1.6;
+      font-family: var(--font-heading);
+      font-size: clamp(1.04rem, 1.25vw, 1.2rem);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: var(--tracking-sub);
+      color: var(--text-heading);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      transition: color var(--transition-fast);
     }
 
-    .card-footer {
-      padding: var(--space-3) var(--space-6);
-      border-top: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
+    .archive-link-wrap:hover .archive-title,
+    .archive-link-wrap:focus-visible .archive-title {
+      color: var(--accent-link);
+    }
+
+    .archive-byline {
+      margin: 0;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: var(--space-2);
-      font-size: .8rem;
+      gap: 0.35rem;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .card-meta { color: var(--text-secondary); }
-    .watch-link { font: 600 .8rem/1 var(--font-heading); color: var(--accent-link); text-decoration: none; white-space: nowrap; }
-    .watch-link:hover { color: var(--accent-link-hover); }
+    @media (max-width: 1024px) {
+      .archive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .archive-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+
+      .archive-poster {
+        border-radius: var(--radius-lg);
+      }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .archive-card, .card-thumb { transition: none; }
+      .archive-poster,
+      .poster-img {
+        transition: none;
+      }
+
+      .archive-link-wrap:hover .poster-img {
+        transform: none;
+      }
     }
   `]
 })

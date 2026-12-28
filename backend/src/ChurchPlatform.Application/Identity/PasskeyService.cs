@@ -20,6 +20,7 @@ public interface IPasskeyService
 
 public sealed class PasskeyService(
     IUserRepository userRepository,
+    IMinistryRepository ministryRepository,
     IPasskeyRepository passkeyRepository,
     IWebAuthnProvider webAuthnProvider,
     IWebAuthnChallengeStore challengeStore,
@@ -241,9 +242,12 @@ public sealed class PasskeyService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var permissions = await userRepository.GetEffectivePermissionsAsync(user.Id, null, cancellationToken);
+        var activeMinistries = user.IsSuperAdmin
+            ? await ministryRepository.ListActiveAsync(cancellationToken)
+            : null;
         var token = jwtTokenGenerator.GenerateAccessToken(user, permissions);
 
-        return new AuthResponse(token.AccessToken, token.ExpiresAtUtc, AuthService.MapProfile(user, permissions));
+        return new AuthResponse(token.AccessToken, token.ExpiresAtUtc, AuthService.MapProfile(user, permissions, activeMinistries));
     }
 
     private static string GenerateChallengeId()

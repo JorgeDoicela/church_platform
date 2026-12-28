@@ -63,9 +63,9 @@ type MapViewMode = 'google' | '3d';
         </div>
       </div>
 
-      <aside class="card guide-panel" aria-label="Guía paso a paso de cómo llegar">
+      <aside class="guide-panel" aria-label="Guía paso a paso de cómo llegar">
         <div class="guide-top">
-          <span class="eyebrow">Guía de llegada</span>
+          <span class="public-eyebrow">GUÍA DE LLEGADA</span>
           <h3 class="guide-heading">Cómo encontrarnos</h3>
         </div>
 
@@ -130,10 +130,10 @@ type MapViewMode = 'google' | '3d';
     .map-panel {
       position: relative;
       border-radius: var(--radius-xl);
-      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
       min-height: 540px;
-      background-color: var(--surface-elevated);
+      background-color: var(--surface-canvas);
     }
 
     .map-frame,
@@ -203,15 +203,18 @@ type MapViewMode = 'google' | '3d';
     .guide-panel {
       padding: clamp(1.75rem, 3vw, 2.5rem);
       border-radius: var(--radius-xl);
+      background-color: var(--surface-canvas);
       display: flex;
       flex-direction: column;
       gap: var(--space-6);
     }
 
     .guide-heading {
+      margin: var(--space-1) 0 0;
+      font-family: var(--font-heading);
       font-size: 1.4rem;
-      color: var(--text-primary);
-      margin-top: var(--space-1);
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .mode-tabs {
@@ -266,7 +269,7 @@ type MapViewMode = 'google' | '3d';
     .step-num {
       font-size: 0.82rem;
       font-weight: 700;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
       padding-top: 2px;
     }
 

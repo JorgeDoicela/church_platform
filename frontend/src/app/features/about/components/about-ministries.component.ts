@@ -11,109 +11,130 @@ import { MinistryHighlight } from '../models/about.models';
     <div class="ministries-stack">
       <div class="ministries-grid">
         @for (ministry of ministries(); track ministry.id) {
-          <article class="card ministry-card">
-            <span class="eyebrow">{{ ministry.scheduleHint }}</span>
+          <article class="ministry-card">
+            <span class="ministry-schedule">{{ ministry.scheduleHint }}</span>
             <h3 class="ministry-name">{{ ministry.name }}</h3>
             <p class="ministry-description">{{ ministry.description }}</p>
           </article>
         }
       </div>
 
-      <section class="closing-banner" aria-labelledby="about-cta-heading">
-        <div class="closing-copy">
-          <span class="closing-eyebrow">TE ESPERAMOS ESTE DOMINGO</span>
-          <h2 id="about-cta-heading" class="closing-title">Ven y conoce a nuestra familia en Cristo</h2>
-          <p class="closing-subtitle">
-            Nuestras puertas están abiertas cada semana en Guamaní - Cornejo, Quito. Acompáñanos presencialmente
-            o explora nuestras predicaciones y canales oficiales.
-          </p>
-        </div>
+      <section class="closing-cta" aria-labelledby="about-cta-heading">
+        <span class="public-eyebrow">TE ESPERAMOS ESTE DOMINGO</span>
+        <h2 id="about-cta-heading" class="closing-title">Ven y conoce a nuestra familia en Cristo</h2>
+        <p class="closing-subtitle">
+          Nuestras puertas están abiertas cada semana en Guamaní - Cornejo, Quito. Acompáñanos presencialmente
+          o explora nuestras predicaciones.
+        </p>
 
         <div class="closing-actions">
-          <a routerLink="/visitanos" class="btn btn-gold">Planificar mi visita</a>
-          <a routerLink="/sermones" class="btn btn-outline-light">Ver sermones</a>
-          <a routerLink="/donaciones" class="btn btn-outline-light">Donaciones</a>
+          <a routerLink="/visitanos" class="btn btn-primary">Planificar mi visita</a>
+          <a routerLink="/sermones" class="btn btn-secondary">Explorar sermones</a>
         </div>
       </section>
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .ministries-stack {
       display: flex;
       flex-direction: column;
-      gap: clamp(2.5rem, 4.5vw, 3.75rem);
+      gap: clamp(3rem, 5.5vw, 4.5rem);
     }
 
     .ministries-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: var(--space-4);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5);
     }
 
     .ministry-card {
+      background-color: var(--surface-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(1.5rem, 2.5vw, 2.25rem);
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
+    }
+
+    .ministry-schedule {
+      font-family: var(--font-heading);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent-gold-text);
     }
 
     .ministry-name {
       margin: 0;
-      font-size: 1.1rem;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--text-heading);
     }
 
     .ministry-description {
       margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-size: 0.93rem;
+      line-height: 1.65;
       color: var(--text-secondary);
     }
 
-    .closing-banner {
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
+    .closing-cta {
+      background-color: var(--surface-card);
       border-radius: var(--radius-xl);
-      padding: clamp(2rem, 4vw, 3.25rem);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-6);
-      flex-wrap: wrap;
-    }
-
-    .closing-copy {
-      max-width: 600px;
+      box-shadow: var(--shadow-sm);
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
-    }
-
-    .closing-eyebrow {
-      font-family: var(--font-heading);
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--brand-sky);
+      align-items: center;
+      gap: var(--space-3);
     }
 
     .closing-title {
       margin: 0;
-      font-size: clamp(1.45rem, 2.6vw, 2rem);
-      color: var(--brand-white);
+      font-family: var(--font-heading);
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: var(--tracking-display);
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
     .closing-subtitle {
       margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.62;
-      color: rgba(255, 255, 255, 0.84);
+      max-width: 54ch;
+      font-size: var(--text-lead);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      text-wrap: balance;
     }
 
     .closing-actions {
+      margin-top: var(--space-3);
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-3);
+    }
+
+    @media (max-width: 1024px) {
+      .ministries-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ministries-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `]
 })

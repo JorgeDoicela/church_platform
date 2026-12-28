@@ -76,7 +76,8 @@ import { MetricPlatform, RecordManualMetricsRequest } from '../models/broadcasti
       position: fixed;
       inset: 0;
       z-index: 950;
-      background-color: rgba(7, 26, 63, 0.56);
+      background-color: rgba(var(--scrim-rgb), 0.56);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;

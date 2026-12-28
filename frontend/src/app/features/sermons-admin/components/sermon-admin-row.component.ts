@@ -1,50 +1,54 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BadgeTone, StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { SermonAdmin } from '../models/sermons-admin.models';
 
 @Component({
   selector: 'app-sermon-admin-row',
   standalone: true,
-  imports: [RouterLink, StatusBadgeComponent],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card sermon-row">
-      <div class="row-media">
-        @if (sermon().thumbnailUrl; as thumb) {
-          <img class="row-thumb" [src]="thumb" [alt]="sermon().title" loading="lazy" decoding="async" />
-        } @else {
-          <div class="row-thumb-placeholder font-heading">IBSS</div>
-        }
-      </div>
-
-      <div class="row-content">
-        <div class="row-badges">
-          <app-status-badge [label]="statusLabel()" [tone]="statusTone()" />
-          @if (sermon().isFeatured) {
-            <app-status-badge label="Destacado en portada" tone="gold" />
-          }
-          @if (sermon().seriesTitle) {
-            <span class="badge">{{ sermon().seriesTitle }}</span>
-          }
-          @if (sermon().videoPlatform !== 'None') {
-            <span class="badge">{{ sermon().videoPlatform }}</span>
+      <div class="row-main">
+        <div class="row-media">
+          @if (sermon().thumbnailUrl; as thumb) {
+            <img class="row-thumb" [src]="thumb" [alt]="sermon().title" loading="lazy" decoding="async" />
+          } @else {
+            <div class="row-thumb-placeholder font-heading">IBSS</div>
           }
         </div>
 
-        <h3 class="row-title">{{ sermon().title }}</h3>
+        <div class="row-content">
+          <div class="row-kicker font-heading">
+            <span class="status-text" [attr.data-status]="sermon().status">{{ statusLabel() }}</span>
+            @if (sermon().isFeatured) {
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-featured">Destacado en portada</span>
+            }
+            @if (sermon().seriesTitle) {
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-muted">{{ sermon().seriesTitle }}</span>
+            }
+            @if (sermon().videoPlatform !== 'None') {
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-muted">{{ sermon().videoPlatform }}</span>
+            }
+          </div>
 
-        <p class="row-meta text-muted">
-          <span>{{ sermon().speakerName }}</span>
-          <span>&middot;</span>
-          <span>{{ sermon().preachedOn }}</span>
-          @if (sermon().scriptureReference) {
+          <h3 class="row-title">{{ sermon().title }}</h3>
+
+          <p class="row-meta">
+            <strong>{{ sermon().speakerName }}</strong>
             <span>&middot;</span>
-            <span>{{ sermon().scriptureReference }}</span>
-          }
-          <span>&middot;</span>
-          <span>{{ sermon().viewCount }} vistas</span>
-        </p>
+            <span>{{ formattedDate() }}</span>
+            @if (sermon().scriptureReference) {
+              <span>&middot;</span>
+              <span>{{ sermon().scriptureReference }}</span>
+            }
+            <span>&middot;</span>
+            <span>{{ sermon().viewCount }} {{ sermon().viewCount === 1 ? 'vista' : 'vistas' }}</span>
+          </p>
+        </div>
       </div>
 
       <div class="row-actions">
@@ -115,7 +119,7 @@ import { SermonAdmin } from '../models/sermons-admin.models';
         @if (canDelete()) {
           <button
             type="button"
-            class="btn btn-secondary btn-sm danger-btn"
+            class="btn btn-sm btn-danger-subtle"
             [disabled]="busy()"
             (click)="delete.emit(sermon())">
             Eliminar
@@ -126,16 +130,21 @@ import { SermonAdmin } from '../models/sermons-admin.models';
   `,
   styles: [`
     .sermon-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .row-main {
       display: grid;
-      grid-template-columns: 150px 1fr auto;
+      grid-template-columns: 192px minmax(0, 1fr);
       gap: var(--space-5);
       align-items: center;
-      padding: var(--space-4);
     }
 
     .row-media {
       aspect-ratio: 16 / 9;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       overflow: hidden;
       background-color: var(--surface-sidebar);
     }
@@ -153,7 +162,7 @@ import { SermonAdmin } from '../models/sermons-admin.models';
       display: grid;
       place-items: center;
       color: var(--brand-sky);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       letter-spacing: 0.08em;
     }
@@ -161,29 +170,50 @@ import { SermonAdmin } from '../models/sermons-admin.models';
     .row-content {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: 0.35rem;
       min-width: 0;
     }
 
-    .row-badges {
+    .row-kicker {
       display: flex;
       align-items: center;
       gap: var(--space-2);
       flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
     }
 
+    .status-text { color: var(--status-info-text); }
+    .status-text[data-status='Published'] { color: var(--status-success-text); }
+    .status-text[data-status='Archived'] { color: var(--text-secondary); }
+    .kicker-sep { color: var(--border-strong); }
+    .kicker-featured { color: var(--accent-gold-text); }
+    .kicker-muted { color: var(--text-secondary); }
+
     .row-title {
-      font-size: 1.05rem;
-      color: var(--text-primary);
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-heading);
       line-height: 1.3;
     }
 
     .row-meta {
+      margin: 0;
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: 0.45rem;
       flex-wrap: wrap;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .row-meta strong {
+      font-weight: 600;
+      color: var(--text-primary);
     }
 
     .row-actions {
@@ -191,26 +221,17 @@ import { SermonAdmin } from '../models/sermons-admin.models';
       align-items: center;
       gap: var(--space-2);
       flex-wrap: wrap;
-      justify-content: flex-end;
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .danger-btn {
-      color: var(--status-danger-text, #b42318);
-      border-color: var(--status-danger-text, #b42318);
-    }
-
-    @media (max-width: 960px) {
-      .sermon-row {
+    @media (max-width: 720px) {
+      .row-main {
         grid-template-columns: 1fr;
-        align-items: stretch;
       }
 
       .row-media {
-        max-width: 240px;
-      }
-
-      .row-actions {
-        justify-content: flex-start;
+        max-width: 260px;
       }
     }
   `]
@@ -231,23 +252,22 @@ export class SermonAdminRowComponent {
 
   protected readonly statusLabel = computed(() => {
     switch (this.sermon().status) {
-      case 'Published':
-        return 'Publicado';
-      case 'Archived':
-        return 'Archivado';
-      default:
-        return 'Borrador';
+      case 'Published': return 'Publicado';
+      case 'Archived': return 'Archivado';
+      default: return 'Borrador';
     }
   });
 
-  protected readonly statusTone = computed<BadgeTone>(() => {
-    switch (this.sermon().status) {
-      case 'Published':
-        return 'success';
-      case 'Archived':
-        return 'neutral';
-      default:
-        return 'info';
+  protected readonly formattedDate = computed(() => {
+    const raw = this.sermon().preachedOn;
+    const parts = raw.split('-').map((n) => Number(n));
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+      return raw;
     }
+    return new Intl.DateTimeFormat('es-EC', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(new Date(parts[0], parts[1] - 1, parts[2]));
   });
 }

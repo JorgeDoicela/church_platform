@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import {
   formatTimeRange,
   getDayLabel,
@@ -10,7 +9,6 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
 @Component({
   selector: 'app-schedule-admin-row',
   standalone: true,
-  imports: [StatusBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card schedule-row" [class.is-inactive]="!schedule().isActive">
@@ -22,17 +20,17 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
         </div>
 
         <div class="row-body">
-          <div class="row-heading">
-            <h3 class="row-title">{{ schedule().title }}</h3>
-            <div class="row-badges">
-              <app-status-badge
-                [label]="schedule().isActive ? 'Activo' : 'Oculto'"
-                [tone]="schedule().isActive ? 'success' : 'neutral'" />
-              @if (schedule().showInHeroSummary) {
-                <app-status-badge label="Destacado en portada" tone="warning" />
-              }
-            </div>
+          <div class="row-kicker font-heading">
+            <span class="status-text" [class.is-active]="schedule().isActive">
+              {{ schedule().isActive ? 'Activo' : 'Oculto' }}
+            </span>
+            @if (schedule().showInHeroSummary) {
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-featured">Destacado en portada</span>
+            }
           </div>
+
+          <h3 class="row-title">{{ schedule().title }}</h3>
 
           @if (schedule().description) {
             <p class="row-desc">{{ schedule().description }}</p>
@@ -66,7 +64,7 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
             <div class="reorder-group" role="group" [attr.aria-label]="'Reordenar ' + schedule().title">
               <button
                 type="button"
-                class="btn btn-secondary btn-sm icon-btn"
+                class="btn btn-secondary btn-sm reorder-btn"
                 [disabled]="busy() || isFirst()"
                 [attr.aria-label]="'Subir ' + schedule().title"
                 title="Subir posición"
@@ -75,7 +73,7 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
               </button>
               <button
                 type="button"
-                class="btn btn-secondary btn-sm icon-btn"
+                class="btn btn-secondary btn-sm reorder-btn"
                 [disabled]="busy() || isLast()"
                 [attr.aria-label]="'Bajar ' + schedule().title"
                 title="Bajar posición"
@@ -105,7 +103,7 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
           @if (canDelete()) {
             <button
               type="button"
-              class="btn btn-secondary btn-sm danger-btn"
+              class="btn btn-sm btn-danger-subtle"
               [disabled]="busy()"
               (click)="deleteRequested.emit(schedule())">
               Eliminar
@@ -122,11 +120,11 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
       justify-content: space-between;
       gap: var(--space-5);
       padding: var(--space-5);
-      transition: opacity var(--transition-fast), box-shadow var(--transition-fast);
+      transition: opacity var(--transition-fast);
     }
 
     .schedule-row.is-inactive {
-      opacity: 0.72;
+      opacity: 0.7;
     }
 
     .row-main {
@@ -138,7 +136,7 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
     }
 
     .row-time-block {
-      min-width: 170px;
+      min-width: 175px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -148,17 +146,17 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
     }
 
     .row-day {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
     }
 
     .row-time {
       font-size: 1.05rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--text-heading);
       line-height: 1.25;
     }
 
@@ -171,30 +169,33 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
     .row-body {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: 0.3rem;
       min-width: 0;
       flex: 1;
     }
 
-    .row-heading {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    .row-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0;
-    }
-
-    .row-badges {
+    .row-kicker {
       display: flex;
       align-items: center;
       gap: var(--space-2);
       flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .status-text { color: var(--text-secondary); }
+    .status-text.is-active { color: var(--status-success-text); }
+    .kicker-sep { color: var(--border-strong); }
+    .kicker-featured { color: var(--accent-gold-text); }
+
+    .row-title {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin: 0;
     }
 
     .row-desc {
@@ -207,14 +208,14 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
     .row-meta {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: 0.4rem;
       flex-wrap: wrap;
       font-size: 0.8rem;
       color: var(--text-secondary);
     }
 
     .meta-link {
-      color: var(--accent-primary);
+      color: var(--accent-link);
       font-weight: 600;
       text-decoration: none;
     }
@@ -236,14 +237,9 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
       gap: 4px;
     }
 
-    .icon-btn {
+    .reorder-btn {
       min-width: 34px;
       padding-inline: 0.55rem;
-    }
-
-    .danger-btn {
-      color: var(--status-error-text);
-      border-color: var(--status-error-border);
     }
 
     @media (max-width: 960px) {

@@ -8,7 +8,6 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state.comp
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { DonationChannelFormComponent } from '../components/donation-channel-form.component';
 import { DonationFaqFormComponent } from '../components/donation-faq-form.component';
 import { DonationFundFormComponent } from '../components/donation-fund-form.component';
@@ -33,7 +32,6 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
     ErrorBannerComponent,
     EmptyStateComponent,
     LoaderComponent,
-    StatusBadgeComponent,
     DonationChannelFormComponent,
     DonationFundFormComponent,
     DonationFaqFormComponent
@@ -41,12 +39,13 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      eyebrow="TESORERÍA"
       title="Tesorería y Donaciones"
       subtitle="Administra los canales oficiales de transferencia bancaria, códigos QR, fondos de ofrenda y preguntas frecuentes visibles en /donaciones.">
-      <a class="btn btn-secondary" routerLink="/donaciones" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-secondary btn-sm" routerLink="/donaciones" target="_blank" rel="noopener noreferrer">
         Ver página pública
       </a>
-      <button type="button" class="btn btn-secondary" (click)="refresh()">Actualizar</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">Actualizar</button>
     </app-page-header>
 
     <app-error-banner [message]="error()" />
@@ -55,24 +54,32 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
       <div class="notice-banner" role="status">{{ notice() }}</div>
     }
 
-    <div class="tabs" role="tablist" aria-label="Secciones de donaciones">
-      <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'channels'"
-        [class.active]="activeTab() === 'channels'" (click)="switchTab('channels')">
-        Canales y QR ({{ channels().length }})
-      </button>
-      <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'funds'"
-        [class.active]="activeTab() === 'funds'" (click)="switchTab('funds')">
-        Fondos de Ofrenda ({{ funds().length }})
-      </button>
-      <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'faqs'"
-        [class.active]="activeTab() === 'faqs'" (click)="switchTab('faqs')">
-        Preguntas Frecuentes ({{ faqs().length }})
-      </button>
-    </div>
-
     @if (loading()) {
       <app-loader mode="block" size="md" label="Cargando configuración de Tesorería..." />
+    } @else if (!hasMinistry()) {
+      <app-empty-state
+        title="Ministerio de Tesorería no asignado"
+        description="Tu perfil actual no tiene asignado el ministerio de Tesorería. Si acabas de recibir el permiso, actualiza tu sesión o solicita la asignación al administrador.">
+        <button type="button" class="btn btn-primary btn-sm" (click)="syncProfileAndLoad()">
+          Verificar permisos nuevamente
+        </button>
+      </app-empty-state>
     } @else {
+      <div class="tabs" role="tablist" aria-label="Secciones de donaciones">
+        <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'channels'"
+          [class.active]="activeTab() === 'channels'" (click)="switchTab('channels')">
+          Canales y QR ({{ channels().length }})
+        </button>
+        <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'funds'"
+          [class.active]="activeTab() === 'funds'" (click)="switchTab('funds')">
+          Fondos de Ofrenda ({{ funds().length }})
+        </button>
+        <button type="button" class="tab" role="tab" [attr.aria-selected]="activeTab() === 'faqs'"
+          [class.active]="activeTab() === 'faqs'" (click)="switchTab('faqs')">
+          Preguntas Frecuentes ({{ faqs().length }})
+        </button>
+      </div>
+
       @switch (activeTab()) {
         @case ('channels') {
           <div class="stack">
@@ -104,17 +111,19 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                 @for (ch of channels(); track ch.id) {
                   <article class="card item-row">
                     <div class="item-info">
-                      <div class="item-title-line">
-                        <strong>{{ ch.title }}</strong>
-                        <app-status-badge [label]="ch.isActive ? 'Activo' : 'Oculto'" [tone]="ch.isActive ? 'success' : 'neutral'" />
+                      <div class="item-kicker font-heading">
+                        <span class="status-text" [class.is-active]="ch.isActive">{{ ch.isActive ? 'Activo' : 'Oculto' }}</span>
                         @if (ch.isPrimary) {
-                          <app-status-badge label="Principal" tone="warning" />
+                          <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                          <span class="kicker-gold">Principal</span>
                         }
                         @if (ch.qrImageUrl) {
-                          <app-status-badge label="Con QR" tone="info" />
+                          <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                          <span class="kicker-info">Con QR</span>
                         }
                       </div>
-                      <span class="text-muted mono">{{ ch.bankName }} &middot; {{ ch.accountNumber }} ({{ ch.currencyCode }})</span>
+                      <strong class="item-title">{{ ch.title }}</strong>
+                      <span class="text-muted mono item-sub">{{ ch.bankName }} &middot; {{ ch.accountNumber }} ({{ ch.currencyCode }})</span>
                     </div>
 
                     <div class="item-actions">
@@ -125,7 +134,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                         </button>
                       }
                       @if (canDelete()) {
-                        <button type="button" class="btn btn-secondary btn-sm" (click)="deleteChannel(ch)">Eliminar</button>
+                        <button type="button" class="btn btn-sm btn-danger-subtle" (click)="deleteChannel(ch)">Eliminar</button>
                       }
                     </div>
                   </article>
@@ -162,14 +171,15 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                 @for (fund of funds(); track fund.id) {
                   <article class="card item-row">
                     <div class="item-info">
-                      <div class="item-title-line">
-                        <strong>{{ fund.name }}</strong>
-                        <app-status-badge [label]="fund.isActive ? 'Activo' : 'Oculto'" [tone]="fund.isActive ? 'success' : 'neutral'" />
+                      <div class="item-kicker font-heading">
+                        <span class="status-text" [class.is-active]="fund.isActive">{{ fund.isActive ? 'Activo' : 'Oculto' }}</span>
                         @if (fund.suggestedConcept) {
-                          <span class="mono text-muted">Ref: {{ fund.suggestedConcept }}</span>
+                          <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                          <span class="kicker-gold mono">Ref: {{ fund.suggestedConcept }}</span>
                         }
                       </div>
-                      <span class="text-muted">{{ fund.description }}</span>
+                      <strong class="item-title">{{ fund.name }}</strong>
+                      <span class="text-muted item-sub">{{ fund.description }}</span>
                     </div>
 
                     <div class="item-actions">
@@ -180,7 +190,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                         </button>
                       }
                       @if (canDelete()) {
-                        <button type="button" class="btn btn-secondary btn-sm" (click)="deleteFund(fund)">Eliminar</button>
+                        <button type="button" class="btn btn-sm btn-danger-subtle" (click)="deleteFund(fund)">Eliminar</button>
                       }
                     </div>
                   </article>
@@ -217,11 +227,11 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                 @for (faq of faqs(); track faq.id) {
                   <article class="card item-row">
                     <div class="item-info">
-                      <div class="item-title-line">
-                        <strong>{{ faq.question }}</strong>
-                        <app-status-badge [label]="faq.isActive ? 'Activa' : 'Oculta'" [tone]="faq.isActive ? 'success' : 'neutral'" />
+                      <div class="item-kicker font-heading">
+                        <span class="status-text" [class.is-active]="faq.isActive">{{ faq.isActive ? 'Activa' : 'Oculta' }}</span>
                       </div>
-                      <span class="text-muted">{{ faq.answer }}</span>
+                      <strong class="item-title">{{ faq.question }}</strong>
+                      <span class="text-muted item-sub">{{ faq.answer }}</span>
                     </div>
 
                     <div class="item-actions">
@@ -232,7 +242,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
                         </button>
                       }
                       @if (canDelete()) {
-                        <button type="button" class="btn btn-secondary btn-sm" (click)="deleteFaq(faq)">Eliminar</button>
+                        <button type="button" class="btn btn-sm btn-danger-subtle" (click)="deleteFaq(faq)">Eliminar</button>
                       }
                     </div>
                   </article>
@@ -245,15 +255,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
     }
   `,
   styles: [`
-    :host { display: flex; flex-direction: column; gap: var(--space-5); }
-    .notice-banner {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      background-color: var(--accent-soft);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
+    :host { display: flex; flex-direction: column; }
     .item-row {
       display: flex;
       align-items: center;
@@ -261,8 +263,24 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
       gap: var(--space-4);
       flex-wrap: wrap;
     }
-    .item-info { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1; }
-    .item-title-line { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+    .item-info { display: flex; flex-direction: column; gap: 0.28rem; min-width: 0; flex: 1; }
+    .item-kicker {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .status-text { color: var(--text-secondary); }
+    .status-text.is-active { color: var(--status-success-text); }
+    .kicker-sep { color: var(--border-strong); }
+    .kicker-gold { color: var(--accent-gold-text); }
+    .kicker-info { color: var(--status-info-text); }
+    .item-title { font-family: var(--font-heading); font-size: 1.02rem; color: var(--text-heading); }
+    .item-sub { font-size: 0.86rem; line-height: 1.5; }
     .item-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
   `]
 })
@@ -273,6 +291,7 @@ export class DonationsWorkspacePageComponent implements OnInit {
 
   private ministryId: string | null = null;
 
+  protected readonly hasMinistry = signal(false);
   protected readonly activeTab = signal<WorkspaceTab>('channels');
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -301,13 +320,40 @@ export class DonationsWorkspacePageComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.ministryId = this.authService.getMinistryIdByCode('treasury');
-    if (!this.ministryId) {
-      this.loading.set(false);
-      this.error.set('No tienes un ministerio de Tesorería asignado. Inicia sesión nuevamente tras aplicar las migraciones.');
+    const existingId = this.authService.getMinistryIdByCode('treasury');
+    if (existingId) {
+      this.ministryId = existingId;
+      this.hasMinistry.set(true);
+      this.refresh();
       return;
     }
-    this.refresh();
+
+    this.syncProfileAndLoad();
+  }
+
+  protected syncProfileAndLoad(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.authService.refreshProfile().subscribe({
+      next: () => {
+        const refreshedId = this.authService.getMinistryIdByCode('treasury');
+        if (refreshedId) {
+          this.ministryId = refreshedId;
+          this.hasMinistry.set(true);
+          this.refresh();
+        } else {
+          this.ministryId = null;
+          this.hasMinistry.set(false);
+          this.loading.set(false);
+        }
+      },
+      error: () => {
+        this.ministryId = null;
+        this.hasMinistry.set(false);
+        this.loading.set(false);
+      }
+    });
   }
 
   protected switchTab(tab: WorkspaceTab): void {

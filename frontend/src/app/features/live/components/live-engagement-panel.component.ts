@@ -23,7 +23,7 @@ type PanelTab = 'notes' | 'prayer';
   imports: [ReactiveFormsModule, LoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card engagement-panel">
+    <section class="engagement-panel">
       <nav class="tabs" role="tablist" aria-label="Participación y recursos del culto">
         <button
           type="button"
@@ -156,15 +156,21 @@ type PanelTab = 'notes' | 'prayer';
   `,
   styles: [`
     .engagement-panel {
+      background-color: var(--surface-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
     .section-title {
       margin: 0;
-      font-size: 0.98rem;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .chapter-list,

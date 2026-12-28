@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { SermonSeriesAdmin } from '../models/sermons-admin.models';
 
 @Component({
   selector: 'app-sermon-series-grid',
   standalone: true,
-  imports: [EmptyStateComponent, LoaderComponent, StatusBadgeComponent],
+  imports: [EmptyStateComponent, LoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="stack" aria-live="polite">
@@ -26,22 +25,22 @@ import { SermonSeriesAdmin } from '../models/sermons-admin.models';
       } @else {
         <div class="grid-3">
           @for (s of series(); track s.id) {
-            <article class="card series-card stack-sm">
+            <article class="card series-card">
               <div class="series-card-top">
-                <app-status-badge
-                  [label]="s.status === 'Active' ? 'Activa' : s.status === 'Completed' ? 'Finalizada' : 'Archivada'"
-                  [tone]="s.status === 'Active' ? 'success' : s.status === 'Completed' ? 'gold' : 'neutral'" />
-                <span class="text-muted series-counts">
+                <span class="series-status font-heading" [attr.data-status]="s.status">
+                  {{ s.status === 'Active' ? 'Activa' : s.status === 'Completed' ? 'Finalizada' : 'Archivada' }}
+                </span>
+                <span class="series-counts mono">
                   {{ s.publishedSermons }}/{{ s.totalSermons }} publicados
                 </span>
               </div>
 
               <h3 class="series-title">{{ s.title }}</h3>
               @if (s.scriptureRange) {
-                <span class="eyebrow">{{ s.scriptureRange }}</span>
+                <span class="public-eyebrow">{{ s.scriptureRange }}</span>
               }
               @if (s.description) {
-                <p class="text-muted series-desc">{{ s.description }}</p>
+                <p class="series-desc">{{ s.description }}</p>
               }
 
               <div class="series-actions">
@@ -57,7 +56,7 @@ import { SermonSeriesAdmin } from '../models/sermons-admin.models';
                 @if (canDelete()) {
                   <button
                     type="button"
-                    class="btn btn-secondary btn-sm danger-btn"
+                    class="btn btn-sm btn-danger-subtle"
                     [disabled]="busy()"
                     (click)="deleteRequested.emit(s)">
                     Eliminar
@@ -72,9 +71,9 @@ import { SermonSeriesAdmin } from '../models/sermons-admin.models';
   `,
   styles: [`
     .series-card {
-      padding: var(--space-5);
       display: flex;
       flex-direction: column;
+      gap: var(--space-2);
     }
 
     .series-card-top {
@@ -84,31 +83,44 @@ import { SermonSeriesAdmin } from '../models/sermons-admin.models';
       gap: var(--space-2);
     }
 
+    .series-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .series-status[data-status='Active'] { color: var(--status-success-text); }
+    .series-status[data-status='Completed'] { color: var(--accent-gold-text); }
+
     .series-counts {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
     }
 
     .series-title {
-      font-size: 1.05rem;
-      color: var(--text-primary);
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .series-desc {
-      font-size: 0.875rem;
+      margin: 0;
+      font-size: 0.88rem;
       line-height: 1.6;
+      color: var(--text-secondary);
       flex: 1;
     }
 
     .series-actions {
       display: flex;
       gap: var(--space-2);
+      margin-top: var(--space-2);
       padding-top: var(--space-3);
       border-top: 1px solid var(--border-subtle);
-    }
-
-    .danger-btn {
-      color: var(--status-danger-text, #b42318);
-      border-color: var(--status-danger-text, #b42318);
     }
   `]
 })

@@ -7,9 +7,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, filter, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -26,8 +28,7 @@ import { PublicSermonDetail } from '../models/sermons.models';
 import { PublicSermonsApiService } from '../services/public-sermons-api.service';
 import {
   formatSermonDate,
-  formatSermonDuration,
-  getSpeakerInitials
+  formatSermonDuration
 } from '../utils/sermon-format.util';
 
 @Component({
@@ -36,6 +37,7 @@ import {
   imports: [
     RouterLink,
     TopNavbarComponent,
+    PublicFooterComponent,
     SermonPlayerComponent,
     SermonNotesViewerComponent,
     SermonCardComponent,
@@ -47,7 +49,7 @@ import {
   template: `
     <app-top-navbar
       [brand]="navbarBrand"
-      [items]="navItems"
+      [items]="navItems()"
       [actions]="navActions()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
@@ -55,6 +57,7 @@ import {
       variant="glass"
       alignment="grouped"
       [elevatedOnScroll]="true"
+      [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
       (themeToggle)="themeService.toggle()"
@@ -62,127 +65,156 @@ import {
     </app-top-navbar>
 
     <main class="detail-main">
-      <section class="detail-section public-section-tinted">
-        <div class="public-container stack-lg">
-          <nav class="breadcrumb" aria-label="Ruta de navegación">
-            <a routerLink="/sermones">Sermones</a>
-            @if (sermon()?.seriesSlug && sermon()?.seriesTitle) {
-              <span aria-hidden="true">/</span>
-              <a [routerLink]="['/sermones']" [queryParams]="{ series: sermon()!.seriesSlug }">
-                {{ sermon()!.seriesTitle }}
-              </a>
-            }
-          </nav>
-
+      @if (error()) {
+        <div class="detail-error-wrap">
           <app-error-banner [message]="error()" />
+        </div>
+      }
 
-          @if (loading()) {
-            <app-loader mode="block" size="md" label="Cargando sermón..." />
-          } @else if (!sermon()) {
+      @if (loading()) {
+        <section class="theater-stage" aria-busy="true">
+          <div class="public-container">
+            <div class="stage-skeleton">
+              <app-loader mode="block" size="md" tone="light" label="Cargando sermón..." />
+            </div>
+          </div>
+        </section>
+      } @else if (!sermon()) {
+        <section class="public-section public-section-white">
+          <div class="public-container">
             <app-empty-state
               title="Sermón no encontrado"
               description="Es posible que este sermón aún no esté publicado o el enlace haya cambiado.">
               <a routerLink="/sermones" class="btn btn-primary btn-sm">Volver a sermones</a>
             </app-empty-state>
-          } @else {
-            @if (sermon(); as item) {
-              <app-sermon-player [sermon]="item" />
+          </div>
+        </section>
+      } @else if (sermon(); as item) {
+        <section class="theater-stage" aria-labelledby="sermon-detail-title">
+          <div class="public-container theater-stack">
+            <nav class="breadcrumb" aria-label="Ruta de navegación">
+              <a routerLink="/sermones">Sermones</a>
+              @if (item.seriesSlug && item.seriesTitle) {
+                <span aria-hidden="true">/</span>
+                <a [routerLink]="['/sermones']" [queryParams]="{ series: item.seriesSlug }">
+                  {{ item.seriesTitle }}
+                </a>
+              }
+            </nav>
 
-              <header class="card detail-header stack">
-                <div class="detail-badges">
+            <app-sermon-player [sermon]="item" />
+
+            <header class="theater-header">
+              <div class="theater-info">
+                <div class="theater-kicker">
                   @if (item.seriesTitle) {
-                    <a
-                      class="badge badge-link"
-                      [routerLink]="['/sermones']"
-                      [queryParams]="{ series: item.seriesSlug }">
-                      {{ item.seriesTitle }}
-                    </a>
+                    @if (item.seriesSlug) {
+                      <a
+                        class="kicker-series"
+                        [routerLink]="['/sermones']"
+                        [queryParams]="{ series: item.seriesSlug }">
+                        {{ item.seriesTitle }}
+                      </a>
+                    } @else {
+                      <span class="kicker-series">{{ item.seriesTitle }}</span>
+                    }
                   }
                   @if (item.scriptureReference) {
-                    <span class="badge badge-gold">{{ item.scriptureReference }}</span>
+                    @if (item.seriesTitle) {
+                      <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                    }
+                    <span class="kicker-scripture">{{ item.scriptureReference }}</span>
                   }
-                  <span class="eyebrow">{{ formatDate(item.preachedOn) }}</span>
+                  <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                  <span class="kicker-date">{{ formatDate(item.preachedOn) }}</span>
                 </div>
 
-                <h1 class="detail-title">{{ item.title }}</h1>
+                <h1 id="sermon-detail-title" class="theater-title">{{ item.title }}</h1>
 
-                @if (item.summary) {
-                  <p class="detail-summary">{{ item.summary }}</p>
+                <p class="theater-meta">
+                  <strong class="meta-speaker">{{ item.speakerName }}</strong>
+                  @if (item.speakerRole) {
+                    <span aria-hidden="true">&middot;</span>
+                    <span>{{ item.speakerRole }}</span>
+                  }
+                  @if (formatDuration(item.durationSeconds); as dur) {
+                    <span aria-hidden="true">&middot;</span>
+                    <span>{{ dur }}</span>
+                  }
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{{ item.viewCount }} visualizaciones</span>
+                </p>
+              </div>
+
+              <div class="theater-actions">
+                <button type="button" class="btn btn-glass-dark btn-sm" (click)="copyShareLink()">
+                  {{ copied() ? 'Enlace copiado' : 'Compartir' }}
+                </button>
+                @if (item.videoUrl) {
+                  <a
+                    class="btn btn-gold btn-sm"
+                    [href]="item.videoUrl"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Abrir video original
+                  </a>
                 }
+              </div>
+            </header>
+          </div>
+        </section>
 
-                <div class="detail-meta-bar">
-                  <div class="speaker-row">
-                    <span class="speaker-avatar font-heading" aria-hidden="true">
-                      {{ initials(item.speakerName) }}
-                    </span>
-                    <div>
-                      <strong class="speaker-name">{{ item.speakerName }}</strong>
-                      <span class="text-muted speaker-sub">
-                        {{ item.speakerRole }}
-                        @if (formatDuration(item.durationSeconds); as dur) {
-                          &middot; {{ dur }}
-                        }
-                        &middot; {{ item.viewCount }} visualizaciones
-                      </span>
+        @if (item.summary || item.keyQuote || item.notesMarkdown || item.studyGuideUrl || item.tags.length > 0) {
+          <section class="public-section public-section-white">
+            <div class="public-container study-stack">
+              @if (item.summary) {
+                <div class="summary-block">
+                  <span class="public-eyebrow">ACERCA DE ESTE MENSAJE</span>
+                  <p class="summary-text">{{ item.summary }}</p>
+
+                  @if (item.tags.length > 0) {
+                    <div class="tags-row" aria-label="Temas del sermón">
+                      @for (tag of item.tags; track tag) {
+                        <a
+                          class="tag-link font-heading"
+                          [routerLink]="['/sermones']"
+                          [queryParams]="{ tag }">
+                          #{{ tag }}
+                        </a>
+                      }
                     </div>
-                  </div>
-
-                  <div class="detail-actions">
-                    <button type="button" class="btn btn-secondary btn-sm" (click)="copyShareLink()">
-                      {{ copied() ? 'Enlace copiado' : 'Compartir enlace' }}
-                    </button>
-                    @if (item.videoUrl) {
-                      <a
-                        class="btn btn-primary btn-sm"
-                        [href]="item.videoUrl"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        Abrir video original
-                      </a>
-                    }
-                  </div>
+                  }
                 </div>
-
-                @if (item.tags.length > 0) {
-                  <div class="tags-row">
-                    @for (tag of item.tags; track tag) {
-                      <a
-                        class="tag-chip"
-                        [routerLink]="['/sermones']"
-                        [queryParams]="{ tag }">
-                        #{{ tag }}
-                      </a>
-                    }
-                  </div>
-                }
-              </header>
+              }
 
               <app-sermon-notes-viewer
                 [keyQuote]="item.keyQuote"
                 [notesMarkdown]="item.notesMarkdown"
                 [studyGuideUrl]="item.studyGuideUrl" />
-            }
-          }
-        </div>
-      </section>
-
-      @if (sermon()?.relatedSermons?.length) {
-        <section class="public-section public-section-white" aria-labelledby="related-heading">
-          <div class="public-container stack-lg">
-            <div class="public-section-header">
-              <span class="public-eyebrow">CONTINÚA ESTUDIANDO</span>
-              <h2 id="related-heading" class="public-heading">Sermones relacionados</h2>
             </div>
+          </section>
+        }
 
-            <div class="grid-3">
-              @for (rel of sermon()!.relatedSermons; track rel.id) {
-                <app-sermon-card [sermon]="rel" />
-              }
+        @if (item.relatedSermons.length > 0) {
+          <section class="public-section public-section-tinted" aria-labelledby="related-heading">
+            <div class="public-container stack-lg">
+              <div class="public-section-header">
+                <span class="public-eyebrow">CONTINÚA ESTUDIANDO</span>
+                <h2 id="related-heading" class="public-heading">Sermones relacionados</h2>
+              </div>
+
+              <div class="related-grid">
+                @for (rel of item.relatedSermons; track rel.id) {
+                  <app-sermon-card [sermon]="rel" />
+                }
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        }
       }
     </main>
+
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
     :host {
@@ -197,9 +229,33 @@ import {
       flex-direction: column;
     }
 
-    .detail-section {
-      flex: 1;
-      padding: clamp(1.5rem, 3vw, 2.25rem) var(--public-section-x) clamp(2.5rem, 4vw, 3.5rem);
+    .detail-error-wrap {
+      max-width: var(--public-container-max);
+      width: 100%;
+      margin: var(--space-4) auto 0;
+      padding-inline: var(--public-section-x);
+    }
+
+    .theater-stage {
+      background: radial-gradient(circle at 50% 0%, rgba(115, 198, 240, 0.1), transparent 58%), var(--brand-navy);
+      color: var(--brand-white);
+      padding: clamp(1.25rem, 2.5vw, 2rem) var(--public-section-x) clamp(2.25rem, 4vw, 3.25rem);
+    }
+
+    .theater-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .stage-skeleton {
+      aspect-ratio: 16 / 9;
+      max-height: 620px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
     }
 
     .breadcrumb {
@@ -209,121 +265,166 @@ import {
       font-family: var(--font-heading);
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: rgba(255, 255, 255, 0.58);
     }
 
     .breadcrumb a {
-      color: var(--accent-primary);
+      color: rgba(255, 255, 255, 0.84);
       text-decoration: none;
+      transition: color var(--transition-fast);
     }
 
     .breadcrumb a:hover {
-      text-decoration: underline;
+      color: var(--brand-sky);
     }
 
-    .detail-header {
-      padding: clamp(1.5rem, 3vw, 2.5rem);
+    .theater-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-6);
+      flex-wrap: wrap;
     }
 
-    .detail-badges {
+    .theater-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      max-width: 780px;
+    }
+
+    .theater-kicker {
       display: flex;
       align-items: center;
       gap: var(--space-2);
       flex-wrap: wrap;
+      font-family: var(--font-heading);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
 
-    .badge-link {
+    .kicker-series {
+      color: var(--brand-sky);
       text-decoration: none;
     }
 
-    .detail-title {
-      font-size: var(--text-section);
+    .kicker-series:hover {
+      text-decoration: underline;
+    }
+
+    .kicker-scripture {
+      color: var(--brand-gold);
+    }
+
+    .kicker-sep {
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .kicker-date {
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .theater-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.65rem, 3vw, 2.55rem);
       font-weight: 700;
-      color: var(--text-heading);
-      line-height: var(--leading-heading);
-      letter-spacing: var(--tracking-heading);
+      line-height: 1.12;
+      letter-spacing: var(--tracking-display);
+      color: var(--brand-white);
       text-wrap: balance;
     }
 
-    .detail-summary {
-      color: var(--text-secondary);
-      line-height: var(--leading-body);
-      font-size: var(--text-lead);
-      max-width: 72ch;
-    }
-
-    .detail-meta-bar {
+    .theater-meta {
+      margin: 0;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-2);
       flex-wrap: wrap;
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.76);
     }
 
-    .speaker-row {
+    .meta-speaker {
+      font-weight: 600;
+      color: var(--brand-white);
+    }
+
+    .theater-actions {
       display: flex;
       align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .study-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2.5rem, 4.5vw, 3.75rem);
+    }
+
+    .summary-block {
+      max-width: 820px;
+      width: 100%;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
       gap: var(--space-3);
     }
 
-    .speaker-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius-pill);
-      background-color: var(--brand-navy);
-      color: var(--brand-gold);
-      border: 1px solid var(--brand-gold);
-      display: grid;
-      place-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .speaker-name {
-      display: block;
-      font-size: 0.92rem;
-      color: var(--text-primary);
-    }
-
-    .speaker-sub {
-      display: block;
-      font-size: 0.8rem;
-    }
-
-    .detail-actions {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
+    .summary-text {
+      margin: 0;
+      font-size: clamp(1.02rem, 1.3vw, 1.15rem);
+      line-height: 1.75;
+      color: var(--text-secondary);
     }
 
     .tags-row {
       display: flex;
-      gap: var(--space-2);
+      align-items: center;
+      gap: var(--space-3);
       flex-wrap: wrap;
+      padding-top: var(--space-2);
     }
 
-    .tag-chip {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-pill);
-      padding: 0.22rem 0.7rem;
+    .tag-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-link);
       text-decoration: none;
-      transition: border-color var(--transition-fast), color var(--transition-fast);
+      transition: color var(--transition-fast);
     }
 
-    .tag-chip:hover {
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
+    .tag-link:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 3vw, 2.5rem) var(--space-6);
+    }
+
+    @media (max-width: 1024px) {
+      .related-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .related-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
     }
   `]
 })
 export class SermonDetailPageComponent implements OnInit {
   private readonly api = inject(PublicSermonsApiService);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly titleService = inject(Title);
@@ -333,8 +434,8 @@ export class SermonDetailPageComponent implements OnInit {
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
-
-  protected readonly navItems = buildPublicNavbarItems();
+  protected readonly hasLiveNow = signal(false);
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -351,9 +452,16 @@ export class SermonDetailPageComponent implements OnInit {
 
   protected readonly formatDate = formatSermonDate;
   protected readonly formatDuration = formatSermonDuration;
-  protected readonly initials = getSpeakerInitials;
 
   ngOnInit(): void {
+    this.publicBroadcastActive
+      .getActive()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
+        error: () => this.hasLiveNow.set(false)
+      });
+
     this.route.paramMap
       .pipe(
         map((params) => params.get('slug')),

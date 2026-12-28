@@ -1,13 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BadgeTone, StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
 
 @Component({
   selector: 'app-live-control-bar',
   standalone: true,
-  imports: [DatePipe, RouterLink, StatusBadgeComponent],
+  imports: [DatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card broadcast-card">
@@ -17,7 +16,8 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
             class="thumb"
             [src]="broadcast().thumbnailUrl"
             [alt]="broadcast().title"
-            loading="lazy" />
+            loading="lazy"
+            decoding="async" />
         } @else {
           <div class="thumb thumb-placeholder" aria-hidden="true">
             <span>{{ broadcast().seriesName || 'EN VIVO' }}</span>
@@ -25,22 +25,19 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
         }
 
         <div class="broadcast-info">
-          <div class="meta-top">
-            @if (broadcast().status === 'Live') {
-              <span class="live-pill">
-                <span class="live-dot" aria-hidden="true"></span>
-                EN VIVO
-              </span>
-            } @else {
-              <app-status-badge [label]="statusLabel(broadcast().status)" [tone]="statusTone(broadcast().status)" />
-            }
+          <div class="meta-kicker font-heading">
+            <span class="status-text" [attr.data-status]="broadcast().status">
+              {{ statusLabel(broadcast().status) }}
+            </span>
 
             @if (broadcast().seriesName) {
-              <span class="badge badge-neutral">{{ broadcast().seriesName }}</span>
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-series">{{ broadcast().seriesName }}</span>
             }
 
             @if (broadcast().isFeatured) {
-              <app-status-badge label="Destacado" tone="gold" />
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-featured">Destacado</span>
             }
           </div>
 
@@ -48,25 +45,30 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
 
           <p class="broadcast-meta">
             @if (broadcast().speakerName) {
-              <span>{{ broadcast().speakerName }}</span>
+              <strong>{{ broadcast().speakerName }}</strong>
             }
             @if (broadcast().scriptureReference) {
-              <span>· {{ broadcast().scriptureReference }}</span>
+              <span>&middot; {{ broadcast().scriptureReference }}</span>
             }
             @if (broadcast().scheduledStartUtc) {
-              <span>· {{ broadcast().scheduledStartUtc | date: 'dd MMM yyyy, h:mm a' }}</span>
+              <span>&middot; {{ broadcast().scheduledStartUtc | date: 'dd MMM yyyy, h:mm a' }}</span>
             }
           </p>
 
-          <div class="platform-list">
-            @for (link of broadcast().platformLinks; track link.id) {
-              <span class="badge" [class.badge-info]="link.isPrimary" [class.badge-neutral]="!link.isPrimary">
-                {{ link.platform }}{{ link.isPrimary ? ' (Principal)' : '' }}
-              </span>
-            } @empty {
-              <span class="text-muted empty-links">Sin enlaces de plataforma configurados</span>
+          <p class="platform-line">
+            @if (broadcast().platformLinks.length > 0) {
+              @for (link of broadcast().platformLinks; track link.id; let isLast = $last) {
+                <span [class.platform-primary]="link.isPrimary">
+                  {{ link.platform }}{{ link.isPrimary ? ' (Principal)' : '' }}
+                </span>
+                @if (!isLast) {
+                  <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                }
+              }
+            } @else {
+              <span class="empty-links">Sin enlaces de plataforma configurados</span>
             }
-          </div>
+          </p>
         </div>
       </div>
 
@@ -77,6 +79,7 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
               type="button"
               class="btn btn-gold btn-sm"
               [disabled]="busy() || broadcast().platformLinks.length === 0"
+              [title]="broadcast().platformLinks.length === 0 ? 'Agrega al menos un enlace de plataforma para iniciar' : 'Iniciar transmisión en vivo'"
               (click)="goLive.emit(broadcast().id)">
               Iniciar En Vivo
             </button>
@@ -122,7 +125,7 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
         @if (canDelete() && broadcast().status !== 'Live') {
           <button
             type="button"
-            class="btn btn-secondary btn-sm btn-danger-outline"
+            class="btn btn-sm btn-danger-subtle"
             [disabled]="busy()"
             (click)="delete.emit(broadcast().id)">
             Eliminar
@@ -140,16 +143,16 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
 
     .broadcast-main {
       display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: var(--space-4);
-      align-items: start;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: center;
     }
 
     .thumb {
       width: 100%;
       aspect-ratio: 16 / 9;
       object-fit: cover;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       background-color: var(--surface-elevated);
     }
 
@@ -171,44 +174,37 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
     .broadcast-info {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: 0.35rem;
       min-width: 0;
     }
 
-    .meta-top,
-    .platform-list,
-    .broadcast-actions {
+    .meta-kicker {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-2);
-      align-items: center;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.28rem 0.78rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--brand-navy);
-      color: var(--brand-white);
-      font-family: var(--font-heading);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: var(--radius-pill);
-      background-color: var(--status-live);
-    }
+    .status-text { color: var(--text-secondary); }
+    .status-text[data-status='Live'] { color: var(--status-live); }
+    .status-text[data-status='Scheduled'] { color: var(--status-info-text); }
+    .status-text[data-status='Ended'] { color: var(--status-success-text); }
+
+    .kicker-sep { color: var(--border-strong); }
+    .kicker-series { color: var(--text-secondary); }
+    .kicker-featured { color: var(--accent-gold-text); }
 
     .broadcast-title {
       margin: 0;
-      font-size: 1.12rem;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.28;
     }
 
     .broadcast-meta {
@@ -217,16 +213,51 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
       color: var(--text-secondary);
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-2);
+      gap: 0.4rem;
+    }
+
+    .broadcast-meta strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .platform-line {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .platform-primary {
+      font-weight: 600;
+      color: var(--accent-primary);
     }
 
     .empty-links {
-      font-size: 0.82rem;
+      font-style: italic;
     }
 
     .broadcast-actions {
-      padding-top: var(--space-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+      padding-top: var(--space-4);
       border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-danger-subtle {
+      background: transparent;
+      border-color: var(--border-strong);
+      color: var(--status-danger-text);
+    }
+
+    .btn-danger-subtle:hover:not(:disabled) {
+      background-color: var(--status-danger-bg);
+      border-color: var(--status-danger-text);
     }
 
     @media (max-width: 720px) {
@@ -256,15 +287,6 @@ export class LiveControlBarComponent {
       case 'Live': return 'En vivo';
       case 'Ended': return 'Finalizada';
       case 'Archived': return 'Archivada';
-    }
-  }
-
-  protected statusTone(status: BroadcastStatus): BadgeTone {
-    switch (status) {
-      case 'Live': return 'gold';
-      case 'Scheduled': return 'info';
-      case 'Ended': return 'success';
-      default: return 'neutral';
     }
   }
 }

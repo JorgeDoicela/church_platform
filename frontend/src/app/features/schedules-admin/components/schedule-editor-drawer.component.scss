@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background-color: rgba(7, 26, 63, 0.48);
+  background-color: rgba(var(--scrim-rgb), 0.54);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
@@ -61,9 +61,9 @@
 .preview-day {
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--status-warning-text);
+  color: var(--accent-gold-text);
 }
 
 .preview-status {

@@ -5,15 +5,17 @@ import { PasskeySummary } from '../../../core/auth/passkey.models';
 import { WebAuthnService } from '../../../core/auth/webauthn.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 
 @Component({
   selector: 'app-security-passkeys-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, PageHeaderComponent, ErrorBannerComponent, EmptyStateComponent],
+  imports: [DatePipe, FormsModule, PageHeaderComponent, ErrorBannerComponent, EmptyStateComponent, LoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      eyebrow="CUENTA Y ACCESO"
       title="Seguridad y llaves de acceso"
       subtitle="Administra tu biometría (huella, Face ID, Windows Hello) y llaves de seguridad FIDO2 para iniciar sesión sin contraseña." />
 
@@ -69,11 +71,13 @@ import { PageHeaderComponent } from '../../../shared/components/page-header.comp
             <h2 id="passkeys-list-heading" class="panel-title">Dispositivos registrados</h2>
             <p class="panel-description">Puedes revocar cualquier llave en el momento que cambies o pierdas un equipo.</p>
           </div>
-          <span class="badge badge-neutral">{{ passkeys().length }} registradas</span>
+          <span class="passkey-count font-heading">
+            {{ passkeys().length }} {{ passkeys().length === 1 ? 'registrada' : 'registradas' }}
+          </span>
         </div>
 
         @if (loading()) {
-          <p class="text-muted" role="status">Cargando llaves registradas...</p>
+          <app-loader mode="block" size="md" label="Cargando llaves registradas..." />
         } @else if (passkeys().length === 0) {
           <app-empty-state
             title="Aún no tienes llaves biométricas registradas"
@@ -103,18 +107,17 @@ import { PageHeaderComponent } from '../../../shared/components/page-header.comp
                   } @else {
                     <div class="passkey-title-line">
                       <strong class="passkey-name">{{ item.deviceName }}</strong>
-                      @if (item.isBackedUp) {
-                        <span class="badge badge-info">Sincronizada</span>
-                      } @else {
-                        <span class="badge badge-neutral">Este dispositivo</span>
-                      }
+                      <span class="kicker-sep" aria-hidden="true">&middot;</span>
+                      <span class="passkey-kind font-heading" [class.is-synced]="item.isBackedUp">
+                        {{ item.isBackedUp ? 'Sincronizada' : 'Este dispositivo' }}
+                      </span>
                     </div>
                     <p class="text-muted passkey-meta">
-                      Registrada: {{ item.createdAtUtc | date:'medium' }}
+                      Registrada: {{ item.createdAtUtc | date:'dd MMM yyyy, h:mm a' }}
                       @if (item.lastUsedAtUtc) {
-                        · Último acceso: {{ item.lastUsedAtUtc | date:'medium' }}
+                        &middot; Último acceso: {{ item.lastUsedAtUtc | date:'dd MMM yyyy, h:mm a' }}
                       } @else {
-                        · Aún sin usar
+                        &middot; Aún sin usar
                       }
                     </p>
                   }
@@ -158,11 +161,35 @@ import { PageHeaderComponent } from '../../../shared/components/page-header.comp
     .status-banner {
       background-color: var(--status-success-bg);
       color: var(--status-success-text);
-      border: 1px solid var(--status-success-text);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       padding: var(--space-3) var(--space-4);
-      font-size: 0.875rem;
+      font-size: 0.88rem;
+      font-weight: 500;
       margin-bottom: var(--space-4);
+    }
+
+    .passkey-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
+    }
+
+    .passkey-kind {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .passkey-kind.is-synced {
+      color: var(--status-info-text);
+    }
+
+    .kicker-sep {
+      color: var(--border-strong);
     }
 
     .alert-info {

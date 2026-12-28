@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -24,8 +26,8 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
   selector: 'app-about-page',
   standalone: true,
   imports: [
-    RouterLink,
     TopNavbarComponent,
+    PublicFooterComponent,
     AboutHeroComponent,
     AboutMissionVisionComponent,
     AboutHistoryComponent,
@@ -37,7 +39,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
   template: `
     <app-top-navbar
       [brand]="navbarBrand"
-      [items]="navItems"
+      [items]="navItems()"
       [actions]="navActions()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
@@ -45,6 +47,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
       variant="glass"
       alignment="grouped"
       [elevatedOnScroll]="true"
+      [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
       (themeToggle)="themeService.toggle()"
@@ -54,8 +57,8 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
     <main class="about-main">
       <app-about-hero [hero]="content.hero" />
 
-      <section id="mision-vision" class="about-section public-section-white" aria-labelledby="mv-heading">
-        <div class="about-container section-stack">
+      <section id="mision-vision" class="public-section public-section-tinted about-anchor" aria-labelledby="mv-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">PROPÓSITO Y CONVICCIONES</span>
             <h2 id="mv-heading" class="public-heading">Misión, Visión y Valores</h2>
@@ -70,20 +73,20 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
         </div>
       </section>
 
-      <section id="historia" class="about-section public-section-tinted" aria-labelledby="history-heading">
-        <div class="about-container">
+      <section id="historia" class="public-section public-section-white about-anchor" aria-labelledby="history-heading">
+        <div class="public-container">
           <app-about-history [history]="content.history" />
         </div>
       </section>
 
-      <section id="pastor" class="about-section public-section-white" aria-labelledby="pastor-heading">
-        <div class="about-container">
+      <section id="pastor" class="public-section public-section-tinted about-anchor" aria-labelledby="pastor-heading">
+        <div class="public-container">
           <app-about-pastor [pastor]="content.pastor" />
         </div>
       </section>
 
-      <section id="que-creemos" class="about-section public-section-tinted" aria-labelledby="beliefs-heading">
-        <div class="about-container section-stack">
+      <section id="que-creemos" class="public-section public-section-white about-anchor" aria-labelledby="beliefs-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">DECLARACIÓN DE FE</span>
             <h2 id="beliefs-heading" class="public-heading">Qué creemos</h2>
@@ -95,8 +98,8 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
         </div>
       </section>
 
-      <section id="ministerios" class="about-section public-section-white" aria-labelledby="ministries-heading">
-        <div class="about-container section-stack">
+      <section id="ministerios" class="public-section public-section-tinted about-anchor" aria-labelledby="ministries-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">VIDA EN COMUNIDAD</span>
             <h2 id="ministries-heading" class="public-heading">Ministerios y espacios semanales</h2>
@@ -109,21 +112,11 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
       </section>
     </main>
 
-    <footer class="about-footer">
-      <div class="about-container footer-inner">
-        <div class="footer-brand-copy">
-          <span class="footer-brand">{{ content.churchFullName }} ({{ content.churchShortName }})</span>
-          <span class="footer-location">{{ content.locationLabel }}</span>
-        </div>
-        <nav class="footer-links" aria-label="Navegación de pie de página">
-          <a routerLink="/">Inicio</a>
-          <a routerLink="/sermones">Sermones</a>
-          <a routerLink="/visitanos">Visítanos</a>
-          <a routerLink="/envivo">En vivo</a>
-          <a routerLink="/donaciones">Donaciones</a>
-        </nav>
-      </div>
-    </footer>
+    <app-public-footer
+      [churchShortName]="content.churchShortName"
+      [churchName]="content.churchFullName"
+      [locationLabel]="content.locationLabel"
+      [theme]="themeService.theme()" />
   `,
   styles: [`
     :host {
@@ -138,78 +131,22 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
       flex-direction: column;
     }
 
-    .about-section {
-      padding: clamp(3.75rem, 6.5vw, 5.5rem) var(--public-section-x);
+    .about-anchor {
       scroll-margin-top: 64px;
-    }
-
-    .about-container {
-      width: 100%;
-      max-width: 1180px;
-      margin-inline: auto;
-    }
-
-    .section-stack {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(2rem, 3.5vw, 2.85rem);
-    }
-
-    .about-footer {
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
-      padding: var(--space-6) var(--public-section-x);
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .footer-brand-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .footer-brand {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .footer-location {
-      font-size: 0.8rem;
-      color: var(--text-muted-on-dark);
-    }
-
-    .footer-links {
-      display: flex;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-      font-size: 0.85rem;
-    }
-
-    .footer-links a {
-      color: var(--text-muted-on-dark);
-      text-decoration: none;
-    }
-
-    .footer-links a:hover {
-      color: var(--brand-sky);
     }
   `]
 })
 export class AboutPageComponent implements OnInit {
   private readonly titleService = inject(Title);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
   protected readonly content = ABOUT_PAGE_CONTENT;
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
-  protected readonly navItems = buildPublicNavbarItems();
+  protected readonly hasLiveNow = signal(false);
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
 
   protected readonly navActions = computed(() =>
@@ -222,6 +159,13 @@ export class AboutPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.titleService.setTitle('Conócenos — Iglesia Bautista Soberano Señor');
+    this.publicBroadcastActive
+      .getActive()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
+        error: () => this.hasLiveNow.set(false)
+      });
   }
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {

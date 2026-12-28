@@ -24,7 +24,7 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
               }
             } @else {
               <div class="native-card">
-                <span class="badge badge-gold">{{ link.platform }} EN VIVO</span>
+                <span class="native-kicker font-heading">{{ link.platform }} EN VIVO</span>
                 <h2 class="native-title">Transmisión disponible en la aplicación oficial de {{ link.platform }}</h2>
                 <p class="native-copy">
                   {{ link.platform }} restringe la incrustación directa de transmisiones en vivo en sitios externos.
@@ -139,6 +139,7 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
       color: var(--brand-white);
     }
 
+    .native-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-gold); }
     .native-title { margin: 0; color: var(--brand-white); font-size: clamp(1.15rem, 2.2vw, 1.65rem); max-width: 28ch; }
     .native-copy { margin: 0; color: rgba(255, 255, 255, .82); max-width: 52ch; line-height: 1.6; }
     .native-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }

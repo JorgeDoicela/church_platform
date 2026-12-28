@@ -104,7 +104,7 @@ import {
                   <div class="quote-row-head">
                     <strong class="quote-row-title font-heading">{{ item.heading }}</strong>
                     @if (item.isActive) {
-                      <span class="badge badge-success">Activa en portada</span>
+                      <span class="active-indicator font-heading">Activa en portada</span>
                     }
                   </div>
                   <p class="quote-row-text">“{{ item.quoteText }}”</p>
@@ -162,14 +162,22 @@ import {
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-4);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-card);
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-canvas);
+      border: 1px solid transparent;
     }
 
     .quote-row.is-active {
       border-color: var(--accent-primary);
       background-color: color-mix(in srgb, var(--accent-soft) 35%, var(--surface-card));
+    }
+
+    .active-indicator {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--status-success-text);
     }
 
     .quote-row-copy {

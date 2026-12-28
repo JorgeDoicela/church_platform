@@ -45,25 +45,15 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
       gap: var(--space-3);
     }
 
-    .prompt-icon-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius-pill);
-      background: var(--brand-navy);
-      color: var(--brand-white);
-      display: grid;
-      place-items: center;
+    .prompt-icon {
+      color: var(--accent-primary);
+      display: inline-flex;
       flex-shrink: 0;
     }
 
-    :host-context([data-theme='dark']) .prompt-icon-badge {
-      background: var(--accent-primary);
-      color: var(--accent-on-primary);
-    }
-
-    .prompt-icon-badge svg {
-      width: 24px;
-      height: 24px;
+    .prompt-icon svg {
+      width: 30px;
+      height: 30px;
     }
 
     .prompt-title-group {
@@ -74,11 +64,11 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 
     .prompt-eyebrow {
       font-family: var(--font-heading);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--accent-gold-text);
     }
 
     .prompt-title {
@@ -153,8 +143,8 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
       (click)="onBackdropClick($event)">
       <section class="prompt-card">
         <div class="prompt-header">
-          <div class="prompt-icon-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <span class="prompt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
               <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
               <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
@@ -162,7 +152,7 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
               <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
               <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
             </svg>
-          </div>
+          </span>
           <button
             type="button"
             class="icon-btn"

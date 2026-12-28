@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -27,8 +29,8 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
   selector: 'app-sermons-catalog-page',
   standalone: true,
   imports: [
-    RouterLink,
     TopNavbarComponent,
+    PublicFooterComponent,
     SermonCardComponent,
     SermonFeaturedBannerComponent,
     SermonFilterBarComponent,
@@ -40,7 +42,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
   template: `
     <app-top-navbar
       [brand]="navbarBrand"
-      [items]="navItems"
+      [items]="navItems()"
       [actions]="navActions()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
@@ -48,6 +50,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       variant="glass"
       alignment="grouped"
       [elevatedOnScroll]="true"
+      [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
       (themeToggle)="themeService.toggle()"
@@ -60,13 +63,13 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
           [sermons]="showcaseSermons()"
           (seriesSelected)="onBillboardSeriesSelected($event)" />
       } @else {
-        <section class="catalog-hero public-section-tinted">
+        <section class="catalog-compact-hero public-section-tinted">
           <div class="public-container">
             <div class="public-section-header">
               <span class="public-eyebrow">ENSEÑANZA BÍBLICA EXPOSITIVA</span>
               <h1 class="public-heading">Biblioteca de Sermones</h1>
               <p class="public-subtitle">
-                Explora nuestras predicaciones por serie, libro bíblico o predicador. Escucha, estudia las notas y comparte la Palabra.
+                Explora nuestras predicaciones por serie, libro bíblico o predicador.
               </p>
             </div>
           </div>
@@ -74,19 +77,24 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       }
 
       <section id="catalog-body" class="catalog-body public-section-white" aria-labelledby="catalog-list-heading">
-        <div class="public-container stack-lg">
-          @if (seriesList().length > 0) {
-            <div class="series-block stack-sm">
-              <div class="strip-header">
-                <span class="eyebrow">Explorar por serie</span>
-                @if (selectedSeries()) {
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="selectSeries(null)">
-                    Ver todas las series
-                  </button>
-                }
+        <div class="public-container catalog-stack">
+          <div class="catalog-controls">
+            <div class="catalog-heading-row">
+              <div class="catalog-title-group">
+                <span class="public-eyebrow">CATÁLOGO DE PREDICACIONES</span>
+                <h2 id="catalog-list-heading" class="catalog-heading">
+                  @if (hasActiveFilters()) {
+                    Resultados de búsqueda
+                  } @else {
+                    Todas las predicaciones
+                  }
+                </h2>
               </div>
+              <span class="results-count">{{ totalCount() }} {{ totalCount() === 1 ? 'sermón' : 'sermones' }}</span>
+            </div>
 
-              <div class="series-pills" role="group" aria-label="Filtrar por serie">
+            @if (seriesList().length > 0) {
+              <div class="series-strip" role="group" aria-label="Filtrar por serie">
                 <button
                   type="button"
                   class="series-pill"
@@ -107,31 +115,23 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
                   </button>
                 }
               </div>
-            </div>
-          }
-
-          <app-sermon-filter-bar
-            [searchTerm]="searchTerm()"
-            [selectedSpeaker]="selectedSpeaker()"
-            [selectedBibleBook]="selectedBibleBook()"
-            [selectedTag]="selectedTag()"
-            [speakers]="speakers()"
-            [bibleBooks]="bibleBooks()"
-            [hasActiveFilters]="hasActiveFilters()"
-            (searchTermChange)="searchTerm.set($event)"
-            (speakerChange)="onSpeakerChange($event)"
-            (bibleBookChange)="onBibleBookChange($event)"
-            (submitted)="applyFilters()"
-            (cleared)="clearFilters()"
-            (tagCleared)="clearTag()" />
-
-          <h2 id="catalog-list-heading" class="results-title">
-            @if (hasActiveFilters()) {
-              Resultados ({{ totalCount() }})
-            } @else {
-              Todos los sermones ({{ totalCount() }})
             }
-          </h2>
+
+            <app-sermon-filter-bar
+              [searchTerm]="searchTerm()"
+              [selectedSpeaker]="selectedSpeaker()"
+              [selectedBibleBook]="selectedBibleBook()"
+              [selectedTag]="selectedTag()"
+              [speakers]="speakers()"
+              [bibleBooks]="bibleBooks()"
+              [hasActiveFilters]="hasActiveFilters()"
+              (searchTermChange)="searchTerm.set($event)"
+              (speakerChange)="onSpeakerChange($event)"
+              (bibleBookChange)="onBibleBookChange($event)"
+              (submitted)="applyFilters()"
+              (cleared)="clearFilters()"
+              (tagCleared)="clearTag()" />
+          </div>
 
           <app-error-banner [message]="error()" />
 
@@ -148,7 +148,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
               }
             </app-empty-state>
           } @else {
-            <div class="grid-3">
+            <div class="sermons-grid">
               @for (sermon of sermons(); track sermon.id) {
                 <app-sermon-card [sermon]="sermon" />
               }
@@ -180,16 +180,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       </section>
     </main>
 
-    <footer class="catalog-footer">
-      <div class="public-container footer-inner">
-        <span class="footer-brand font-heading">IBSS &middot; Iglesia Bautista Soberano Señor</span>
-        <div class="footer-links">
-          <a routerLink="/">Inicio</a>
-          <a routerLink="/envivo">En vivo</a>
-          <a routerLink="/sermones">Sermones</a>
-        </div>
-      </div>
-    </footer>
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
     :host {
@@ -204,8 +195,8 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       flex-direction: column;
     }
 
-    .catalog-hero {
-      padding: clamp(1.75rem, 3vw, 2.5rem) var(--public-section-x) clamp(2rem, 3.5vw, 2.75rem);
+    .catalog-compact-hero {
+      padding: clamp(2.5rem, 5vw, 3.75rem) var(--public-section-x);
     }
 
     .catalog-body {
@@ -213,40 +204,122 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       padding: var(--public-section-y) var(--public-section-x);
     }
 
-    .catalog-body .public-container {
-      gap: var(--public-header-gap);
+    .catalog-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2rem, 3.5vw, 3rem);
     }
 
-    .series-block {
-      gap: var(--space-3);
+    .catalog-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
     }
 
-    .strip-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-    .series-pills { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .catalog-heading-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .catalog-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .catalog-heading {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 2.4vw, 2.05rem);
+      font-weight: 700;
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
+      color: var(--text-heading);
+    }
+
+    .results-count {
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .series-strip {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
     .series-pill {
-      display: inline-flex; align-items: center; gap: var(--space-2);
-      padding: 0.5rem 1rem; border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle); background-color: var(--surface-canvas);
-      color: var(--text-primary); font-family: var(--font-heading);
-      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 1.05rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-card);
+      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
       transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
     }
-    .series-pill:hover { border-color: var(--accent-primary); }
-    .series-pill.active { background-color: var(--accent-primary); border-color: var(--accent-primary); color: var(--brand-white); }
-    .pill-count { font-size: 0.72rem; opacity: 0.8; }
-    .results-title { font-size: 1.25rem; color: var(--text-primary); }
-    .pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-4); padding-top: var(--space-4); }
-    .pagination-info { font-size: 0.85rem; }
-    .catalog-footer { background-color: var(--surface-sidebar); color: var(--text-on-dark); padding: var(--space-6) var(--public-section-x); }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-    .footer-brand { font-size: 0.9rem; font-weight: 700; }
-    .footer-links { display: flex; gap: var(--space-4); font-size: 0.85rem; }
-    .footer-links a { color: var(--text-muted-on-dark); text-decoration: none; }
-    .footer-links a:hover { color: var(--brand-sky); }
+
+    .series-pill:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .series-pill.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--accent-on-primary);
+    }
+
+    .pill-count {
+      font-size: 0.72rem;
+      opacity: 0.72;
+    }
+
+    .sermons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 3vw, 2.75rem) var(--space-6);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+    }
+
+    .pagination-info {
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1024px) {
+      .sermons-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sermons-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+    }
   `]
 })
 export class SermonsCatalogPageComponent implements OnInit {
   private readonly api = inject(PublicSermonsApiService);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly titleService = inject(Title);
@@ -255,7 +328,8 @@ export class SermonsCatalogPageComponent implements OnInit {
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
-  protected readonly navItems = buildPublicNavbarItems();
+  protected readonly hasLiveNow = signal(false);
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -295,6 +369,14 @@ export class SermonsCatalogPageComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.publicBroadcastActive
+      .getActive()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
+        error: () => this.hasLiveNow.set(false)
+      });
+
     this.catalogTrigger$
       .pipe(
         switchMap(() => {

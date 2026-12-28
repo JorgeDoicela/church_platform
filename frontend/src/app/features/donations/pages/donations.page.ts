@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -26,8 +28,8 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
   selector: 'app-donations-page',
   standalone: true,
   imports: [
-    RouterLink,
     TopNavbarComponent,
+    PublicFooterComponent,
     LoaderComponent,
     ErrorBannerComponent,
     EmptyStateComponent,
@@ -40,7 +42,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
   template: `
     <app-top-navbar
       [brand]="navbarBrand"
-      [items]="navItems"
+      [items]="navItems()"
       [actions]="navActions()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
@@ -48,6 +50,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       variant="glass"
       alignment="grouped"
       [elevatedOnScroll]="true"
+      [revealOnTopHover]="true"
       maxWidth="var(--public-navbar-max)"
       [theme]="themeService.theme()"
       (themeToggle)="themeService.toggle()"
@@ -57,8 +60,8 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
     <main class="donations-main">
       <app-donations-hero />
 
-      <section id="canales-oficiales" class="donations-section public-section-white" aria-labelledby="channels-heading">
-        <div class="donations-container section-stack">
+      <section id="canales-oficiales" class="public-section public-section-tinted donations-anchor" aria-labelledby="channels-heading">
+        <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">CANALES OFICIALES</span>
             <h2 id="channels-heading" class="public-heading">Transferencia bancaria y código QR</h2>
@@ -93,8 +96,8 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       </section>
 
       @if (!loading() && !error() && overview().funds.length > 0) {
-        <section id="destinos-ofrenda" class="donations-section public-section-tinted" aria-labelledby="funds-heading">
-          <div class="donations-container section-stack">
+        <section id="destinos-ofrenda" class="public-section public-section-white donations-anchor" aria-labelledby="funds-heading">
+          <div class="public-container stack-lg">
             <div class="public-section-header">
               <span class="public-eyebrow">DESTINOS DE OFRENDA</span>
               <h2 id="funds-heading" class="public-heading">¿En qué se invierte tu generosidad?</h2>
@@ -109,8 +112,8 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       }
 
       @if (!loading() && !error() && overview().faqs.length > 0) {
-        <section id="preguntas-frecuentes" class="donations-section public-section-white" aria-labelledby="faq-heading">
-          <div class="donations-container section-stack">
+        <section id="preguntas-frecuentes" class="public-section public-section-tinted donations-anchor" aria-labelledby="faq-heading">
+          <div class="public-container stack-lg">
             <div class="public-section-header">
               <span class="public-eyebrow">TRANSPARENCIA Y CONSULTAS</span>
               <h2 id="faq-heading" class="public-heading">Preguntas frecuentes</h2>
@@ -122,18 +125,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       }
     </main>
 
-    <footer class="donations-footer">
-      <div class="donations-container footer-inner">
-        <span class="footer-brand">Iglesia Bautista Soberano Señor (IBSS)</span>
-        <nav class="footer-links" aria-label="Navegación de pie de página">
-          <a routerLink="/">Inicio</a>
-          <a routerLink="/conocenos">Conócenos</a>
-          <a routerLink="/sermones">Sermones</a>
-          <a routerLink="/visitanos">Visítanos</a>
-          <a routerLink="/envivo">En vivo</a>
-        </nav>
-      </div>
-    </footer>
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
     :host {
@@ -148,71 +140,31 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       flex-direction: column;
     }
 
-    .donations-section {
-      padding: clamp(3.75rem, 6.5vw, 5.5rem) var(--public-section-x);
-    }
-
-    .donations-container {
-      width: 100%;
-      max-width: 1180px;
-      margin-inline: auto;
-    }
-
-    .section-stack {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(2rem, 3.5vw, 2.85rem);
+    .donations-anchor {
+      scroll-margin-top: 64px;
     }
 
     .channels-stack {
+      max-width: 1060px;
+      width: 100%;
+      margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
-    }
-
-    .donations-footer {
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
-      padding: var(--space-6) var(--public-section-x);
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .footer-brand {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: var(--space-4);
-      font-size: 0.85rem;
-    }
-
-    .footer-links a {
-      color: var(--text-muted-on-dark);
-      text-decoration: none;
-    }
-
-    .footer-links a:hover {
-      color: var(--brand-sky);
+      gap: var(--space-6);
     }
   `]
 })
 export class DonationsPageComponent implements OnInit {
   private readonly api = inject(PublicDonationsApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly titleService = inject(Title);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
-  protected readonly navItems = buildPublicNavbarItems();
+  protected readonly hasLiveNow = signal(false);
+  protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
 
   protected readonly navActions = computed(() =>
@@ -233,6 +185,13 @@ export class DonationsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.titleService.setTitle('Donaciones — Iglesia Bautista Soberano Señor');
+    this.publicBroadcastActive
+      .getActive()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
+        error: () => this.hasLiveNow.set(false)
+      });
     this.loadOverview();
   }
 

@@ -6,7 +6,6 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state.comp
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { BroadcastAnalyticsDashboardComponent } from '../components/broadcast-analytics-dashboard.component';
 import { BroadcastEditorDrawerComponent } from '../components/broadcast-editor-drawer.component';
 import { LiveControlBarComponent } from '../components/live-control-bar.component';
@@ -33,7 +32,6 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
     ErrorBannerComponent,
     EmptyStateComponent,
     LoaderComponent,
-    StatusBadgeComponent,
     LiveControlBarComponent,
     BroadcastEditorDrawerComponent,
     BroadcastAnalyticsDashboardComponent,
@@ -43,14 +41,15 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      eyebrow="TRANSMISIONES"
       title="Transmisiones en Vivo"
       subtitle="Administra cultos multiplataforma (YouTube, Facebook, TikTok), estado en vivo y archivo de prédicas.">
       @if (state.liveCount() > 0) {
-        <app-status-badge [label]="state.liveCount() + ' en vivo ahora'" tone="gold" />
+        <span class="live-counter font-heading">{{ state.liveCount() }} en vivo ahora</span>
       }
-      <button type="button" class="btn btn-secondary" (click)="state.refresh()">Actualizar</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="state.refresh()">Actualizar</button>
       @if (canManage()) {
-        <button type="button" class="btn btn-primary" (click)="openCreate()">Nueva transmisión</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="openCreate()">Nueva transmisión</button>
       }
     </app-page-header>
 
@@ -96,9 +95,8 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
         @for (tab of filterTabs; track tab.value) {
           <button
             type="button"
-            class="btn btn-sm"
-            [class.btn-primary]="state.statusFilter() === tab.value"
-            [class.btn-secondary]="state.statusFilter() !== tab.value"
+            class="filter-pill font-heading"
+            [class.active]="state.statusFilter() === tab.value"
             (click)="state.setFilter(tab.value)">
             {{ tab.label }}
           </button>
@@ -171,9 +169,18 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
     }
   `,
   styles: [`
+    .live-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--status-live);
+      margin-right: var(--space-2);
+    }
+
     .notice-banner {
       padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       background-color: var(--accent-soft);
       color: var(--text-primary);
       font-size: 0.9rem;
@@ -184,7 +191,30 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .filter-pill {
+      padding: 0.42rem 0.95rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-card);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--accent-on-primary);
     }
   `]
 })

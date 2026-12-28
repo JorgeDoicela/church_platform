@@ -6,7 +6,6 @@ import {
   CreateCoordinationTaskRequest,
   TaskPriority
 } from '../models/communications.models';
-import { BadgeTone, StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 
 const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
   { status: 'Backlog', label: 'Pendientes' },
@@ -18,23 +17,27 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
 @Component({
   selector: 'app-coordination-board',
   standalone: true,
-  imports: [ReactiveFormsModule, StatusBadgeComponent],
+  imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="stack" aria-labelledby="board-heading">
-      <div class="card stack-sm">
-        <h2 id="board-heading" class="panel-title">Coordinación del equipo</h2>
+    <section class="board-stack" aria-labelledby="board-heading">
+      <div class="card create-panel">
+        <div class="create-head">
+          <h2 id="board-heading" class="panel-title">Nueva tarea de coordinación</h2>
+          <p class="panel-description">Asigna rápidamente pendientes para el equipo de comunicaciones.</p>
+        </div>
+
         <form [formGroup]="form" (ngSubmit)="submitTask()" class="board-create-form">
           <input
             class="input"
             type="text"
             formControlName="title"
-            placeholder="Nueva tarea (ej. Recortar resumen del domingo)"
+            placeholder="Ej. Recortar resumen del domingo y subir portada"
             aria-label="Título de la tarea" />
           <select class="input" formControlName="priority" aria-label="Prioridad de la tarea">
-            <option value="Low">Baja</option>
-            <option value="Medium">Media</option>
-            <option value="High">Alta</option>
+            <option value="Low">Prioridad baja</option>
+            <option value="Medium">Prioridad media</option>
+            <option value="High">Prioridad alta</option>
             <option value="Urgent">Urgente</option>
           </select>
           <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Agregar tarea</button>
@@ -43,32 +46,38 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
 
       <div class="grid-4">
         @for (col of columns; track col.status) {
-          <div class="card stack-sm">
+          <div class="board-column">
             <div class="column-header">
-              <h3 class="eyebrow">{{ col.label }}</h3>
-              <span class="text-muted mono">{{ groupedTasks()[col.status].length }}</span>
+              <h3 class="column-title font-heading">{{ col.label }}</h3>
+              <span class="column-count mono">{{ groupedTasks()[col.status].length }}</span>
             </div>
 
-            <div class="stack-sm">
-              @for (task of groupedTasks()[col.status]; track task.id) {
-                <article class="task-card stack-sm">
-                  <div class="task-top">
-                    <span class="task-title">{{ task.title }}</span>
-                    <app-status-badge [label]="priorityLabel(task.priority)" [tone]="priorityTone(task.priority)" />
-                  </div>
-                  @if (task.description) {
-                    <p class="text-muted">{{ task.description }}</p>
-                  }
-                  <select
-                    class="input"
-                    [value]="task.status"
-                    aria-label="Cambiar estado de la tarea"
-                    (change)="onStatusChange(task.id, $event)">
-                    @for (target of columns; track target.status) {
-                      <option [value]="target.status">{{ target.label }}</option>
+            <div class="column-body">
+              @if (groupedTasks()[col.status].length === 0) {
+                <p class="column-empty">Sin tareas</p>
+              } @else {
+                @for (task of groupedTasks()[col.status]; track task.id) {
+                  <article class="task-card">
+                    <div class="task-top">
+                      <span class="task-priority font-heading" [attr.data-priority]="task.priority">
+                        {{ priorityLabel(task.priority) }}
+                      </span>
+                    </div>
+                    <h4 class="task-title">{{ task.title }}</h4>
+                    @if (task.description) {
+                      <p class="task-desc">{{ task.description }}</p>
                     }
-                  </select>
-                </article>
+                    <select
+                      class="input task-select"
+                      [value]="task.status"
+                      aria-label="Cambiar estado de la tarea"
+                      (change)="onStatusChange(task.id, $event)">
+                      @for (target of columns; track target.status) {
+                        <option [value]="target.status">{{ target.label }}</option>
+                      }
+                    </select>
+                  </article>
+                }
               }
             </div>
           </div>
@@ -77,18 +86,147 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
     </section>
   `,
   styles: [`
-    .board-create-form { display: grid; grid-template-columns: 1fr 140px auto; gap: var(--space-3); }
-    .column-header { display: flex; justify-content: space-between; align-items: center; }
-    .task-card {
-      padding: var(--space-3);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      background-color: var(--surface-canvas);
+    .board-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
     }
-    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
-    .task-title { font-size: 0.875rem; font-weight: 600; }
+
+    .create-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .create-head .panel-description {
+      margin-bottom: 0;
+    }
+
+    .board-create-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px auto;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .board-create-form .input {
+      border-radius: var(--radius-pill);
+      padding-inline: 1rem;
+    }
+
+    .board-column {
+      background-color: var(--surface-card);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-height: 220px;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .column-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-heading);
+    }
+
+    .column-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gold-text);
+    }
+
+    .column-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      flex: 1;
+    }
+
+    .column-empty {
+      margin: auto 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      opacity: 0.75;
+      padding: var(--space-5) 0;
+    }
+
+    .task-card {
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-priority {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .task-priority[data-priority='Urgent'] {
+      color: var(--status-danger-text);
+    }
+
+    .task-priority[data-priority='High'] {
+      color: var(--status-warning-text);
+    }
+
+    .task-priority[data-priority='Medium'] {
+      color: var(--status-info-text);
+    }
+
+    .task-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-heading);
+    }
+
+    .task-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .task-select {
+      margin-top: var(--space-1);
+      min-height: 34px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
     @media (max-width: 720px) {
-      .board-create-form { grid-template-columns: 1fr; }
+      .board-create-form {
+        grid-template-columns: 1fr;
+      }
     }
   `]
 })
@@ -149,15 +287,6 @@ export class CoordinationBoardComponent {
       case 'High': return 'Alta';
       case 'Medium': return 'Media';
       default: return 'Baja';
-    }
-  }
-
-  protected priorityTone(priority: TaskPriority): BadgeTone {
-    switch (priority) {
-      case 'Urgent': return 'danger';
-      case 'High': return 'warning';
-      case 'Medium': return 'info';
-      default: return 'neutral';
     }
   }
 }

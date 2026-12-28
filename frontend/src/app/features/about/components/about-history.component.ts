@@ -10,7 +10,7 @@ import { AboutHistoryContent } from '../models/about.models';
       <div class="history-story">
         <div class="story-copy">
           <span class="public-eyebrow">{{ history().eyebrow }}</span>
-          <h2 id="history-heading" class="public-heading">{{ history().heading }}</h2>
+          <h2 id="history-heading" class="public-heading story-heading">{{ history().heading }}</h2>
           <p class="story-lead">{{ history().lead }}</p>
 
           @for (paragraph of history().paragraphs; track paragraph) {
@@ -42,7 +42,7 @@ import { AboutHistoryContent } from '../models/about.models';
 
       <ol class="milestones-grid" aria-label="Hitos de nuestra historia">
         @for (milestone of history().milestones; track milestone.id; let idx = $index) {
-          <li class="card milestone-card">
+          <li class="milestone-item">
             <div class="milestone-top">
               <span class="milestone-step mono">0{{ idx + 1 }}</span>
               <span class="milestone-period">{{ milestone.period }}</span>
@@ -55,28 +55,37 @@ import { AboutHistoryContent } from '../models/about.models';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .history-layout {
       display: flex;
       flex-direction: column;
-      gap: clamp(2.5rem, 4.5vw, 3.5rem);
+      gap: clamp(3rem, 5.5vw, 4.5rem);
     }
 
     .history-story {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-      gap: clamp(1.75rem, 4vw, 3.25rem);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 4.5vw, 4rem);
       align-items: center;
     }
 
     .story-copy {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--space-4);
+      max-width: 58ch;
+    }
+
+    .story-heading {
+      margin: 0;
     }
 
     .story-lead {
-      margin: var(--space-1) 0 0;
-      font-size: 1.05rem;
+      margin: 0;
+      font-size: clamp(1.02rem, 1.35vw, 1.15rem);
       font-weight: 500;
       line-height: 1.65;
       color: var(--text-primary);
@@ -84,23 +93,22 @@ import { AboutHistoryContent } from '../models/about.models';
 
     .story-paragraph {
       margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.7;
+      font-size: 0.96rem;
+      line-height: 1.75;
       color: var(--text-secondary);
     }
 
     .story-media {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
     .media-frame {
       margin: 0;
       overflow: hidden;
       border-radius: var(--radius-xl);
-      border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-md);
-      background-color: var(--surface-card);
+      background-color: var(--surface-canvas);
     }
 
     .media-frame img {
@@ -119,53 +127,69 @@ import { AboutHistoryContent } from '../models/about.models';
       margin: 0;
       padding: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: var(--space-4);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-6);
     }
 
-    .milestone-card {
+    .milestone-item {
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .milestone-top {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      align-items: baseline;
       gap: var(--space-2);
     }
 
     .milestone-step {
       font-size: 0.8rem;
       font-weight: 700;
-      color: var(--accent-primary);
+      color: var(--accent-gold-text);
     }
 
     .milestone-period {
       font-family: var(--font-heading);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-secondary);
     }
 
     .milestone-title {
       margin: 0;
-      font-size: 1.05rem;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: 1.06rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-heading);
     }
 
     .milestone-description {
       margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.6;
+      font-size: 0.92rem;
+      line-height: 1.65;
       color: var(--text-secondary);
+    }
+
+    @media (max-width: 1080px) {
+      .milestones-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 900px) {
       .history-story {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .milestones-grid {
         grid-template-columns: 1fr;
       }
     }

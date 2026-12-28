@@ -7,21 +7,15 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="visit-hero" aria-labelledby="visit-page-heading">
-      <img
-        class="hero-bg"
-        [src]="content().heroImageUrl"
-        [alt]="content().heroImageAlt"
-        fetchpriority="high"
-        decoding="async" />
-      <div class="hero-scrim" aria-hidden="true"></div>
-
-      <div class="visit-container hero-inner">
-        <div class="hero-copy">
+    <section class="visit-hero public-section-white" aria-labelledby="visit-page-heading">
+      <div class="public-container hero-stack">
+        <header class="hero-header">
           @if (nextService(); as next) {
-            <span class="hero-kicker">
-              Próxima reunión: {{ next.relativeLabel }} · {{ next.schedule.dayLabel }} {{ next.schedule.timeLabel }}
+            <span class="public-eyebrow">
+              PRÓXIMA REUNIÓN · {{ next.relativeLabel }} · {{ next.schedule.dayLabel }} {{ next.schedule.timeLabel }}
             </span>
+          } @else {
+            <span class="public-eyebrow">{{ content().heroEyebrow }}</span>
           }
 
           <h1 id="visit-page-heading" class="hero-title">{{ content().heroTitle }}</h1>
@@ -29,7 +23,7 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
 
           <div class="hero-actions">
             <a
-              class="btn btn-gold hero-btn"
+              class="btn btn-primary"
               [href]="content().googleDirectionsUrl"
               target="_blank"
               rel="noopener noreferrer">
@@ -39,139 +33,105 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
               </svg>
             </a>
 
-            <button type="button" class="btn btn-glass-dark hero-btn" (click)="copyAddressRequested.emit()">
+            <button type="button" class="btn btn-secondary" (click)="copyAddressRequested.emit()">
               <span>{{ addressCopied() ? 'Dirección copiada' : 'Copiar dirección' }}</span>
             </button>
           </div>
-        </div>
+        </header>
+
+        <figure class="hero-media">
+          <img
+            class="hero-photo"
+            [src]="content().heroImageUrl"
+            [alt]="content().heroImageAlt"
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="async" />
+        </figure>
       </div>
     </section>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .visit-hero {
-      position: relative;
-      min-height: clamp(440px, 58vh, 580px);
+      padding: clamp(2.75rem, 5.5vw, 4.75rem) var(--public-section-x) clamp(3rem, 5.5vw, 4.75rem);
+    }
+
+    .hero-stack {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      overflow: hidden;
-      background-color: var(--surface-sidebar);
-      color: var(--brand-white);
-      padding: clamp(3.5rem, 6vw, 5.5rem) var(--public-section-x);
+      gap: clamp(2rem, 4vw, 3.25rem);
     }
 
-    .visit-container {
+    .hero-header {
+      max-width: 820px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4.1vw, 3.5rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.03em;
+      color: var(--text-heading);
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      max-width: 54ch;
+      font-size: var(--text-lead);
+      line-height: 1.62;
+      color: var(--text-secondary);
+      text-wrap: balance;
+    }
+
+    .hero-actions {
+      margin-top: var(--space-2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-3);
+    }
+
+    .btn-arrow {
+      width: 16px;
+      height: 16px;
+    }
+
+    .hero-media {
+      margin: 0;
       width: 100%;
-      max-width: var(--public-container-max);
-      margin-inline: auto;
+      aspect-ratio: 21 / 9;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: var(--surface-canvas);
+      box-shadow: var(--shadow-md);
     }
 
-    .hero-bg {
-      position: absolute;
-      inset: 0;
+    .hero-photo {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 42%;
     }
 
-    .hero-scrim {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(
-          95deg,
-          rgba(var(--scrim-rgb), 0.9) 0%,
-          rgba(var(--scrim-rgb), 0.7) 52%,
-          rgba(var(--scrim-rgb), 0.36) 100%
-        ),
-        linear-gradient(to top, rgba(var(--scrim-rgb), 0.52) 0%, transparent 45%);
-    }
-
-    .hero-inner {
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-copy {
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-4);
-    }
-
-    .hero-kicker {
-      font-family: var(--font-heading);
-      font-size: var(--text-eyebrow);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--brand-gold);
-    }
-
-    .hero-title {
-      font-size: var(--text-display);
-      font-weight: 700;
-      line-height: var(--leading-display);
-      letter-spacing: var(--tracking-display);
-      color: var(--brand-white);
-      text-wrap: balance;
-    }
-
-    .hero-subtitle {
-      font-size: var(--text-lead);
-      font-weight: 400;
-      line-height: var(--leading-body);
-      color: rgba(255, 255, 255, 0.86);
-      max-width: 48ch;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      margin-top: var(--space-3);
-    }
-
-    .hero-btn {
-      min-height: 46px;
-      padding-inline: 1.5rem;
-    }
-
-    @media (max-width: 640px) {
-      .visit-hero {
-        min-height: 360px;
-        padding: 3rem 1rem 2.5rem;
-      }
-
-      .hero-copy {
-        gap: var(--space-3);
-      }
-
-      .hero-kicker {
-        font-size: 0.66rem;
-        letter-spacing: 0.1em;
-      }
-
-      .hero-title {
-        font-size: clamp(1.75rem, 7vw, 2.2rem);
-        line-height: 1.1;
-      }
-
-      .hero-subtitle {
-        font-size: 0.9rem;
-        line-height: 1.55;
-      }
-
-      .hero-actions {
-        margin-top: var(--space-1);
-        gap: var(--space-2);
-      }
-
-      .hero-btn {
-        min-height: 40px;
-        padding-inline: 1.15rem;
-        font-size: 0.84rem;
+    @media (max-width: 768px) {
+      .hero-media {
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius-lg);
       }
     }
   `]

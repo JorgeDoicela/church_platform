@@ -8,7 +8,7 @@ import { PublicDonationFaq } from '../models/donations.models';
   template: `
     <div class="faq-list">
       @for (item of faqs(); track item.id) {
-        <div class="faq-item" [class.is-open]="openId() === item.id">
+        <article class="faq-item" [class.is-open]="openId() === item.id">
           <button
             type="button"
             class="faq-trigger"
@@ -24,28 +24,25 @@ import { PublicDonationFaq } from '../models/donations.models';
               <p>{{ item.answer }}</p>
             </div>
           }
-        </div>
+        </article>
       }
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .faq-list {
+      max-width: 860px;
+      margin-inline: auto;
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
-      max-width: 860px;
     }
 
     .faq-item {
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: border-color var(--transition-fast);
-    }
-
-    .faq-item.is-open {
-      border-color: var(--border-strong);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .faq-trigger {
@@ -54,34 +51,41 @@ import { PublicDonationFaq } from '../models/donations.models';
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
-      padding: 1.15rem 1.35rem;
+      padding: 1.35rem 0;
       background: transparent;
       border: 0;
       text-align: left;
       cursor: pointer;
-      color: var(--text-primary);
+      color: var(--text-heading);
       font-family: var(--font-heading);
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: clamp(1rem, 1.35vw, 1.12rem);
+      font-weight: 700;
+      transition: color var(--transition-fast);
+    }
+
+    .faq-trigger:hover {
+      color: var(--accent-link);
     }
 
     .faq-icon {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
+      font-weight: 400;
       line-height: 1;
-      color: var(--accent-primary);
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
     .faq-answer {
-      padding: 0 1.35rem 1.25rem;
+      padding: 0 0 1.5rem;
     }
 
     .faq-answer p {
       margin: 0;
-      font-size: 0.94rem;
-      line-height: 1.65;
+      font-size: 0.96rem;
+      line-height: 1.75;
       color: var(--text-secondary);
       white-space: pre-line;
+      max-width: 68ch;
     }
   `]
 })

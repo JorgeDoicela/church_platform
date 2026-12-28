@@ -14,10 +14,11 @@ import {
     <article class="channel-card" [class.has-qr]="!!channel().qrImageUrl">
       <div class="channel-details">
         <div class="channel-header">
-          <div class="channel-eyebrow-row">
-            <span class="eyebrow">{{ channelTypeLabel() }}</span>
+          <div class="channel-kicker">
+            <span class="public-eyebrow">{{ channelTypeLabel() }}</span>
             @if (channel().isPrimary) {
-              <span class="primary-badge">Cuenta principal</span>
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="primary-label font-heading">Cuenta principal</span>
             }
           </div>
           <h3 class="channel-title">{{ channel().title }}</h3>
@@ -84,20 +85,13 @@ import {
 
         <div class="channel-actions">
           @if (channel().accountNumber) {
-            <button
-              type="button"
-              class="btn btn-primary btn-sm"
-              (click)="copyAllDetails()">
+            <button type="button" class="btn btn-primary btn-sm" (click)="copyAllDetails()">
               {{ copiedField() === 'all' ? 'Datos copiados al portapapeles' : 'Copiar todos los datos' }}
             </button>
           }
 
           @if (channel().externalUrl) {
-            <a
-              class="btn btn-secondary btn-sm"
-              [href]="channel().externalUrl"
-              target="_blank"
-              rel="noopener noreferrer">
+            <a class="btn btn-secondary btn-sm" [href]="channel().externalUrl" target="_blank" rel="noopener noreferrer">
               Ir al enlace de pago
             </a>
           }
@@ -121,10 +115,7 @@ import {
             <button type="button" class="btn btn-secondary btn-sm" (click)="qrExpanded.set(true)">
               Ampliar QR
             </button>
-            <a
-              class="btn btn-secondary btn-sm"
-              [href]="qrUrl"
-              [attr.download]="'qr-' + channel().id + '.webp'">
+            <a class="btn btn-secondary btn-sm" [href]="qrUrl" [attr.download]="'qr-' + channel().id + '.webp'">
               Descargar QR
             </a>
           </div>
@@ -142,10 +133,7 @@ import {
         <div class="qr-modal-card" (click)="$event.stopPropagation()">
           <div class="qr-modal-header">
             <h4 class="qr-modal-title">{{ channel().title }}</h4>
-            <button
-              type="button"
-              class="btn btn-secondary btn-sm"
-              (click)="qrExpanded.set(false)">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="qrExpanded.set(false)">
               Cerrar
             </button>
           </div>
@@ -163,15 +151,16 @@ import {
     }
   `,
   styles: [`
+    :host { display: block; }
+
     .channel-card {
       background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-md);
-      padding: clamp(1.5rem, 3vw, 2.25rem);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(1.75rem, 3.2vw, 2.75rem);
       display: grid;
       grid-template-columns: 1fr;
-      gap: clamp(1.5rem, 3vw, 2.5rem);
+      gap: clamp(1.75rem, 3.5vw, 3rem);
       align-items: center;
     }
 
@@ -179,153 +168,73 @@ import {
       grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
     }
 
-    .channel-details {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      min-width: 0;
-    }
+    .channel-details { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+    .channel-header { display: flex; flex-direction: column; gap: var(--space-1); }
 
-    .channel-header {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-
-    .channel-eyebrow-row {
+    .channel-kicker {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--space-2);
       flex-wrap: wrap;
     }
 
-    .primary-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.2rem 0.7rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--accent-gold);
-      color: var(--brand-navy);
-      font-family: var(--font-heading);
-      font-size: 0.72rem;
+    .kicker-sep { color: var(--border-strong); }
+
+    .primary-label {
+      font-size: var(--text-xs);
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-link);
     }
 
     .channel-title {
       margin: 0;
-      font-size: clamp(1.25rem, 2vw, 1.55rem);
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
-    .channel-bank {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-    }
+    .channel-bank { margin: 0; font-size: 0.94rem; color: var(--text-secondary); }
 
-    .account-grid {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-    }
+    .account-grid { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 
     .account-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
+      padding: 0.85rem 1.15rem;
+      border-radius: var(--radius-lg);
       background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
     }
 
-    .account-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      min-width: 0;
-    }
+    .account-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+    .account-copy dt { font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); }
+    .account-copy dd { margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--text-primary); word-break: break-word; }
+    .account-number { font-size: 1.08rem; letter-spacing: 0.02em; }
+    .copy-btn { flex-shrink: 0; }
 
-    .account-copy dt {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
+    .channel-instructions { margin: 0; font-size: 0.92rem; line-height: 1.65; color: var(--text-secondary); }
+    .channel-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-1); }
 
-    .account-copy dd {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .account-number {
-      font-size: 1.08rem;
-      letter-spacing: 0.02em;
-    }
-
-    .copy-btn {
-      flex-shrink: 0;
-    }
-
-    .channel-instructions {
-      margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--text-secondary);
-    }
-
-    .channel-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-    }
-
-    .qr-column {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-3);
-      text-align: center;
-    }
+    .qr-column { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
 
     /* Fondo blanco puro incluso en modo oscuro para garantizar lectura fiable del QR */
     .qr-frame {
       background-color: #ffffff;
       padding: 1rem;
       border-radius: var(--radius-lg);
-      border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .qr-image {
-      display: block;
-      width: 220px;
-      height: 220px;
-      object-fit: contain;
-    }
-
-    .qr-caption {
-      margin: 0;
-      max-width: 240px;
-      font-size: 0.84rem;
-      line-height: 1.45;
-      color: var(--text-secondary);
-    }
-
-    .qr-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-2);
-    }
+    .qr-image { display: block; width: 220px; height: 220px; object-fit: contain; }
+    .qr-caption { margin: 0; max-width: 240px; font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); }
+    .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
     .qr-modal-backdrop {
       position: fixed;
@@ -341,7 +250,6 @@ import {
     .qr-modal-card {
       width: min(420px, 100%);
       background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xl);
       padding: var(--space-5);
       display: flex;
@@ -351,45 +259,14 @@ import {
       box-shadow: var(--shadow-md);
     }
 
-    .qr-modal-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-    }
-
-    .qr-modal-title {
-      margin: 0;
-      font-size: 1.05rem;
-      color: var(--text-primary);
-    }
-
-    .qr-modal-frame {
-      background-color: #ffffff;
-      padding: 1.25rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .qr-modal-image {
-      display: block;
-      width: min(300px, 72vw);
-      height: min(300px, 72vw);
-      object-fit: contain;
-    }
-
-    .qr-modal-account {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      text-align: center;
-    }
+    .qr-modal-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .qr-modal-title { margin: 0; font-size: 1.05rem; color: var(--text-heading); }
+    .qr-modal-frame { background-color: #ffffff; padding: 1.25rem; border-radius: var(--radius-lg); }
+    .qr-modal-image { display: block; width: min(300px, 72vw); height: min(300px, 72vw); object-fit: contain; }
+    .qr-modal-account { margin: 0; font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
 
     @media (max-width: 820px) {
-      .channel-card.has-qr {
-        grid-template-columns: 1fr;
-      }
+      .channel-card.has-qr { grid-template-columns: 1fr; }
     }
   `]
 })

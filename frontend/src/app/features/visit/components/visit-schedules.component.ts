@@ -33,15 +33,13 @@ import { VisitServiceSchedule } from '../models/visit.models';
           <footer class="schedule-footer">
             <span class="schedule-loc">{{ item.location }}</span>
             @if (item.meetingUrl) {
-              <div class="schedule-actions">
-                <a
-                  class="schedule-cal-link font-heading"
-                  [href]="item.meetingUrl"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  Enlace reunión &rarr;
-                </a>
-              </div>
+              <a
+                class="schedule-cal-link font-heading"
+                [href]="item.meetingUrl"
+                target="_blank"
+                rel="noopener noreferrer">
+                Enlace reunión &rarr;
+              </a>
             }
           </footer>
         </article>
@@ -49,31 +47,29 @@ import { VisitServiceSchedule } from '../models/visit.models';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .schedules-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-      gap: clamp(1.25rem, 2.5vw, 1.75rem);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5);
     }
 
     .schedule-card {
-      background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-card);
       border-radius: var(--radius-xl);
-      padding: clamp(1.6rem, 2.8vw, 2.15rem);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(1.6rem, 2.8vw, 2.25rem);
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+      transition: box-shadow var(--transition-fast);
     }
 
-    .schedule-card:hover {
-      transform: translateY(-3px);
-      background-color: var(--surface-card);
-      box-shadow: var(--shadow-md);
-    }
-
+    .schedule-card:hover,
     .schedule-card.is-next {
-      background-color: var(--surface-card);
       box-shadow: var(--shadow-md);
     }
 
@@ -82,49 +78,52 @@ import { VisitServiceSchedule } from '../models/visit.models';
       align-items: center;
       justify-content: space-between;
       gap: var(--space-2);
-      min-height: 24px;
+      min-height: 22px;
     }
 
     .schedule-day {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.11em;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--status-warning-text);
+      color: var(--accent-gold-text);
     }
 
     .schedule-next {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent-primary);
+      color: var(--accent-link);
     }
 
     .schedule-time {
-      font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+      font-size: clamp(1.45rem, 2.1vw, 1.85rem);
       font-weight: 700;
       letter-spacing: -0.025em;
-      color: var(--text-primary);
+      color: var(--text-heading);
       line-height: 1.15;
     }
 
     .schedule-title {
-      font-size: 1.02rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-top: var(--space-1);
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .schedule-desc {
-      font-size: 0.9rem;
+      margin: 0;
+      font-size: 0.92rem;
       color: var(--text-secondary);
       line-height: 1.65;
       flex: 1;
     }
 
     .schedule-note {
-      font-size: 0.8rem;
+      margin: 0;
+      font-size: 0.82rem;
       color: var(--text-secondary);
       opacity: 0.88;
       line-height: 1.5;
@@ -142,31 +141,33 @@ import { VisitServiceSchedule } from '../models/visit.models';
     }
 
     .schedule-loc {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-secondary);
       font-weight: 500;
     }
 
-    .schedule-actions {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
     .schedule-cal-link {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-link);
       text-decoration: none;
-      cursor: pointer;
     }
 
     .schedule-cal-link:hover {
+      color: var(--accent-link-hover);
       text-decoration: underline;
+    }
+
+    @media (max-width: 1080px) {
+      .schedules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .schedules-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `]
 })

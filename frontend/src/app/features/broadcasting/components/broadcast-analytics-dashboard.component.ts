@@ -237,10 +237,16 @@ import {
       gap: var(--space-1);
     }
 
+    .kpi-card .eyebrow {
+      color: var(--accent-gold-text);
+    }
+
     .kpi-value {
       font-family: var(--font-heading);
-      font-size: 1.75rem;
-      color: var(--text-primary);
+      font-size: clamp(1.65rem, 2.4vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
       font-variant-numeric: tabular-nums;
     }
 

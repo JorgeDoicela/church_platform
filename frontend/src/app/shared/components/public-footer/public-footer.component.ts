@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-landing-footer',
+  selector: 'app-public-footer',
   standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,7 @@ import { RouterLink } from '@angular/router';
 
         <div class="footer-bottom">
           <p class="footer-copy">© {{ currentYear }} {{ churchName() }}. Todos los derechos reservados.</p>
-          <span class="footer-location">Guamaní · Quito, Ecuador</span>
+          <span class="footer-location">{{ locationLabel() }}</span>
         </div>
       </div>
     </footer>
@@ -48,6 +48,7 @@ import { RouterLink } from '@angular/router';
       background-color: var(--surface-canvas);
       color: var(--text-primary);
       padding: var(--space-8) var(--public-section-x) var(--space-6);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .footer-top {
@@ -167,9 +168,10 @@ import { RouterLink } from '@angular/router';
     }
   `]
 })
-export class LandingFooterComponent {
+export class PublicFooterComponent {
   readonly churchShortName = input('IBSS');
-  readonly churchName = input.required<string>();
+  readonly churchName = input('Iglesia Bautista Soberano Señor');
+  readonly locationLabel = input('Guamaní · Quito, Ecuador');
   readonly theme = input<'light' | 'dark'>('light');
 
   protected readonly currentYear = new Date().getFullYear();

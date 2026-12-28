@@ -9,7 +9,6 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state.comp
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { SermonAdminRowComponent } from '../components/sermon-admin-row.component';
 import { SermonEditorDrawerComponent } from '../components/sermon-editor-drawer.component';
 import { SermonSeriesDrawerComponent } from '../components/sermon-series-drawer.component';
@@ -36,7 +35,6 @@ type WorkspaceTab = 'sermons' | 'series';
     ErrorBannerComponent,
     EmptyStateComponent,
     LoaderComponent,
-    StatusBadgeComponent,
     SermonAdminRowComponent,
     SermonEditorDrawerComponent,
     SermonSeriesDrawerComponent,
@@ -45,18 +43,19 @@ type WorkspaceTab = 'sermons' | 'series';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      eyebrow="CATÁLOGO PÚBLICO"
       title="Gestión de Sermones"
       subtitle="Crea, edita, organiza por series y publica las predicaciones visibles en la portada y en /sermones.">
-      <app-status-badge [label]="state.publishedCount() + ' publicados'" tone="success" />
-      <a class="btn btn-secondary" routerLink="/sermones" target="_blank" rel="noopener noreferrer">
-        Ver catálogo público
+      <span class="published-counter font-heading">{{ state.publishedCount() }} publicados</span>
+      <a class="btn btn-secondary btn-sm" routerLink="/sermones" target="_blank" rel="noopener noreferrer">
+        Ver catálogo
       </a>
-      <button type="button" class="btn btn-secondary" (click)="state.refresh()">Actualizar</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="state.refresh()">Actualizar</button>
       @if (canManage()) {
         @if (activeTab() === 'sermons') {
-          <button type="button" class="btn btn-primary" (click)="openCreateSermon()">Nuevo sermón</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="openCreateSermon()">Nuevo sermón</button>
         } @else {
-          <button type="button" class="btn btn-primary" (click)="openCreateSeries()">Nueva serie</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="openCreateSeries()">Nueva serie</button>
         }
       }
     </app-page-header>
@@ -92,9 +91,8 @@ type WorkspaceTab = 'sermons' | 'series';
           @for (tab of filterTabs; track tab.value) {
             <button
               type="button"
-              class="btn btn-sm"
-              [class.btn-primary]="state.statusFilter() === tab.value"
-              [class.btn-secondary]="state.statusFilter() !== tab.value"
+              class="filter-pill"
+              [class.active]="state.statusFilter() === tab.value"
               (click)="state.setFilter(tab.value)">
               {{ tab.label }}
             </button>
@@ -174,13 +172,13 @@ type WorkspaceTab = 'sermons' | 'series';
     }
   `,
   styles: [`
-    .notice-banner {
-      padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
-      background-color: var(--accent-soft);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      margin-bottom: var(--space-4);
+    .published-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--status-success-text);
+      margin-right: var(--space-1);
     }
 
     .toolbar {
@@ -189,7 +187,7 @@ type WorkspaceTab = 'sermons' | 'series';
       justify-content: space-between;
       gap: var(--space-4);
       flex-wrap: wrap;
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-5);
     }
 
     .filter-bar {
@@ -200,6 +198,7 @@ type WorkspaceTab = 'sermons' | 'series';
 
     .search-input {
       width: min(340px, 100%);
+      border-radius: var(--radius-pill);
     }
   `]
 })

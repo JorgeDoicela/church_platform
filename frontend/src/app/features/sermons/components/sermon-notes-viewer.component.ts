@@ -6,19 +6,19 @@ import { parseSermonNotes } from '../utils/sermon-format.util';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="notes-stack stack-lg">
+    <div class="notes-layout">
       @if (keyQuote()) {
-        <blockquote class="card quote-card">
-          <span class="eyebrow">Frase destacada</span>
-          <p class="quote-text font-script">&laquo;{{ keyQuote() }}&raquo;</p>
-        </blockquote>
+        <figure class="editorial-quote">
+          <span class="public-eyebrow">FRASE DESTACADA</span>
+          <blockquote class="quote-text">“{{ keyQuote() }}”</blockquote>
+        </figure>
       }
 
       @if (blocks().length > 0 || studyGuideUrl()) {
-        <section class="card notes-card stack" aria-labelledby="sermon-notes-heading">
+        <section class="notes-article" aria-labelledby="sermon-notes-heading">
           <div class="notes-header">
-            <div>
-              <span class="eyebrow">Bosquejo y estudio</span>
+            <div class="notes-title-group">
+              <span class="public-eyebrow">BOSQUEJO Y ESTUDIO</span>
               <h2 id="sermon-notes-heading" class="notes-heading">Notas del sermón</h2>
             </div>
 
@@ -45,7 +45,7 @@ import { parseSermonNotes } from '../utils/sermon-format.util';
                   }
                   @case ('bullet') {
                     <p class="note-bullet">
-                      <span class="bullet-dot" aria-hidden="true"></span>
+                      <span class="bullet-dash" aria-hidden="true">—</span>
                       <span>{{ block.text }}</span>
                     </p>
                   }
@@ -64,34 +64,51 @@ import { parseSermonNotes } from '../utils/sermon-format.util';
     </div>
   `,
   styles: [`
-    .quote-card {
-      background-color: var(--surface-sidebar);
-      color: var(--text-on-dark);
-      border-radius: var(--radius-xl);
-      padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    :host {
+      display: block;
+    }
+
+    .notes-layout {
       display: flex;
       flex-direction: column;
+      gap: clamp(2.5rem, 4.5vw, 3.75rem);
+    }
+
+    .editorial-quote {
+      margin: 0;
+      padding: clamp(2rem, 4vw, 3rem) var(--space-4);
+      max-width: 820px;
+      margin-inline: auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: var(--space-3);
     }
 
-    .quote-card .eyebrow {
-      color: var(--brand-sky);
-    }
-
     .quote-text {
-      font-size: clamp(1.7rem, 3vw, 2.4rem);
-      line-height: 1.3;
-      color: var(--brand-gold);
       margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
-    .notes-card {
-      padding: clamp(1.5rem, 3vw, 2.5rem);
+    .notes-article {
+      max-width: 820px;
+      width: 100%;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
     }
 
     .notes-header {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: var(--space-4);
       flex-wrap: wrap;
@@ -99,61 +116,75 @@ import { parseSermonNotes } from '../utils/sermon-format.util';
       border-bottom: 1px solid var(--border-subtle);
     }
 
+    .notes-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
     .notes-heading {
-      font-size: 1.35rem;
-      color: var(--text-primary);
-      margin-top: var(--space-1);
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.35rem, 2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: var(--tracking-heading);
+      color: var(--text-heading);
     }
 
     .notes-body {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--space-4);
     }
 
     .note-h1 {
-      font-size: 1.15rem;
-      color: var(--text-primary);
-      margin-top: var(--space-3);
+      margin: var(--space-3) 0 0;
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .note-h2 {
-      font-size: 1rem;
+      margin: var(--space-2) 0 0;
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+      font-weight: 600;
       color: var(--accent-primary);
-      margin-top: var(--space-2);
     }
 
     .note-p {
+      margin: 0;
       color: var(--text-secondary);
-      line-height: 1.75;
-      font-size: 0.96rem;
+      line-height: 1.8;
+      font-size: 1rem;
     }
 
     .note-bullet {
+      margin: 0;
       display: flex;
-      align-items: flex-start;
+      align-items: baseline;
       gap: var(--space-3);
       color: var(--text-secondary);
-      line-height: 1.7;
-      font-size: 0.95rem;
+      line-height: 1.75;
+      font-size: 0.98rem;
     }
 
-    .bullet-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: var(--radius-pill);
-      background-color: var(--accent-primary);
-      margin-top: 0.6rem;
+    .bullet-dash {
+      color: var(--accent-gold-text);
+      font-weight: 700;
       flex-shrink: 0;
     }
 
     .note-quote {
+      margin: var(--space-2) 0;
       background-color: var(--surface-canvas);
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
       color: var(--text-primary);
       font-style: italic;
-      line-height: 1.7;
+      line-height: 1.75;
+      font-size: 1rem;
     }
   `]
 })

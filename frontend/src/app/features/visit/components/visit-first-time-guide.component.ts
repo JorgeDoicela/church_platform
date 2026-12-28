@@ -45,24 +45,28 @@ import { FirstVisitHighlight } from '../models/visit.models';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
+
     .highlights-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(1.5rem, 3vw, 2.5rem);
+      gap: var(--space-5);
     }
 
     .highlight-item {
       display: flex;
       align-items: flex-start;
       gap: var(--space-5);
-      padding: clamp(1.5rem, 2.5vw, 2rem);
+      padding: clamp(1.65rem, 2.8vw, 2.25rem);
       border-radius: var(--radius-xl);
-      background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-card);
+      box-shadow: var(--shadow-sm);
     }
 
     .highlight-icon {
-      color: var(--accent-primary);
+      color: var(--accent-gold-text);
       display: inline-flex;
       padding-top: 2px;
       flex-shrink: 0;
@@ -80,14 +84,18 @@ import { FirstVisitHighlight } from '../models/visit.models';
     }
 
     .highlight-title {
-      font-size: 1.08rem;
-      color: var(--text-primary);
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .highlight-desc {
-      font-size: 0.92rem;
+      margin: 0;
+      font-size: 0.94rem;
       color: var(--text-secondary);
-      line-height: 1.7;
+      line-height: 1.68;
     }
 
     @media (max-width: 820px) {

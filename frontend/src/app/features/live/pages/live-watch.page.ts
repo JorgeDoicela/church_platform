@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -31,6 +32,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
   imports: [
     DatePipe,
     TopNavbarComponent,
+    PublicFooterComponent,
     LoaderComponent,
     ErrorBannerComponent,
     LivePlayerComponent,
@@ -148,10 +150,12 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
         </div>
       </section>
     </main>
+
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
-    :host { display: block; }
-    .live-main { display: flex; flex-direction: column; }
+    :host { display: flex; flex-direction: column; min-height: 100vh; }
+    .live-main { flex: 1; display: flex; flex-direction: column; }
 
     .live-error-wrap {
       max-width: var(--public-container-max);
