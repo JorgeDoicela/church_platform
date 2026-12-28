@@ -128,6 +128,12 @@ export class TopNavbarComponent {
   protected readonly isMobileViewport = signal(false);
   protected readonly mobileMenuOpen = signal(false);
   protected readonly openGroupId = signal<string | null>(null);
+  protected readonly primaryActions = computed(() =>
+    this.actions().filter((action) => action.id !== 'search')
+  );
+  protected readonly trailingSearchActions = computed(() =>
+    this.actions().filter((action) => action.id === 'search')
+  );
   protected readonly userMenuOpen = signal(false);
   protected readonly activeAnchorId = signal<string | null>(null);
 
