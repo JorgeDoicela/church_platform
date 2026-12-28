@@ -61,7 +61,7 @@
               </article>
             }
 
-            @if (assistant.isSending()) {
+            @if (assistant.isAwaitingFirstToken()) {
               <div class="assistant-typing" role="status" aria-label="Consultando respuesta">
                 <app-loader mode="inline" size="xs" tone="brand" />
               </div>

@@ -39,17 +39,28 @@ export class AssistantWidgetComponent {
   private readonly messageItems = viewChildren<ElementRef<HTMLElement>>('messageItem');
   private readonly messageInput = viewChild<ElementRef<HTMLTextAreaElement>>('messageInput');
 
+  private lastScrolledMessageId: string | null = null;
+
   constructor() {
     effect(() => {
       const messages = this.assistant.messages();
-      const sending = this.assistant.isSending();
-      if (!this.isOpen() || (messages.length === 0 && !sending)) {
+      const awaitingFirst = this.assistant.isAwaitingFirstToken();
+      if (!this.isOpen() || (messages.length === 0 && !awaitingFirst)) {
         return;
       }
 
       const lastMessage = messages[messages.length - 1];
+      if (!lastMessage) {
+        return;
+      }
+
+      if (lastMessage.id === this.lastScrolledMessageId) {
+        return;
+      }
+
+      this.lastScrolledMessageId = lastMessage.id;
       requestAnimationFrame(() => {
-        if (!sending && lastMessage?.role === 'assistant') {
+        if (lastMessage.role === 'assistant') {
           this.scrollToLatestMessageStart();
         } else {
           this.scrollToBottom();

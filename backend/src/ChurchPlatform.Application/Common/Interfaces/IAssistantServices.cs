@@ -44,11 +44,23 @@ public sealed record AssistantProviderResponse(
         new(false, null, reason);
 }
 
+public sealed record AssistantStreamChunk(
+    string? DeltaText,
+    string? Model = null,
+    int? PromptTokens = null,
+    int? CompletionTokens = null,
+    int? LatencyMs = null,
+    AssistantProviderFailureReason? FailureReason = null);
+
 public interface IAssistantChatClient
 {
     bool IsConfigured { get; }
 
     Task<AssistantProviderResponse> CompleteAsync(
+        IReadOnlyList<AssistantPromptMessage> messages,
+        CancellationToken cancellationToken = default);
+
+    IAsyncEnumerable<AssistantStreamChunk> StreamCompleteAsync(
         IReadOnlyList<AssistantPromptMessage> messages,
         CancellationToken cancellationToken = default);
 }

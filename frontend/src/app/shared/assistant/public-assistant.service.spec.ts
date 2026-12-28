@@ -1,49 +1,58 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { PublicAssistantService } from './public-assistant.service';
 
+function createSseResponse(chunks: string[], status = 200): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const chunk of chunks) {
+        controller.enqueue(encoder.encode(chunk));
+      }
+      controller.close();
+    }
+  });
+
+  return new Response(stream, {
+    status,
+    headers: { 'Content-Type': 'text/event-stream' }
+  });
+}
+
 describe('PublicAssistantService', () => {
   let service: PublicAssistantService;
-  let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
-    });
+    TestBed.configureTestingModule({});
     service = TestBed.inject(PublicAssistantService);
-    httpMock = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
-    httpMock.verify();
+    vi.restoreAllMocks();
   });
 
-  it('sends a message and stores conversation id and assistant reply', async () => {
-    const promise = service.sendMessage('¿Cuáles son los horarios?', '/visitanos');
+  it('streams incremental deltas and stores final conversation metadata', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      createSseResponse([
+        'event: delta\ndata: {"text":"Hola, "}\n\n',
+        'event: delta\ndata: {"text":"nuestros cultos son los domingos."}\n\n',
+        'event: done\ndata: {"conversationId":"conv-123","respondedAtUtc":"2026-12-28T19:10:00Z","remainingMessages":19}\n\n'
+      ])
+    );
 
-    const req = httpMock.expectOne(`${environment.apiBaseUrl}/public/assistant/chat`);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      message: '¿Cuáles son los horarios?',
-      conversationId: null,
-      sourceRoute: '/visitanos'
-    });
+    const ok = await service.sendMessage('¿Cuáles son los horarios?', '/visitanos');
 
-    req.flush({
-      conversationId: 'conv-123',
-      reply: 'Nuestros cultos dominicales son en la mañana.',
-      respondedAtUtc: '2026-12-28T17:30:00Z',
-      remainingMessages: 19
-    });
-
-    const result = await promise;
-    expect(result).toBe(true);
+    expect(ok).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      `${environment.apiBaseUrl}/public/assistant/chat/stream`,
+      expect.objectContaining({ method: 'POST' })
+    );
     expect(service.conversationId()).toBe('conv-123');
     expect(service.messages().length).toBe(2);
     expect(service.messages()[0].role).toBe('user');
     expect(service.messages()[1].role).toBe('assistant');
+    expect(service.messages()[1].content).toBe('Hola, nuestros cultos son los domingos.');
     expect(service.remainingMessages()).toBe(19);
     expect(service.hasReachedLimit()).toBe(false);
   });
