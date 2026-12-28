@@ -4,69 +4,45 @@
       id="church-assistant-panel"
       class="assistant-panel surface-glass-card"
       role="dialog"
-      aria-label="Asistente virtual de la Iglesia Bautista Soberano Señor"
+      aria-label="Asistente virtual"
     >
       <header class="assistant-header">
-        <div class="assistant-header-copy">
-          <span class="assistant-eyebrow">Iglesia Bautista Soberano Señor</span>
-          <h2 class="assistant-title">¿En qué podemos ayudarte?</h2>
-        </div>
+        <h2 class="assistant-title">¿En qué podemos ayudarte?</h2>
 
-        <div class="assistant-header-actions">
-          @if (assistant.messages().length > 0) {
-            <button
-              type="button"
-              class="assistant-ghost-btn"
-              (click)="startNewConversation()"
-              [disabled]="assistant.isSending()"
-              aria-label="Iniciar nueva conversación"
-              title="Nueva conversación"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </button>
-          }
-
+        @if (assistant.messages().length > 0) {
           <button
             type="button"
             class="assistant-ghost-btn"
-            (click)="close()"
-            aria-label="Cerrar asistente"
-            title="Cerrar"
+            (click)="startNewConversation()"
+            [disabled]="assistant.isSending()"
+            aria-label="Nueva conversación"
+            title="Nueva conversación"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
             </svg>
           </button>
-        </div>
+        }
       </header>
 
       <div #messagesContainer class="assistant-body" aria-live="polite">
         @if (assistant.messages().length === 0) {
-          <div class="assistant-welcome">
-            <p class="assistant-welcome-text">
-              Consulta horarios de reunión, cómo llegar, información para tu primera visita, transmisiones en vivo o sermones recientes.
-            </p>
-
-            <div class="assistant-prompts" role="group" aria-label="Preguntas sugeridas">
-              @for (prompt of quickPrompts; track prompt) {
-                <button
-                  type="button"
-                  class="assistant-prompt-btn"
-                  (click)="sendQuickPrompt(prompt)"
-                  [disabled]="assistant.isSending()"
-                >
-                  <span>{{ prompt }}</span>
-                  <svg class="assistant-prompt-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="m13 6 6 6-6 6" />
-                  </svg>
-                </button>
-              }
-            </div>
+          <div class="assistant-prompts" role="group" aria-label="Preguntas frecuentes">
+            @for (prompt of quickPrompts; track prompt) {
+              <button
+                type="button"
+                class="assistant-prompt-btn"
+                (click)="sendQuickPrompt(prompt)"
+                [disabled]="assistant.isSending()"
+              >
+                <span>{{ prompt }}</span>
+                <svg class="assistant-prompt-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </button>
+            }
           </div>
         } @else {
           <div class="assistant-thread">
@@ -83,7 +59,6 @@
             @if (assistant.isSending()) {
               <div class="assistant-typing" role="status" aria-label="Consultando respuesta">
                 <app-loader mode="inline" size="xs" tone="brand" />
-                <span>Escribiendo...</span>
               </div>
             }
           </div>
@@ -97,9 +72,9 @@
 
         @if (assistant.hasReachedLimit()) {
           <div class="assistant-limit" role="status">
-            <p>Esta conversación alcanzó el límite de mensajes.</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="startNewConversation()">
-              Nueva conversación
+            <span>Límite de mensajes alcanzado.</span>
+            <button type="button" class="assistant-link-btn" (click)="startNewConversation()">
+              Reiniciar
             </button>
           </div>
         }
@@ -119,7 +94,7 @@
             [ngModel]="draft()"
             (ngModelChange)="onDraftChange($event)"
             (keydown)="onKeyDown($event)"
-            placeholder="Escribe tu pregunta..."
+            placeholder="Pregunta algo..."
           ></textarea>
 
           <button
@@ -128,7 +103,7 @@
             [disabled]="assistant.isSending() || assistant.hasReachedLimit() || draft().trim().length === 0"
             aria-label="Enviar mensaje"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 19V5" />
               <path d="m5 12 7-7 7 7" />
             </svg>
@@ -144,16 +119,16 @@
     (click)="toggleOpen()"
     [attr.aria-expanded]="isOpen()"
     aria-controls="church-assistant-panel"
-    [attr.aria-label]="isOpen() ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'"
-    [title]="isOpen() ? 'Cerrar asistente' : 'Asistente virtual'"
+    [attr.aria-label]="isOpen() ? 'Cerrar asistente' : 'Abrir asistente'"
+    [title]="isOpen() ? 'Cerrar' : 'Asistente'"
   >
     @if (isOpen()) {
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>
     } @else {
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
     }

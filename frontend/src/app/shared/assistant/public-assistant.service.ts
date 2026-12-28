@@ -10,10 +10,9 @@ import {
 } from './public-assistant.models';
 
 export const ASSISTANT_QUICK_PROMPTS: readonly string[] = [
-  '¿Cuáles son los horarios de reunión?',
-  '¿Cómo llego a la iglesia?',
-  '¿Qué debo saber para mi primera visita?',
-  '¿Hay transmisión en vivo hoy?'
+  'Horarios de reunión',
+  'Cómo llegar a la iglesia',
+  'Primera visita'
 ];
 
 @Injectable({ providedIn: 'root' })
