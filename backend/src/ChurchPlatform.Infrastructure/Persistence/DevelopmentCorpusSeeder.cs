@@ -78,7 +78,7 @@ public sealed class DevelopmentCorpusSeeder(
             SpeakerRole: "Pastor",
             ThumbnailUrl: "/images/uploads/sermons/2026/12/la-navidad-es-de-todos-y-por-todos.webp",
             YouTubeUrl: null,
-            FacebookUrl: "https://www.facebook.com/share/v/1EVRNCan6F/",
+            FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1659206855952429/",
             Summary: "«Os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor». Una exposición sobre Lucas 2:4-20, la humildad de la encarnación y las buenas nuevas de gran gozo para todo el pueblo.",
             KeyQuote: "No temáis; porque he aquí os doy nuevas de gran gozo, que será para todo el pueblo.",
             NotesMarkdown: """
@@ -109,7 +109,7 @@ public sealed class DevelopmentCorpusSeeder(
             SpeakerRole: "Pastor",
             ThumbnailUrl: "/images/uploads/sermons/2026/12/que-es-la-navidad.webp",
             YouTubeUrl: null,
-            FacebookUrl: "https://www.facebook.com/share/v/1ADJm2dK8A/",
+            FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1689191996274036/",
             Summary: "«Y aquel Verbo fue hecho carne, y habitó entre nosotros». Exposición de Juan 1:9-14 sobre la luz verdadera que viene al mundo, el privilegio de ser hechos hijos de Dios y el significado bíblico de la Navidad.",
             KeyQuote: "Y aquel Verbo fue hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.",
             NotesMarkdown: """
@@ -139,7 +139,7 @@ public sealed class DevelopmentCorpusSeeder(
             SpeakerRole: "Pastor",
             ThumbnailUrl: "/images/uploads/sermons/2026/12/feliz-salvacion-en-navidad.webp",
             YouTubeUrl: "https://www.youtube.com/live/JBRxrAfZM9Y",
-            FacebookUrl: "https://www.facebook.com/share/v/1BJS1bcmJV/",
+            FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1216629157481427/",
             Summary: "Mensaje de Nochebuena sobre Lucas 2:4-20: el gozo verdadero de la Navidad radica en el nacimiento del Salvador prometido que trae redención, paz con Dios y esperanza eterna.",
             KeyQuote: "Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.",
             NotesMarkdown: """
@@ -167,7 +167,7 @@ public sealed class DevelopmentCorpusSeeder(
             SpeakerRole: "Pastor",
             ThumbnailUrl: "/images/uploads/sermons/2026/12/gracias-totales-al-principe-de-paz.webp",
             YouTubeUrl: "https://www.youtube.com/live/J2pc6Aar_eY",
-            FacebookUrl: "https://www.facebook.com/share/v/1DxwWjrU4B/",
+            FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1487128652950997/",
             Summary: "«Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús». Exposición de 1 Tesalonicenses 5:18 sobre una vida de gratitud constante al Príncipe de Paz al cerrar el año.",
             KeyQuote: "Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.",
             NotesMarkdown: """
@@ -207,8 +207,78 @@ public sealed class DevelopmentCorpusSeeder(
         {
             await SeedRealCorpusAsync(ministry.Id, cancellationToken);
         }
+        else
+        {
+            await UpgradeFacebookShareLinksAsync(ministry.Id, cancellationToken);
+        }
 
         await SeedDefaultSchedulesAsync(ministry.Id, cancellationToken);
+    }
+
+    private async Task UpgradeFacebookShareLinksAsync(Guid ministryId, CancellationToken cancellationToken)
+    {
+        var entriesBySlug = RealCorpus.ToDictionary(e => e.Slug, StringComparer.OrdinalIgnoreCase);
+        var changed = false;
+
+        var sermonsWithShareLink = await dbContext.Sermons
+            .Where(s => s.MinistryId == ministryId && s.VideoUrl != null && s.VideoUrl.Contains("facebook.com/share/"))
+            .ToListAsync(cancellationToken);
+
+        foreach (var sermon in sermonsWithShareLink)
+        {
+            if (entriesBySlug.TryGetValue(sermon.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl))
+            {
+                var targetUrl = !string.IsNullOrWhiteSpace(entry.YouTubeUrl) ? entry.YouTubeUrl : entry.FacebookUrl;
+                sermon.UpdateDetails(
+                    sermon.Title,
+                    sermon.Summary,
+                    sermon.SpeakerName,
+                    sermon.SpeakerRole,
+                    sermon.PreachedOn,
+                    sermon.ScriptureReference,
+                    sermon.BibleBook,
+                    targetUrl,
+                    sermon.AudioUrl,
+                    sermon.ThumbnailUrl,
+                    sermon.StudyGuideUrl,
+                    sermon.KeyQuote,
+                    sermon.NotesMarkdown,
+                    sermon.TagsJson,
+                    sermon.DurationSeconds,
+                    sermon.SeriesId,
+                    sermon.LiveBroadcastId);
+                changed = true;
+            }
+        }
+
+        var broadcastsWithShareLink = await dbContext.LiveBroadcasts
+            .Include(b => b.PlatformLinks)
+            .Where(b => b.MinistryId == ministryId && b.PlatformLinks.Any(l => l.OriginalUrl.Contains("facebook.com/share/")))
+            .ToListAsync(cancellationToken);
+
+        foreach (var broadcast in broadcastsWithShareLink)
+        {
+            if (entriesBySlug.TryGetValue(broadcast.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl))
+            {
+                var existingFb = broadcast.PlatformLinks.FirstOrDefault(l => l.Platform == LivePlatform.Facebook);
+                var fb = BroadcastUrl.Parse(entry.FacebookUrl, LivePlatform.Facebook);
+                broadcast.UpsertPlatformLink(
+                    fb,
+                    isPrimary: existingFb?.IsPrimary ?? string.IsNullOrWhiteSpace(entry.YouTubeUrl),
+                    chatEnabled: existingFb?.ChatEnabled ?? false,
+                    displayOrder: existingFb?.DisplayOrder ?? 2);
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "Upgraded Facebook /share/v/ links to canonical embeddable URLs ({Sermons} sermons, {Broadcasts} broadcasts).",
+                sermonsWithShareLink.Count,
+                broadcastsWithShareLink.Count);
+        }
     }
 
     private async Task<bool> CleanupLegacyDemoCorpusAsync(Guid ministryId, CancellationToken cancellationToken)

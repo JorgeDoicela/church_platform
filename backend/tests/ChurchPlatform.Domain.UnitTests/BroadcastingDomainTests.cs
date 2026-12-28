@@ -35,6 +35,17 @@ public sealed class BroadcastingDomainTests
     }
 
     [Fact]
+    public void BroadcastUrl_ShouldMarkFacebookShareShortLinkAsNonEmbeddable()
+    {
+        var parsed = BroadcastUrl.Parse("https://www.facebook.com/share/v/1EVRNCan6F/");
+
+        Assert.Equal(LivePlatform.Facebook, parsed.Platform);
+        Assert.Null(parsed.ExternalVideoId);
+        Assert.False(parsed.SupportsEmbed);
+        Assert.Null(parsed.EmbedUrl);
+    }
+
+    [Fact]
     public void BroadcastUrl_ShouldMarkTikTokLiveAsNonEmbeddable()
     {
         var parsed = BroadcastUrl.Parse("https://www.tiktok.com/@ibssquito/live");

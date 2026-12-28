@@ -45,6 +45,17 @@ public sealed class SermonsDomainTests
     }
 
     [Fact]
+    public void SermonMediaUrl_ShouldMarkFacebookShareShortLinkAsNonEmbeddable()
+    {
+        var parsed = SermonMediaUrl.Parse("https://www.facebook.com/share/v/1EVRNCan6F/");
+
+        Assert.Equal(SermonVideoPlatform.Facebook, parsed.Platform);
+        Assert.Null(parsed.ExternalVideoId);
+        Assert.Null(parsed.EmbedUrl);
+        Assert.False(parsed.SupportsEmbed);
+    }
+
+    [Fact]
     public void SermonMediaUrl_ShouldHandleOtherHttpsUrlWithoutEmbed()
     {
         var parsed = SermonMediaUrl.Parse("https://media.iglesia.org/sermon-01.mp4");

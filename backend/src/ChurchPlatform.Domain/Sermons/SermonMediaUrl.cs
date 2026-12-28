@@ -127,6 +127,7 @@ public sealed partial record SermonMediaUrl
 
     private static SermonMediaUrl ParseFacebook(Uri uri)
     {
+        var host = uri.Host.ToLowerInvariant();
         var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length == 0)
         {
@@ -136,16 +137,24 @@ public sealed partial record SermonMediaUrl
         }
 
         var normalized = uri.AbsoluteUri;
+        var isShortShareLink = host == "fb.watch"
+            || (segments.Length >= 2 && string.Equals(segments[0], "share", StringComparison.OrdinalIgnoreCase));
+
         var videoId = TryReadQueryParameter(uri.Query, "v")
             ?? segments.LastOrDefault(s => NumericIdRegex().IsMatch(s));
+
+        var supportsEmbed = !isShortShareLink && !string.IsNullOrWhiteSpace(videoId);
+        var embedUrl = supportsEmbed
+            ? $"https://www.facebook.com/plugins/video.php?href={Uri.EscapeDataString(normalized)}&show_text=false"
+            : null;
 
         return new SermonMediaUrl(
             SermonVideoPlatform.Facebook,
             normalized,
-            $"https://www.facebook.com/plugins/video.php?href={Uri.EscapeDataString(normalized)}&show_text=false",
+            embedUrl,
             videoId,
             suggestedThumbnailUrl: null,
-            supportsEmbed: true);
+            supportsEmbed: supportsEmbed);
     }
 
     private static string? TryReadQueryParameter(string query, string key)
