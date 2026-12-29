@@ -6,6 +6,26 @@ import { environment } from '../../../environments/environment';
 import { PublicSearchResponse } from './global-search.models';
 import { GlobalSearchService } from './global-search.service';
 
+function createEmptyResponse(query: string): PublicSearchResponse {
+  return {
+    query,
+    scope: 'all',
+    totalResults: 0,
+    totalSermons: 0,
+    sermons: [],
+    totalSeries: 0,
+    series: [],
+    totalEvents: 0,
+    events: [],
+    totalSchedules: 0,
+    schedules: [],
+    totalBroadcasts: 0,
+    broadcasts: [],
+    totalDonations: 0,
+    donations: []
+  };
+}
+
 describe('GlobalSearchService', () => {
   let service: GlobalSearchService;
   let httpMock: HttpTestingController;
@@ -38,14 +58,14 @@ describe('GlobalSearchService', () => {
     service.setQuery('oracion');
     expect(service.siteHits().some((hit) => hit.item.route === '/envivo')).toBe(true);
 
-    // Flush debounce without firing stale requests when cleared
     service.clearQuery();
     vi.advanceTimersByTime(300);
   });
 
-  it('queries /public/search with debounce, caches results and updates signals', () => {
+  it('queries /public/search with debounce, populates all domains, caches results and supports scope filtering', () => {
     const mockResponse: PublicSearchResponse = {
-      query: 'romanos',
+      ...createEmptyResponse('romanos'),
+      totalResults: 3,
       totalSermons: 1,
       sermons: [
         {
@@ -65,6 +85,38 @@ describe('GlobalSearchService', () => {
           tags: ['evangelio'],
           relevanceScore: 5.4
         }
+      ],
+      totalSeries: 1,
+      series: [
+        {
+          id: 'series-1',
+          slug: 'carta-a-los-romanos',
+          title: 'Carta a los Romanos',
+          description: 'Estudio verso a verso',
+          scriptureRange: 'Romanos 1-16',
+          coverImageUrl: null,
+          status: 'Active',
+          publishedSermonCount: 8,
+          relevanceScore: 4.9
+        }
+      ],
+      totalSchedules: 1,
+      schedules: [
+        {
+          id: 'sched-1',
+          title: 'Culto Dominical',
+          badge: 'Principal',
+          description: 'Adoración y predicación',
+          dayOfWeek: 0,
+          dayName: 'Domingo',
+          startTime: '10:00:00',
+          endTime: '12:00:00',
+          modality: 'Hybrid',
+          location: 'Templo Principal',
+          audienceNote: 'Toda la familia',
+          isLiveStreamed: true,
+          relevanceScore: 3.2
+        }
       ]
     };
 
@@ -83,8 +135,13 @@ describe('GlobalSearchService', () => {
 
     expect(service.remoteStatus()).toBe('success');
     expect(service.totalSermons()).toBe(1);
-    expect(service.sermonHits().length).toBe(1);
-    expect(service.sermonHits()[0].slug).toBe('la-justicia-de-dios');
+    expect(service.seriesHits().length).toBe(1);
+    expect(service.scheduleHits().length).toBe(1);
+    expect(service.filterTabs().map((t) => t.scope)).toEqual(['all', 'sermons', 'series', 'schedules']);
+
+    service.setScope('series');
+    expect(service.visibleSermonHits().length).toBe(0);
+    expect(service.visibleSeriesHits().length).toBe(1);
 
     // Second search for the same normalized term hits the in-memory cache without HTTP call
     service.clearQuery();
@@ -92,7 +149,31 @@ describe('GlobalSearchService', () => {
     vi.advanceTimersByTime(250);
 
     expect(service.remoteStatus()).toBe('success');
+    expect(service.activeScope()).toBe('all');
     expect(service.sermonHits().length).toBe(1);
+  });
+
+  it('loads dynamic suggestions lazily once when opened', () => {
+    service.open();
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/public/search/suggestions`);
+    req.flush({
+      liveHighlight: {
+        id: 'live-1',
+        slug: 'culto-domingo',
+        title: 'Culto Dominical',
+        status: 'Live',
+        scheduledStartUtc: '2026-12-28T15:00:00Z'
+      },
+      upcomingEvents: [],
+      popularTopics: ['Romanos', 'Salmos']
+    });
+
+    expect(service.suggestions()?.liveHighlight?.slug).toBe('culto-domingo');
+    expect(service.popularTopics()[0]).toBe('Romanos');
+
+    service.close();
+    service.open();
+    httpMock.expectNone(`${environment.apiBaseUrl}/public/search/suggestions`);
   });
 
   it('handles remote errors gracefully without breaking local Fuse.js results', () => {

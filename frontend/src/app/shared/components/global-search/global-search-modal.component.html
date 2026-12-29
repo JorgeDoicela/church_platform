@@ -36,12 +36,12 @@
           spellcheck="false"
           role="combobox"
           aria-autocomplete="list"
-          aria-label="Buscar en IBSS"
+          aria-label="Buscar sermones, series, eventos, horarios o secciones en IBSS"
           [attr.aria-expanded]="true"
           aria-controls="global-search-listbox"
           [attr.aria-activedescendant]="activeOptionDomId()"
           [value]="searchService.query()"
-          placeholder="Buscar en IBSS"
+          placeholder="Buscar sermones, series, eventos, horarios..."
           (input)="onQueryInput($event)"
           (keydown)="onInputKeydown($event)" />
 
@@ -51,7 +51,7 @@
             mode="inline"
             size="xs"
             tone="primary"
-            aria-label="Buscando sermones" />
+            aria-label="Buscando en el portal" />
         }
 
         @if (searchService.query().length > 0) {
@@ -68,35 +68,69 @@
         }
       </div>
 
+      @if (showScopeTabs()) {
+        <div class="gs-scope-bar" role="tablist" aria-label="Filtrar resultados por categoría">
+          @for (tab of searchService.filterTabs(); track tab.scope) {
+            <button
+              type="button"
+              role="tab"
+              class="gs-scope-pill font-heading"
+              [class.is-selected]="searchService.activeScope() === tab.scope"
+              [attr.aria-selected]="searchService.activeScope() === tab.scope"
+              (click)="selectScope(tab.scope)">
+              <span>{{ tab.label }}</span>
+              <span class="gs-scope-count">{{ tab.count }}</span>
+            </button>
+          }
+        </div>
+      }
+
       <div
         #resultsViewport
         id="global-search-listbox"
         class="gs-results-scroll"
         role="listbox"
         aria-label="Resultados de búsqueda">
-        <app-global-search-results
-          [trimmedQuery]="searchService.trimmedQuery()"
-          [activeIndex]="activeIndex()"
-          [recentSearches]="searchService.recentSearches()"
-          [featuredShortcuts]="searchService.featuredShortcuts"
-          [sermonHits]="searchService.sermonHits()"
-          [totalSermons]="searchService.totalSermons()"
-          [siteHits]="searchService.siteHits()"
-          [hasAnyResults]="searchService.hasAnyResults()"
-          [hasCatalogOverflowLink]="hasCatalogOverflowLink()"
-          [sermonCatalogLinkIndex]="sermonCatalogLinkIndex()"
-          [siteHitsStartIndex]="siteHitsStartIndex()"
-          [remoteStatus]="searchService.remoteStatus()"
-          [remoteError]="searchService.remoteError()"
-          (activeIndexChange)="setActiveIndex($event)"
-          (sermonSelected)="selectSermon($event)"
-          (siteSelected)="selectSiteItem($event)"
-          (openCatalog)="openFullSermonCatalog()"
-          (applyRecent)="applyRecentSearch($event)"
-          (removeRecent)="searchService.removeRecentSearch($event)"
-          (clearRecent)="searchService.clearRecentSearches()"
-          (retryRemote)="searchService.retryRemoteSearch()"
-          (clearSearch)="clearAndFocus()" />
+        @if (searchService.trimmedQuery().length < 2) {
+          <app-global-search-discovery
+            [activeIndex]="activeIndex()"
+            [liveHighlight]="searchService.suggestions()?.liveHighlight ?? null"
+            [featuredShortcuts]="searchService.featuredShortcuts"
+            (activeIndexChange)="setActiveIndex($event)"
+            (liveSelected)="selectLiveHighlight($event)"
+            (siteSelected)="selectSiteItem($event)" />
+        } @else {
+          <app-global-search-results
+            [trimmedQuery]="searchService.trimmedQuery()"
+            [activeIndex]="activeIndex()"
+            [broadcastHits]="searchService.visibleBroadcastHits()"
+            [totalBroadcasts]="searchService.totalBroadcasts()"
+            [sermonHits]="searchService.visibleSermonHits()"
+            [totalSermons]="searchService.totalSermons()"
+            [seriesHits]="searchService.visibleSeriesHits()"
+            [totalSeries]="searchService.totalSeries()"
+            [eventHits]="searchService.visibleEventHits()"
+            [totalEvents]="searchService.totalEvents()"
+            [scheduleHits]="searchService.visibleScheduleHits()"
+            [totalSchedules]="searchService.totalSchedules()"
+            [donationHits]="searchService.visibleDonationHits()"
+            [totalDonations]="searchService.totalDonations()"
+            [siteHits]="searchService.visibleSiteHits()"
+            [hasAnyResults]="searchService.hasAnyResults()"
+            [hasCatalogOverflowLink]="hasCatalogOverflowLink()"
+            [remoteStatus]="searchService.remoteStatus()"
+            [remoteError]="searchService.remoteError()"
+            (activeIndexChange)="setActiveIndex($event)"
+            (broadcastSelected)="selectBroadcast($event)"
+            (sermonSelected)="selectSermon($event)"
+            (seriesSelected)="selectSeries($event)"
+            (eventSelected)="selectEvent($event)"
+            (scheduleSelected)="selectSchedule($event)"
+            (donationSelected)="selectDonation($event)"
+            (siteSelected)="selectSiteItem($event)"
+            (openCatalog)="openFullSermonCatalog()"
+            (retryRemote)="searchService.retryRemoteSearch()" />
+        }
       </div>
     </div>
   </section>

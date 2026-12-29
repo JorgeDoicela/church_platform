@@ -22,6 +22,7 @@ const IBSS_SAMPLE: readonly PublicServiceSchedule[] = [
     meetingUrl: null,
     audienceNote: 'Todos bienvenidos',
     showInHeroSummary: true,
+    isLiveStreamed: true,
     displayOrder: 1
   },
   {
@@ -38,6 +39,7 @@ const IBSS_SAMPLE: readonly PublicServiceSchedule[] = [
     meetingUrl: null,
     audienceNote: 'Todos bienvenidos',
     showInHeroSummary: true,
+    isLiveStreamed: true,
     displayOrder: 2
   },
   {
@@ -54,6 +56,7 @@ const IBSS_SAMPLE: readonly PublicServiceSchedule[] = [
     meetingUrl: null,
     audienceNote: 'Virtual',
     showInHeroSummary: false,
+    isLiveStreamed: false,
     displayOrder: 3
   },
   {
@@ -70,6 +73,7 @@ const IBSS_SAMPLE: readonly PublicServiceSchedule[] = [
     meetingUrl: null,
     audienceNote: 'Presencial',
     showInHeroSummary: true,
+    isLiveStreamed: false,
     displayOrder: 4
   }
 ];

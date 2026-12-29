@@ -118,10 +118,14 @@ builder.Services.AddOutputCache(options =>
 
     options.AddPolicy(OutputCachePolicies.PublicSearch, policy =>
         policy.Expire(TimeSpan.FromSeconds(60))
-            .SetVaryByQuery("q", "limit")
+            .SetVaryByQuery("q", "scope", "limit")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicSearch)
-            .Tag(OutputCachePolicies.PublicSermons));
+            .Tag(OutputCachePolicies.PublicSermons)
+            .Tag(OutputCachePolicies.PublicEvents)
+            .Tag(OutputCachePolicies.PublicSchedules)
+            .Tag(OutputCachePolicies.PublicBroadcasts)
+            .Tag(OutputCachePolicies.PublicDonations));
 });
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql");

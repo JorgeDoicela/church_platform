@@ -6,33 +6,24 @@ import { ThemeService } from './core/services/theme.service';
 import { AssistantWidgetComponent } from './shared/components/assistant-widget/assistant-widget.component';
 import { GlobalSearchModalComponent } from './shared/components/global-search/global-search-modal.component';
 
-function isPublicSiteRoute(url: string): boolean {
-  const path = url.split(/[?#]/)[0] || '/';
-  return (
-    path === '/' ||
-    path === '/conocenos' ||
-    path.startsWith('/conocenos/') ||
-    path === '/sermones' ||
-    path.startsWith('/sermones/') ||
-    path === '/visitanos' ||
-    path.startsWith('/visitanos/') ||
-    path === '/envivo' ||
-    path.startsWith('/envivo/') ||
-    path === '/donaciones' ||
-    path.startsWith('/donaciones/')
-  );
-}
+const PUBLIC_ROUTE_PREFIXES: readonly string[] = [
+  '/conocenos',
+  '/sermones',
+  '/visitanos',
+  '/envivo',
+  '/donaciones'
+];
 
-function isPublicAssistantRoute(url: string): boolean {
-  const path = url.split(/[?#]/)[0] || '/';
-  return (
-    path === '/' ||
-    path === '/visitanos' ||
-    path.startsWith('/visitanos/') ||
-    path === '/envivo' ||
-    path.startsWith('/envivo/') ||
-    path === '/sermones' ||
-    path.startsWith('/sermones/')
+export function isPublicSiteRoute(url: string): boolean {
+  const rawPath = url.split(/[?#]/)[0] || '/';
+  const path = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
+
+  if (path === '/') {
+    return true;
+  }
+
+  return PUBLIC_ROUTE_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
 }
 
@@ -43,10 +34,8 @@ function isPublicAssistantRoute(url: string): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <router-outlet />
-    @if (showPublicSearch()) {
+    @if (isPublicPage()) {
       <app-global-search-modal />
-    }
-    @if (showPublicAssistant()) {
       @defer (on idle) {
         <app-assistant-widget />
       }
@@ -67,6 +56,5 @@ export class App {
     { initialValue: this.router.url }
   );
 
-  protected readonly showPublicAssistant = computed(() => isPublicAssistantRoute(this.currentUrl()));
-  protected readonly showPublicSearch = computed(() => isPublicSiteRoute(this.currentUrl()));
+  protected readonly isPublicPage = computed(() => isPublicSiteRoute(this.currentUrl()));
 }

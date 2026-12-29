@@ -1,0 +1,382 @@
+<div class="gs-sections">
+  @if (remoteStatus() === 'error' && remoteError(); as errorMsg) {
+    <div class="gs-inline-alert" role="alert">
+      <span>{{ errorMsg }}</span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="retryRemote.emit()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (broadcastHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Transmisiones y En Vivo</span>
+        <span class="gs-group-count">
+          {{ totalBroadcasts() }} {{ totalBroadcasts() === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (item of broadcastHits(); track item.id; let idx = $index) {
+          @let flatIdx = broadcastsStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="broadcastSelected.emit(item)">
+            <app-global-search-icon class="gs-item-icon gs-live-icon" name="live" />
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(item.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-live-tag font-heading">{{ formatBroadcastStatus(item.status) }}</span>
+              </div>
+              <div class="gs-sermon-details">
+                @if (item.speakerName) { <span>{{ item.speakerName }}</span> }
+                @if (item.scriptureReference) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span>{{ item.scriptureReference }}</span>
+                }
+                @if (item.seriesName) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span class="gs-series-label">{{ item.seriesName }}</span>
+                }
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (sermonHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Sermones</span>
+        <span class="gs-group-count">
+          {{ totalSermons() }} {{ totalSermons() === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (sermon of sermonHits(); track sermon.id; let idx = $index) {
+          @let flatIdx = sermonsStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="sermonSelected.emit(sermon)">
+            <div class="gs-sermon-thumb">
+              @if (sermon.thumbnailUrl) {
+                <img [src]="sermon.thumbnailUrl" [alt]="sermon.title" loading="lazy" decoding="async" />
+              } @else {
+                <div class="gs-sermon-thumb-fallback" aria-hidden="true">
+                  <app-global-search-icon name="book" />
+                </div>
+              }
+            </div>
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(sermon.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                @if (sermon.durationSeconds) {
+                  <span class="gs-row-meta">{{ formatDuration(sermon.durationSeconds) }}</span>
+                }
+              </div>
+              <div class="gs-sermon-details">
+                <span>
+                  @for (seg of highlight(sermon.speakerName); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                @if (sermon.scriptureReference) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span>
+                    @for (seg of highlight(sermon.scriptureReference); track $index) {
+                      @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                    }
+                  </span>
+                }
+                @if (sermon.seriesTitle) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span class="gs-series-label">{{ sermon.seriesTitle }}</span>
+                }
+                <span class="gs-sep" aria-hidden="true">&middot;</span>
+                <span>{{ formatDate(sermon.preachedOn) }}</span>
+              </div>
+            </div>
+          </button>
+        }
+
+        @if (hasCatalogOverflowLink()) {
+          @let linkIdx = sermonCatalogLinkIndex();
+          <button
+            type="button"
+            class="gs-quick-link gs-catalog-more"
+            role="option"
+            [id]="'gs-option-' + linkIdx"
+            [attr.aria-selected]="activeIndex() === linkIdx"
+            [class.is-active]="activeIndex() === linkIdx"
+            (mouseenter)="activeIndexChange.emit(linkIdx)"
+            (click)="openCatalog.emit()">
+            <svg class="gs-lead-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+            <span class="gs-quick-title font-heading">
+              Ver los {{ totalSermons() }} sermones para «{{ trimmedQuery() }}»
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (seriesHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Series bíblicas</span>
+        <span class="gs-group-count">
+          {{ totalSeries() }} {{ totalSeries() === 1 ? 'serie' : 'series' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (series of seriesHits(); track series.id; let idx = $index) {
+          @let flatIdx = seriesStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="seriesSelected.emit(series)">
+            <app-global-search-icon class="gs-item-icon" name="layers" />
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(series.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-row-meta">
+                  {{ series.publishedSermonCount }} {{ series.publishedSermonCount === 1 ? 'prédica' : 'prédicas' }}
+                </span>
+              </div>
+              <div class="gs-sermon-details">
+                @if (series.scriptureRange) { <span>{{ series.scriptureRange }}</span> }
+                @if (series.description) {
+                  @if (series.scriptureRange) { <span class="gs-sep" aria-hidden="true">&middot;</span> }
+                  <span class="gs-inline-clamp">{{ series.description }}</span>
+                }
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (eventHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Eventos y actividades</span>
+        <span class="gs-group-count">
+          {{ totalEvents() }} {{ totalEvents() === 1 ? 'evento' : 'eventos' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (ev of eventHits(); track ev.id; let idx = $index) {
+          @let flatIdx = eventsStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="eventSelected.emit(ev)">
+            <app-global-search-icon class="gs-item-icon" name="calendar" />
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(ev.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-row-meta">{{ formatDate(ev.eventDate) }}</span>
+              </div>
+              <div class="gs-sermon-details">
+                <span>{{ formatTime(ev.startTime) }}</span>
+                @if (ev.location) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span>{{ ev.location }}</span>
+                }
+                @if (ev.isUpcoming) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span class="gs-series-label">Próximo</span>
+                }
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (scheduleHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Horarios de culto</span>
+        <span class="gs-group-count">
+          {{ totalSchedules() }} {{ totalSchedules() === 1 ? 'horario' : 'horarios' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (sc of scheduleHits(); track sc.id; let idx = $index) {
+          @let flatIdx = schedulesStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="scheduleSelected.emit(sc)">
+            <app-global-search-icon class="gs-item-icon" name="clock" />
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(sc.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-row-meta">{{ sc.dayName }} &middot; {{ formatTime(sc.startTime) }}</span>
+              </div>
+              <div class="gs-sermon-details">
+                <span>{{ formatModality(sc.modality) }}</span>
+                @if (sc.location) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span>{{ sc.location }}</span>
+                }
+                @if (sc.isLiveStreamed) {
+                  <span class="gs-sep" aria-hidden="true">&middot;</span>
+                  <span class="gs-series-label">Con transmisión en vivo</span>
+                }
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (donationHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">Donaciones y transparencia</span>
+        <span class="gs-group-count">
+          {{ totalDonations() }} {{ totalDonations() === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      </div>
+      <div class="gs-list">
+        @for (don of donationHits(); track don.id; let idx = $index) {
+          @let flatIdx = donationsStartIndex() + idx;
+          <button
+            type="button"
+            class="gs-sermon-row"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="donationSelected.emit(don)">
+            <app-global-search-icon class="gs-item-icon" [name]="don.kind === 'faq' ? 'help' : 'heart'" />
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-row-title font-heading">
+                  @for (seg of highlight(don.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-row-meta">{{ don.kind === 'faq' ? 'Pregunta frecuente' : 'Destino de ofrenda' }}</span>
+              </div>
+              <p class="gs-row-subtitle">{{ don.snippet }}</p>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (siteHits().length > 0) {
+    <div class="gs-group">
+      <div class="gs-group-header">
+        <span class="gs-section-label">En el sitio</span>
+      </div>
+      <div class="gs-link-list">
+        @for (hit of siteHits(); track hit.item.id; let sIdx = $index) {
+          @let flatIdx = siteHitsStartIndex() + sIdx;
+          <button
+            type="button"
+            class="gs-quick-link gs-site-hit"
+            role="option"
+            [id]="'gs-option-' + flatIdx"
+            [attr.aria-selected]="activeIndex() === flatIdx"
+            [class.is-active]="activeIndex() === flatIdx"
+            (mouseenter)="activeIndexChange.emit(flatIdx)"
+            (click)="siteSelected.emit(hit.item)">
+            <svg class="gs-lead-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+            <div class="gs-row-content">
+              <div class="gs-row-top">
+                <span class="gs-quick-title font-heading">
+                  @for (seg of highlight(hit.item.title); track $index) {
+                    @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                  }
+                </span>
+                <span class="gs-row-meta">{{ hit.item.categoryLabel }}</span>
+              </div>
+              <p class="gs-row-subtitle">
+                @for (seg of highlight(hit.item.subtitle); track $index) {
+                  @if (seg.matched) { <mark class="gs-mark">{{ seg.text }}</mark> } @else { <span>{{ seg.text }}</span> }
+                }
+              </p>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (!hasAnyResults() && remoteStatus() === 'loading') {
+    <div class="gs-loading-state" role="status" aria-live="polite">
+      <app-loader mode="block" size="sm" tone="brand" label="Buscando en sermones, eventos, horarios y secciones..." />
+    </div>
+  }
+
+  @if (!hasAnyResults() && remoteStatus() !== 'loading') {
+    <div class="gs-empty-state" role="status" aria-live="polite">
+      <p class="gs-empty-title font-heading">
+        Sin resultados para «{{ trimmedQuery() }}»
+      </p>
+      <p class="gs-empty-copy">Intenta con otro término.</p>
+    </div>
+  }
+</div>

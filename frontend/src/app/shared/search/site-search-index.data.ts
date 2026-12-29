@@ -18,7 +18,8 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'series',
       'audio',
       'video',
-      'estudio bíblico'
+      'estudio bíblico',
+      'escuchar predica'
     ],
     icon: 'book',
     featuredShortcut: true
@@ -37,9 +38,12 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'directo',
       'culto online',
       'youtube',
+      'facebook',
       'transmision',
       'oracion',
-      'peticiones de oracion'
+      'peticiones de oracion',
+      'pedir oracion',
+      'ver culto hoy'
     ],
     icon: 'live',
     featuredShortcut: true
@@ -54,7 +58,10 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     keywords: [
       'visitanos',
       'horarios',
+      'a que hora es el culto',
+      'hora del culto',
       'cultos',
+      'reuniones',
       'domingo',
       'miercoles',
       'direccion',
@@ -62,7 +69,9 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'mapa',
       'donde queda',
       'primera visita',
-      'parqueadero'
+      'parqueadero',
+      'estacionamiento',
+      'escuela dominical'
     ],
     icon: 'map-pin',
     featuredShortcut: true
@@ -82,9 +91,9 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'ofrendar',
       'transferencia',
       'cuenta bancaria',
-      'nequi',
-      'bancolombia',
-      'generosidad'
+      'generosidad',
+      'apoyar la obra',
+      'tesoreria'
     ],
     icon: 'heart',
     featuredShortcut: true
@@ -147,7 +156,8 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'evangelio',
       'bautista',
       'escrituras',
-      'confesion'
+      'confesion',
+      'fe reformada'
     ],
     icon: 'book'
   },
@@ -159,7 +169,7 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     categoryLabel: 'Conócenos',
     route: '/conocenos',
     fragment: 'pastor',
-    keywords: ['pastor', 'pastores', 'liderazgo', 'ancianos', 'predicador', 'equipo'],
+    keywords: ['pastor', 'pastores', 'liderazgo', 'ancianos', 'predicador', 'equipo', 'diaconos'],
     icon: 'users'
   },
   {
@@ -188,8 +198,10 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
       'jovenes',
       'ninos',
       'familias',
+      'matrimonios',
       'comunicaciones',
-      'alabanza'
+      'alabanza',
+      'musica'
     ],
     icon: 'users'
   },
@@ -201,7 +213,7 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     categoryLabel: 'Visítanos',
     route: '/visitanos',
     fragment: 'como-llegar',
-    keywords: ['como llegar', 'mapa', 'ruta', 'direccion', 'ubicacion', 'gps', 'google maps'],
+    keywords: ['como llegar', 'mapa', 'ruta', 'direccion', 'ubicacion', 'gps', 'google maps', 'waze'],
     icon: 'map-pin'
   },
   {
@@ -245,7 +257,7 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     categoryLabel: 'Inicio',
     route: '/',
     fragment: 'eventos',
-    keywords: ['eventos', 'actividades', 'agenda', 'calendario', 'reuniones', 'especiales'],
+    keywords: ['eventos', 'actividades', 'agenda', 'calendario', 'reuniones', 'especiales', 'congreso', 'retiro'],
     icon: 'calendar'
   },
   {
@@ -256,7 +268,7 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     categoryLabel: 'Inicio',
     route: '/',
     fragment: 'involucrate',
-    keywords: ['involucrate', 'conectar', 'grupos', 'comunidad', 'participar', 'crecer'],
+    keywords: ['involucrate', 'conectar', 'grupos', 'comunidad', 'participar', 'crecer', 'bautismo', 'membresia'],
     icon: 'users'
   },
   {
