@@ -33,7 +33,11 @@ type MapViewMode = 'google' | '3d';
 
             <div class="visit-detail">
               <dt class="detail-label">Horarios</dt>
-              <dd class="detail-value">{{ info().scheduleSummary }}</dd>
+              <dd class="detail-value schedule-list">
+                @for (item of scheduleItems(); track item; let last = $last) {
+                  <span class="schedule-item">{{ item }}</span>@if (!last) {<span class="schedule-sep" aria-hidden="true"> &middot; </span>}
+                }
+              </dd>
             </div>
           </dl>
 
@@ -101,6 +105,13 @@ export class VisitSectionComponent {
 
   readonly info = input.required<VisitInfo>();
   protected readonly mapMode = signal<MapViewMode>('google');
+
+  protected readonly scheduleItems = computed<readonly string[]>(() =>
+    this.info()
+      .scheduleSummary.split('·')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0)
+  );
 
   readonly safeEmbedUrl = computed<SafeResourceUrl | null>(() => {
     const rawUrl = this.info().mapEmbedUrl?.trim();

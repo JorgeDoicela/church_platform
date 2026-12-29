@@ -43,6 +43,13 @@ public static class Permissions
         public const string CatalogDelete = "schedules:catalog:delete";
     }
 
+    public static class Events
+    {
+        public const string CatalogRead = "events:catalog:read";
+        public const string CatalogManage = "events:catalog:manage";
+        public const string CatalogDelete = "events:catalog:delete";
+    }
+
     public static class Donations
     {
         public const string CatalogRead = "donations:catalog:read";
@@ -77,6 +84,10 @@ public static class Permissions
         (Schedules.CatalogRead, "Schedules", "View church service schedules in the admin panel"),
         (Schedules.CatalogManage, "Schedules", "Create, edit, reorder and toggle church service schedules"),
         (Schedules.CatalogDelete, "Schedules", "Delete church service schedules"),
+
+        (Events.CatalogRead, "Events", "View church events and activities in the admin panel"),
+        (Events.CatalogManage, "Events", "Create, edit, publish, cancel, reorder and upload covers for church events"),
+        (Events.CatalogDelete, "Events", "Delete church events and activities"),
 
         (Donations.CatalogRead, "Donations", "View donation channels, offering funds and FAQs in the admin panel"),
         (Donations.CatalogManage, "Donations", "Create, edit, reorder, toggle donation channels, funds, FAQs and upload QR images"),

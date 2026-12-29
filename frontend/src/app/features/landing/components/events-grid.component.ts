@@ -17,7 +17,6 @@ import { ChurchEventItem } from '../models/landing.models';
               [style.object-position]="event.imagePosition ?? 'center 30%'"
               loading="lazy"
               decoding="async" />
-            <div class="event-scrim" aria-hidden="true"></div>
           </div>
 
           <div class="event-copy">
@@ -74,23 +73,6 @@ import { ChurchEventItem } from '../models/landing.models';
 
     .event-item:hover .event-image {
       transform: scale(1.035);
-    }
-
-    .event-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(var(--scrim-rgb), 0.34) 0%,
-        transparent 44%
-      );
-      opacity: 0.72;
-      transition: opacity 260ms ease;
-      pointer-events: none;
-    }
-
-    .event-item:hover .event-scrim {
-      opacity: 0.42;
     }
 
     .event-copy {
@@ -168,8 +150,7 @@ import { ChurchEventItem } from '../models/landing.models';
 
     @media (prefers-reduced-motion: reduce) {
       .event-poster,
-      .event-image,
-      .event-scrim {
+      .event-image {
         transition: none;
       }
 

@@ -309,6 +309,14 @@ Configurado en [SchedulesConfigurations.cs](../../backend/src/ChurchPlatform.Inf
 | :--- | :--- | :--- | :--- |
 | `schedules.service_schedules` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder, DayOfWeek, StartTime)`, `(IsActive, DisplayOrder, DayOfWeek, StartTime)` | `DayOfWeek` (`int` 0-6), `StartTime`/`EndTime` (`time`), `Modality` (`varchar(24)`: `InPerson`, `Online`, `Hybrid`), `AuditableEntity` |
 
+### 2.6 Schema `events`
+
+Configurado en [EventsConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/EventsConfigurations.cs).
+
+| Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
+| :--- | :--- | :--- | :--- |
+| `events.church_events` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, Status, EventDate, DisplayOrder)`, `(Status, EventDate, DisplayOrder, StartTime)` | `EventDate` (`date`), `StartTime`/`EndTime` (`time`), `Status` (`varchar(24)`: `Draft`, `Published`, `Cancelled`), `IsFeatured` (`boolean`), `AuditableEntity` |
+
 ---
 
 ## 3. Historial de Migraciones EF Core
@@ -330,6 +338,7 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 11 | `20261228173223_AddAssistantConversations` | Schema `assistant` con `assistant_conversations` y `assistant_messages`. |
 | 12 | `20261228182035_AddDonationsModule` | Schema `donations` con `donation_channels`, `donation_funds` y `donation_faqs`. |
 | 13 | `20261228193000_AddPublicSearchIndexes` | Extensiones PostgreSQL `unaccent` y `pg_trgm`, función `public.immutable_unaccent(text)` e índices GIN (`ix_sermons_search_tsv`, `ix_sermons_search_title_trgm`, `ix_sermons_search_meta_trgm`, `ix_sermon_series_title_trgm`) para búsqueda global en español tolerante a tildes y errores tipográficos. |
+| 14 | `20261229015009_AddEventsModule` | Schema `events` con tabla `church_events` e índices para consulta de próximas actividades públicas y gestión administrativa por ministerio. |
 
 ### Comandos de Generación y Aplicación
 

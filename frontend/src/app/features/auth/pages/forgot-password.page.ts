@@ -44,7 +44,7 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
 
               <h1 id="forgot-heading" class="auth-title">Recuperar contraseña</h1>
               <p class="auth-subtitle">
-                Ingresa el correo electrónico de tu cuenta de IBSS y te enviaremos un enlace para definir una nueva contraseña.
+                Ingresa tu correo electrónico y te enviaremos un enlace para definir una nueva contraseña.
               </p>
             </section>
 
@@ -131,7 +131,7 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
         </main>
 
         <footer class="auth-footer">
-          <a routerLink="/auth/login" class="auth-back-link">
+          <a routerLink="/auth/login" class="auth-back-link" aria-label="Volver al inicio de sesión" title="Volver al inicio de sesión">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M19 12H5m6 6-6-6 6-6" />
             </svg>
@@ -139,13 +139,6 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
           </a>
 
           <div class="footer-right">
-            <nav class="footer-links" aria-label="Enlaces institucionales">
-              <a routerLink="/">Inicio</a>
-              <a routerLink="/sermones">Sermones</a>
-              <a routerLink="/envivo">En vivo</a>
-              <a routerLink="/visitanos">Visítanos</a>
-            </nav>
-
             <button
               type="button"
               class="footer-theme-btn"

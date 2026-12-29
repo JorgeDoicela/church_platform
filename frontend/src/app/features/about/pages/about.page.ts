@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
@@ -10,6 +9,7 @@ import {
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser
@@ -41,6 +41,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
       [brand]="navbarBrand"
       [items]="navItems()"
       [actions]="navActions()"
+      [announcement]="liveAnnouncement()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
@@ -137,7 +138,6 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
   `]
 })
 export class AboutPageComponent implements OnInit {
-  private readonly titleService = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   protected readonly authService = inject(AuthService);
@@ -147,6 +147,7 @@ export class AboutPageComponent implements OnInit {
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly hasLiveNow = signal(false);
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
+  protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
 
   protected readonly navActions = computed(() =>
@@ -158,7 +159,6 @@ export class AboutPageComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.titleService.setTitle('Conócenos — Iglesia Bautista Soberano Señor');
     this.publicBroadcastActive
       .getActive()
       .pipe(takeUntilDestroyed(this.destroyRef))

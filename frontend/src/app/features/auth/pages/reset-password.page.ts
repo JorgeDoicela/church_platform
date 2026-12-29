@@ -53,7 +53,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
               <h1 id="reset-heading" class="auth-title">Nueva contraseña</h1>
               <p class="auth-subtitle">
-                Elige una nueva contraseña de al menos 6 caracteres para tu cuenta de IBSS.
+                Elige una nueva contraseña de al menos 6 caracteres para tu cuenta.
               </p>
             </section>
 
@@ -215,7 +215,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
         </main>
 
         <footer class="auth-footer">
-          <a routerLink="/auth/login" class="auth-back-link">
+          <a routerLink="/auth/login" class="auth-back-link" aria-label="Volver al inicio de sesión" title="Volver al inicio de sesión">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M19 12H5m6 6-6-6 6-6" />
             </svg>
@@ -223,13 +223,6 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
           </a>
 
           <div class="footer-right">
-            <nav class="footer-links" aria-label="Enlaces institucionales">
-              <a routerLink="/">Inicio</a>
-              <a routerLink="/sermones">Sermones</a>
-              <a routerLink="/envivo">En vivo</a>
-              <a routerLink="/visitanos">Visítanos</a>
-            </nav>
-
             <button
               type="button"
               class="footer-theme-btn"

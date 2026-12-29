@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -6,6 +5,7 @@ import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, start
 import { AuthService } from '../../../core/auth/auth.service';
 import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
@@ -14,12 +14,13 @@ import {
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { BroadcastArchiveGridComponent } from '../components/broadcast-archive-grid.component';
-import { LiveChannelsGridComponent } from '../components/live-channels-grid.component';
+import { LiveChannelCardItem, LiveChannelsGridComponent } from '../components/live-channels-grid.component';
 import { LiveCountdownComponent } from '../components/live-countdown.component';
 import { LiveEngagementPanelComponent } from '../components/live-engagement-panel.component';
 import { LiveOfflineHeroComponent } from '../components/live-offline-hero.component';
@@ -32,7 +33,6 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
   selector: 'app-live-watch-page',
   standalone: true,
   imports: [
-    DatePipe,
     TopNavbarComponent,
     PublicFooterComponent,
     LoaderComponent,
@@ -50,6 +50,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
       [brand]="navbarBrand"
       [items]="navItems()"
       [actions]="navActions()"
+      [announcement]="liveAnnouncement()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
@@ -86,12 +87,6 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
         } @else {
           <section class="theater-stage" aria-labelledby="live-broadcast-title">
             <div class="theater-container">
-              <app-live-player
-                [broadcast]="current"
-                [startSeconds]="seekSeconds()"
-                (platformChanged)="onPlatformChanged(current.id, $event)"
-                (externalOpened)="onExternalOpened(current.id, $event)" />
-
               <header class="theater-info">
                 <div class="theater-kicker">
                   @if (current.status === 'Live') {
@@ -101,29 +96,16 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
                   } @else {
                     <span class="status-tag">Replay</span>
                   }
-
-                  @if (current.seriesName) {
-                    <span class="kicker-sep" aria-hidden="true">&middot;</span>
-                    <span class="kicker-series">{{ current.seriesName }}</span>
-                  }
                 </div>
 
                 <h1 id="live-broadcast-title" class="theater-title">{{ current.title }}</h1>
-
-                <p class="theater-meta">
-                  @if (current.speakerName) {
-                    <strong class="meta-speaker">{{ current.speakerName }}</strong>
-                  }
-                  @if (current.scriptureReference) {
-                    <span aria-hidden="true">&middot;</span>
-                    <span>{{ current.scriptureReference }}</span>
-                  }
-                  @if (current.actualStartUtc || current.scheduledStartUtc) {
-                    <span aria-hidden="true">&middot;</span>
-                    <span>{{ (current.actualStartUtc || current.scheduledStartUtc) | date: 'dd MMM yyyy, h:mm a' }}</span>
-                  }
-                </p>
               </header>
+
+              <app-live-player
+                [broadcast]="current"
+                [startSeconds]="seekSeconds()"
+                (platformChanged)="onPlatformChanged(current.id, $event)"
+                (externalOpened)="onExternalOpened(current.id, $event)" />
             </div>
           </section>
 
@@ -190,16 +172,16 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
     .theater-stage {
       background-color: var(--surface-card);
       color: var(--text-primary);
-      padding: clamp(1rem, 2vw, 1.5rem) var(--public-section-x) clamp(1.75rem, 3vw, 2.5rem);
+      padding: clamp(1.5rem, 3vw, 2.25rem) var(--public-section-x) clamp(1.75rem, 3vw, 2.5rem);
     }
 
     .theater-container {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1020px;
       margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
     .stage-skeleton {
@@ -212,43 +194,35 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
       place-items: center;
     }
 
-    .theater-info { display: flex; flex-direction: column; gap: var(--space-2); }
+    .theater-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-2);
+    }
 
     .theater-kicker {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: var(--space-2);
       flex-wrap: wrap;
-      font: 700 .72rem/1 var(--font-heading);
+      font: 700 .74rem/1 var(--font-heading);
       letter-spacing: .12em;
       text-transform: uppercase;
     }
 
     .live-label { color: var(--status-live); }
-
     .status-tag { color: var(--accent-gold-text); }
-    .kicker-sep { color: var(--border-strong); }
-    .kicker-series { color: var(--accent-eyebrow); }
 
     .theater-title {
       margin: 0;
-      font: 700 clamp(1.55rem, 2.8vw, 2.35rem)/1.12 var(--font-heading);
-      letter-spacing: var(--tracking-heading);
+      font: 700 clamp(1.75rem, 3.2vw, 2.65rem)/1.12 var(--font-heading);
+      letter-spacing: -0.028em;
       color: var(--text-heading);
       text-wrap: balance;
     }
-
-    .theater-meta {
-      margin: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2);
-      font-size: .88rem;
-      color: var(--text-secondary);
-    }
-
-    .meta-speaker { font-weight: 600; color: var(--text-heading); }
 
     .engagement-section {
       padding: clamp(2.5rem, 4.5vw, 3.5rem) var(--public-section-x);
@@ -267,6 +241,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PublicBroadcastApiService);
   private readonly telemetry = inject(LiveTelemetryService);
+  private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
@@ -274,6 +249,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   protected readonly error = signal<string | null>(null);
   protected readonly selectedBroadcast = signal<PublicBroadcast | null>(null);
   protected readonly activeLive = signal<PublicBroadcast | null>(null);
+  protected readonly cachedActiveLiveId = signal<string | null>(null);
   protected readonly nextScheduled = signal<PublicBroadcast | null>(null);
   protected readonly archiveItems = signal<readonly PublicBroadcast[]>([]);
   protected readonly channels = signal<readonly PublicLiveChannel[]>([]);
@@ -284,7 +260,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
     this.selectedBroadcast() ?? this.activeLive() ?? this.nextScheduled()
   );
 
-  protected readonly resolvedChannels = computed<readonly PublicLiveChannel[]>(() => {
+  protected readonly resolvedChannels = computed<readonly LiveChannelCardItem[]>(() => {
     const base = this.channels();
     const current = this.featuredBroadcast();
     if (!current || current.platformLinks.length === 0) {
@@ -300,7 +276,7 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
 
     return base.map((ch) => ({
       ...ch,
-      channelUrl: linkByPlatform.get(ch.platform) ?? ch.channelUrl
+      actionUrl: linkByPlatform.get(ch.platform) ?? ch.channelUrl
     }));
   });
 
@@ -310,8 +286,14 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   protected readonly enableLivePrayerRequests = MEDIA_FEATURE_FLAGS.enableLivePrayerRequests;
 
   protected readonly navItems = computed(() =>
-    buildPublicNavbarItems(Boolean(this.activeLive()))
+    buildPublicNavbarItems(Boolean(this.activeLive() ?? this.cachedActiveLiveId()))
   );
+
+  protected readonly liveAnnouncement = computed(() => {
+    const liveId = this.activeLive()?.id ?? this.cachedActiveLiveId();
+    const currentId = this.featuredBroadcast()?.id ?? null;
+    return buildLiveAnnouncement(Boolean(liveId) && liveId !== currentId);
+  });
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -333,6 +315,14 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.publicBroadcastActive
+      .getActive<{ readonly hasLiveNow: boolean; readonly activeLive?: { readonly id: string } | null }>()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.cachedActiveLiveId.set(res.hasLiveNow ? (res.activeLive?.id ?? 'live') : null),
+        error: () => this.cachedActiveLiveId.set(null)
+      });
+
     this.api
       .listChannels()
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -19,8 +19,7 @@
 }
 
 .auth-back-link,
-.footer-theme-btn,
-.footer-links a {
+.footer-theme-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -44,8 +43,7 @@
 }
 
 .auth-back-link:hover,
-.footer-theme-btn:hover,
-.footer-links a:hover {
+.footer-theme-btn:hover {
   background-color: var(--surface-elevated);
   color: var(--text-primary);
 }
@@ -405,19 +403,6 @@
   height: 18px;
 }
 
-.footer-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.footer-links a {
-  padding: 0.35rem 0.65rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
 @media (max-width: 860px) {
   .auth-container { max-width: 480px; }
   .auth-grid { grid-template-columns: 1fr; min-height: 0; }
@@ -427,14 +412,20 @@
 
 @media (max-width: 560px) {
   .auth-page {
-    justify-content: space-between;
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    justify-content: flex-start;
+    padding: var(--space-4);
     background-color: var(--surface-card);
   }
-  .auth-container { flex: 1; justify-content: space-between; }
-  .auth-card { border: 0; border-radius: 0; box-shadow: none; padding: var(--space-4) 0; }
-  .auth-actions { justify-content: space-between; }
-  .auth-footer { padding: var(--space-4) 0 0; border-top: 1px solid var(--border-subtle); }
+  .auth-container { flex: 1; justify-content: flex-start; gap: var(--space-3); }
+  .auth-card { margin: clamp(2rem, 8vh, 4.5rem) 0 auto; border: 0; border-radius: 0; box-shadow: none; padding: var(--space-4) 0; }
+  .auth-brand-col { align-items: center; text-align: center; }
+  .auth-subtitle { text-wrap: balance; }
+  .auth-actions { flex-direction: column-reverse; align-items: stretch; gap: var(--space-3); }
+  .auth-primary-btn, .btn-text { width: 100%; }
+  .auth-footer { order: -1; padding: 0; }
+  .auth-back-link { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .auth-back-link span { display: none; }
+  .auth-back-link svg { width: 18px; height: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

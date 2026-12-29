@@ -125,7 +125,9 @@ export class TopNavbarComponent {
   private readonly scrollHidden = signal(false);
   private readonly pointerInside = signal(false);
   private readonly focusInside = signal(false);
-  private readonly dismissedAnnouncementIds = signal<ReadonlySet<string>>(new Set());
+  private readonly dismissedAnnouncementIds = signal<ReadonlySet<string>>(
+    this.readSessionDismissedAnnouncements()
+  );
   private suppressHideUntil = 0;
 
   protected readonly isScrolled = signal(false);
@@ -507,9 +509,39 @@ export class TopNavbarComponent {
     this.dismissedAnnouncementIds.update((set) => {
       const next = new Set(set);
       next.add(banner.id);
+      this.writeSessionDismissedAnnouncements(next);
       return next;
     });
     this.announcementDismissed.emit(banner.id);
+  }
+
+  private readSessionDismissedAnnouncements(): ReadonlySet<string> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return new Set();
+    }
+    try {
+      const raw = sessionStorage.getItem('cp_navbar_dismissed_announcements');
+      if (!raw) {
+        return new Set();
+      }
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? new Set(parsed.filter((item): item is string => typeof item === 'string'))
+        : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+
+  private writeSessionDismissedAnnouncements(ids: ReadonlySet<string>): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    try {
+      sessionStorage.setItem('cp_navbar_dismissed_announcements', JSON.stringify([...ids]));
+    } catch {
+      // Ignore storage quota or private-mode restrictions
+    }
   }
 
   protected revealTemporarily(): void {

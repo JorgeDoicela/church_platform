@@ -10,22 +10,27 @@ export const routes: Routes = [
   },
   {
     path: 'envivo',
+    title: 'En Vivo',
     loadChildren: () => import('./features/live/live.routes').then((m) => m.LIVE_ROUTES)
   },
   {
     path: 'sermones',
+    title: 'Sermones',
     loadChildren: () => import('./features/sermons/sermons.routes').then((m) => m.SERMONS_ROUTES)
   },
   {
     path: 'visitanos',
+    title: 'Visítanos',
     loadChildren: () => import('./features/visit/visit.routes').then((m) => m.VISIT_ROUTES)
   },
   {
     path: 'conocenos',
+    title: 'Conócenos',
     loadChildren: () => import('./features/about/about.routes').then((m) => m.ABOUT_ROUTES)
   },
   {
     path: 'donaciones',
+    title: 'Donaciones',
     loadChildren: () => import('./features/donations/donations.routes').then((m) => m.DONATIONS_ROUTES)
   },
   {
@@ -34,6 +39,7 @@ export const routes: Routes = [
   },
   {
     path: 'forbidden',
+    title: 'Acceso Denegado',
     loadComponent: () => import('./features/forbidden/forbidden.page').then((m) => m.ForbiddenPageComponent)
   },
   {
@@ -43,6 +49,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'communications',
+        title: 'Comunicaciones',
         canActivate: [
           permissionGuard([
             PERMISSIONS.communications.projectsRead,
@@ -54,6 +61,7 @@ export const routes: Routes = [
       },
       {
         path: 'broadcasting',
+        title: 'Transmisiones',
         canActivate: [
           permissionGuard([
             PERMISSIONS.broadcasting.livesRead,
@@ -66,6 +74,7 @@ export const routes: Routes = [
       },
       {
         path: 'sermons',
+        title: 'Gestión de Sermones',
         canActivate: [
           permissionGuard([
             PERMISSIONS.sermons.catalogRead,
@@ -77,6 +86,7 @@ export const routes: Routes = [
       },
       {
         path: 'schedules',
+        title: 'Horarios',
         canActivate: [
           permissionGuard([
             PERMISSIONS.schedules.catalogRead,
@@ -87,7 +97,19 @@ export const routes: Routes = [
           import('./features/schedules-admin/schedules-admin.routes').then((m) => m.SCHEDULES_ADMIN_ROUTES)
       },
       {
+        path: 'events',
+        canActivate: [
+          permissionGuard([
+            PERMISSIONS.events.catalogRead,
+            PERMISSIONS.events.catalogManage
+          ])
+        ],
+        loadChildren: () =>
+          import('./features/events-admin/events-admin.routes').then((m) => m.EVENTS_ADMIN_ROUTES)
+      },
+      {
         path: 'donations',
+        title: 'Gestión de Donaciones',
         canActivate: [
           permissionGuard([
             PERMISSIONS.donations.catalogRead,
@@ -99,6 +121,7 @@ export const routes: Routes = [
       },
       {
         path: 'security',
+        title: 'Seguridad',
         loadChildren: () =>
           import('./features/security/security.routes').then((m) => m.SECURITY_ROUTES)
       }

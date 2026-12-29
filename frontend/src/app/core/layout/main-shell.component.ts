@@ -11,7 +11,7 @@ import { ScrollAreaComponent } from '../../shared/components/scroll-area.compone
 
 const PASSKEY_PROMPT_DISMISSED_PREFIX = 'cp_passkey_prompt_dismissed_';
 
-type NavIcon = 'communications' | 'broadcasting' | 'sermons' | 'schedules' | 'donations' | 'security';
+type NavIcon = 'communications' | 'broadcasting' | 'sermons' | 'schedules' | 'events' | 'donations' | 'security';
 
 interface NavItem {
   readonly label: string;
@@ -136,6 +136,12 @@ interface NavItem {
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
                               <circle cx="12" cy="12" r="9" />
                               <path d="M12 7v5l3 2" stroke-linecap="round" />
+                            </svg>
+                          }
+                          @case ('events') {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
+                              <rect x="3" y="4" width="18" height="18" rx="2" />
+                              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
                             </svg>
                           }
                           @case ('donations') {
@@ -565,6 +571,16 @@ export class MainShellComponent implements OnInit {
       requiredPermissions: [
         PERMISSIONS.schedules.catalogRead,
         PERMISSIONS.schedules.catalogManage
+      ]
+    },
+    {
+      label: 'Actividades',
+      route: '/events',
+      icon: 'events',
+      section: 'portal',
+      requiredPermissions: [
+        PERMISSIONS.events.catalogRead,
+        PERMISSIONS.events.catalogManage
       ]
     },
     {

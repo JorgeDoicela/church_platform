@@ -75,7 +75,7 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
     imageUrl: '/images/landing/community/11-portada-iglesia-exterior.webp',
     imageAlt: 'Fachada exterior del templo de la Iglesia Bautista Soberano Señor en Guamaní - Cornejo, Quito',
     secondaryImageUrl: '/images/landing/community/07-auditorio-soberano-senor.webp',
-    secondaryImageAlt: 'Congregación reunida en el auditorio principal durante la predicación dominical',
+    secondaryImageAlt: 'Congregación reunida en el templo durante la predicación dominical',
     milestones: [
       {
         id: 'hist-origen',

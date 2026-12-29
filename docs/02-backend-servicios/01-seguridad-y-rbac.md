@@ -98,13 +98,16 @@ Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/P
 | `schedules:catalog:read` | Schedules | Consultar horarios semanales de reuniones en el panel administrativo |
 | `schedules:catalog:manage` | Schedules | Crear, editar, reordenar y activar/ocultar horarios semanales |
 | `schedules:catalog:delete` | Schedules | Eliminar horarios semanales de reuniones |
+| `events:catalog:read` | Events | Consultar actividades y eventos en el panel administrativo |
+| `events:catalog:manage` | Events | Crear, editar, publicar, cancelar, reordenar y subir portadas de actividades |
+| `events:catalog:delete` | Events | Eliminar actividades y eventos |
 
 ## 4. Roles Base Sembrados y Bootstrap Admin
 
 Sembrados de forma idempotente por [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs) junto con el ministerio `communications`:
 
-- **Communications Leader:** Todos los permisos de los módulos `Communications`, `Broadcasting`, `Sermons` y `Schedules`.
-- **Communications Volunteer:** `communications:projects:read`, `communications:tasks:read`, `communications:tasks:manage`, `broadcasting:lives:read`, `broadcasting:analytics:read`, `sermons:catalog:read`, `schedules:catalog:read`.
+- **Communications Leader:** Todos los permisos de los módulos `Communications`, `Broadcasting`, `Sermons`, `Schedules` y `Events`.
+- **Communications Volunteer:** `communications:projects:read`, `communications:tasks:read`, `communications:tasks:manage`, `broadcasting:lives:read`, `broadcasting:analytics:read`, `sermons:catalog:read`, `schedules:catalog:read`, `events:catalog:read`.
 - **Bootstrap Super Administrators:** Si `BootstrapAdmins` (array de objetos con `Email`, `Password`, `FullName`, `Username`; o el formato legado `BootstrapAdmin:Email` / `BootstrapAdmin:Password`) tiene cuentas definidas que no existen aún, se crean usuarios con `IsSuperAdmin = true` asignados al rol `Communications Leader` en el ministerio `communications`.
 
 ## 5. Rate Limiting y CORS

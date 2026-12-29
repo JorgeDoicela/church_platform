@@ -54,7 +54,7 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
       href: '/visitanos',
       route: '/visitanos',
       imageUrl: '/images/landing/community/03-auditorio-adoracion-amplio.webp',
-      imageAlt: 'Congregación reunida en adoración en el auditorio de la Iglesia Bautista Soberano Señor',
+      imageAlt: 'Congregación reunida en adoración en el templo de la Iglesia Bautista Soberano Señor',
       imagePosition: 'center center'
     },
     {
@@ -74,44 +74,7 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
   featuredSermon: null,
   eventsEyebrow: 'EVENTOS',
   eventsHeading: 'Próximas actividades',
-  events: [
-    {
-      id: 'evt-adoracion',
-      dateLabel: 'VIERNES, 18 DE DICIEMBRE',
-      title: 'Noche de Adoración y Gratitud',
-      timeRange: '7:30 p. m. - 9:30 p. m.',
-      location: 'Auditorio Principal · IBSS',
-      description:
-        'Un tiempo especial de alabanza congregacional, lectura bíblica y gratitud por la fidelidad de Dios durante todo el año.',
-      imageUrl: '/images/landing/community/16-silueta-luz-adoracion.webp',
-      imageAlt: 'Congregación adorando en contraluz dentro del auditorio principal de IBSS',
-      imagePosition: 'center 35%'
-    },
-    {
-      id: 'evt-oracion',
-      dateLabel: 'SÁBADO, 19 DE DICIEMBRE',
-      title: 'Tiempo de Oración Congregacional',
-      timeRange: '6:30 a. m. - 8:00 a. m.',
-      location: 'Salón de Comunión · IBSS',
-      description:
-        'Reunión matutina para interceder juntos por las familias, los ministerios locales y la obra misionera.',
-      imageUrl: '/images/landing/community/14-salon-luces-comunion.webp',
-      imageAlt: 'Reunión congregacional de oración y comunión en ambiente cálido',
-      imagePosition: 'center 35%'
-    },
-    {
-      id: 'evt-estudio',
-      dateLabel: 'MIÉRCOLES, 23 DE DICIEMBRE',
-      title: 'Estudio Bíblico de Mitad de Semana',
-      timeRange: '7:30 p. m. - 9:00 p. m.',
-      location: 'Auditorio Principal · IBSS',
-      description:
-        'Exposición versículo a versículo y espacio de diálogo en comunidad abierto a visitantes y miembros.',
-      imageUrl: '/images/landing/community/13-coliseo-adoracion-espaldas.webp',
-      imageAlt: 'Congregación reunida en plano amplio adorando y compartiendo la enseñanza bíblica',
-      imagePosition: 'center 35%'
-    }
-  ],
+  events: [],
   quoteHeading: 'Gracia que preserva.',
   quoteText:
     'La misma gracia de Dios que nos trajo a Su presencia es la gracia que nos mantiene en Su presencia y nos preserva hasta el final.',

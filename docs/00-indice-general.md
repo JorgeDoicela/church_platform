@@ -23,6 +23,8 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [03 - Módulo Broadcasting (Lives, Analíticas y Oraciones)](02-backend-servicios/03-modulo-broadcasting-api.md) | Contratos REST públicos y RBAC, validación multiplataforma (`BroadcastUrl`), polling YouTube Data API v3, telemetría anónima y peticiones de oración. |
 | [04 - Módulo Sermones (Catálogo y Series API)](02-backend-servicios/04-modulo-sermones-api.md) | Endpoints públicos y administrativos RBAC para gestión de sermones, series bíblicas, resolución de video (`SermonMediaUrl`), carga WebP y conteo atómico de vistas. |
 | [05 - Módulo Horarios (API Pública y Administrativa)](02-backend-servicios/05-modulo-horarios-api.md) | Endpoints públicos y administrativos RBAC para gestión, activación y reordenamiento de horarios semanales de reuniones y cultos. |
+| [06 - Módulo Donaciones (API Pública y Administrativa)](02-backend-servicios/06-modulo-donaciones-api.md) | Endpoints públicos y administrativos RBAC para canales de donación, fondos, preguntas frecuentes y carga de códigos QR. |
+| [07 - Módulo Actividades (API Pública y Administrativa)](02-backend-servicios/07-modulo-actividades-api.md) | Endpoints públicos y administrativos RBAC para gestión de próximas actividades con fecha específica, publicación, cancelación, reordenamiento y subida de portadas WebP. |
 
 ## 03 - Base de Datos
 

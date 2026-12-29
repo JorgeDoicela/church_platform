@@ -25,7 +25,6 @@ import {
             [alt]="sermon().title"
             loading="lazy"
             decoding="async" />
-          <div class="sermon-scrim" aria-hidden="true"></div>
           @if (durationLabel(); as dur) {
             <span class="sermon-duration">{{ dur }}</span>
           }
@@ -91,23 +90,6 @@ import {
 
     .sermon-link-wrap:hover .sermon-image {
       transform: scale(1.03);
-    }
-
-    .sermon-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(var(--scrim-rgb), 0.38) 0%,
-        transparent 44%
-      );
-      opacity: 0.72;
-      transition: opacity 260ms ease;
-      pointer-events: none;
-    }
-
-    .sermon-link-wrap:hover .sermon-scrim {
-      opacity: 0.45;
     }
 
     .sermon-duration {
@@ -189,8 +171,7 @@ import {
 
     @media (prefers-reduced-motion: reduce) {
       .sermon-poster,
-      .sermon-image,
-      .sermon-scrim {
+      .sermon-image {
         transition: none;
       }
 

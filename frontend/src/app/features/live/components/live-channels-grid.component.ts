@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LivePlatform, PublicLiveChannel } from '../models/live.models';
 
+export interface LiveChannelCardItem extends PublicLiveChannel {
+  readonly actionUrl?: string;
+}
+
 @Component({
   selector: 'app-live-channels-grid',
   standalone: true,
@@ -12,7 +16,7 @@ import { LivePlatform, PublicLiveChannel } from '../models/live.models';
           <a
             class="channel-card"
             [class.is-primary]="first"
-            [href]="ch.channelUrl"
+            [href]="ch.actionUrl ?? ch.channelUrl"
             target="_blank"
             rel="noopener noreferrer"
             [attr.aria-label]="'Abrir canal oficial de ' + ch.label">
@@ -49,13 +53,15 @@ import { LivePlatform, PublicLiveChannel } from '../models/live.models';
                   <h2 class="channel-name">{{ ch.label }}</h2>
                 </div>
 
-                <span class="channel-handle font-heading">{{ extractHandle(ch.channelUrl) }}</span>
+                @if (extractHandle(ch.channelUrl); as handle) {
+                  <span class="channel-handle font-heading">{{ handle }}</span>
+                }
               </div>
 
               <p class="channel-desc">{{ describePlatform(ch.platform) }}</p>
 
               <div class="channel-footer">
-                <span class="btn channel-cta" [class.btn-primary]="first" [class.btn-secondary]="!first">
+                <span class="btn btn-secondary channel-cta">
                   <span>Ver en {{ ch.label }}</span>
                   <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -225,7 +231,7 @@ import { LivePlatform, PublicLiveChannel } from '../models/live.models';
   `]
 })
 export class LiveChannelsGridComponent {
-  readonly channels = input.required<readonly PublicLiveChannel[]>();
+  readonly channels = input.required<readonly LiveChannelCardItem[]>();
 
   protected resolveArtwork(platform: LivePlatform): string {
     switch (platform) {
@@ -243,8 +249,12 @@ export class LiveChannelsGridComponent {
   protected extractHandle(rawUrl: string): string {
     try {
       const parsed = new URL(rawUrl);
-      const firstSegment = parsed.pathname.split('/').filter(Boolean)[0];
-      return firstSegment || parsed.hostname.replace(/^www\./, '');
+      const firstSegment = parsed.pathname.split('/').filter(Boolean)[0] ?? '';
+      const reservedPaths = new Set(['watch', 'live', 'video', 'videos', 'embed', 'share', 'shorts', 'channel', 'reel', 'p']);
+      if (!firstSegment || reservedPaths.has(firstSegment.toLowerCase())) {
+        return '';
+      }
+      return firstSegment;
     } catch {
       return '';
     }

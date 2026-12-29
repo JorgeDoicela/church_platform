@@ -49,6 +49,11 @@
   font-size: 0.94rem;
   color: var(--text-secondary);
   line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.schedule-item {
+  display: inline;
 }
 
 .detail-value a {
@@ -167,10 +172,52 @@
 }
 
 @media (max-width: 768px) {
+  .visit-layout {
+    gap: var(--space-5);
+  }
+
+  .visit-body {
+    gap: var(--space-5);
+  }
+
+  .visit-info-bar {
+    gap: var(--space-4);
+  }
+
   .visit-details {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
-    text-align: center;
+    gap: 0;
+    text-align: left;
+  }
+
+  .visit-detail + .visit-detail {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .detail-value {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .schedule-sep {
+    display: none;
+  }
+
+  .visit-cta {
+    width: 100%;
+  }
+
+  .visit-cta .btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .map-stage {
@@ -181,7 +228,7 @@
   .map-frame,
   .map-3d-view,
   .map-3d-placeholder {
-    height: 420px;
+    height: 380px;
   }
 
   .map-mode-switch {

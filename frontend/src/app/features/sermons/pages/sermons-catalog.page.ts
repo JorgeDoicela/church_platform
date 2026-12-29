@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -15,6 +14,7 @@ import {
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser
@@ -44,6 +44,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       [brand]="navbarBrand"
       [items]="navItems()"
       [actions]="navActions()"
+      [announcement]="liveAnnouncement()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
@@ -322,7 +323,6 @@ export class SermonsCatalogPageComponent implements OnInit {
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly titleService = inject(Title);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
@@ -330,6 +330,7 @@ export class SermonsCatalogPageComponent implements OnInit {
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
   protected readonly hasLiveNow = signal(false);
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
+  protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -413,8 +414,6 @@ export class SermonsCatalogPageComponent implements OnInit {
         this.bibleBooks.set(res.bibleBooks);
         this.loading.set(false);
       });
-
-    this.titleService.setTitle('Sermones · IBSS');
 
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))

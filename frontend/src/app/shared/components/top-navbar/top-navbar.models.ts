@@ -107,6 +107,7 @@ export interface NavbarActionButton {
 export interface NavbarAnnouncement {
   readonly id: string;
   readonly message: string;
+  readonly mobileMessage?: string;
   readonly badge?: string;
   readonly tone?: NavbarAnnouncementTone;
   readonly actionLabel?: string;

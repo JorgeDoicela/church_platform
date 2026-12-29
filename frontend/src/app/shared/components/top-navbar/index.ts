@@ -7,6 +7,7 @@ export { TopNavbarUserMenuComponent } from './top-navbar-user-menu.component';
 export {
   IBSS_NAVBAR_BRAND,
   PUBLIC_USER_MENU_ITEMS,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser

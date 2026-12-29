@@ -15,7 +15,7 @@ const TEST_SCHEDULES: readonly VisitServiceSchedule[] = [
     description: 'Adoración y predicación expositiva.',
     modality: 'InPerson',
     modalityLabel: 'Presencial',
-    location: 'Auditorio Principal · IBSS',
+    location: 'Templo · IBSS',
     meetingUrl: null,
     audienceNote: 'Todos bienvenidos'
   },
@@ -32,7 +32,7 @@ const TEST_SCHEDULES: readonly VisitServiceSchedule[] = [
     description: 'Adoración y predicación expositiva.',
     modality: 'InPerson',
     modalityLabel: 'Presencial',
-    location: 'Auditorio Principal · IBSS',
+    location: 'Templo · IBSS',
     meetingUrl: null,
     audienceNote: 'Todos bienvenidos'
   },
@@ -49,7 +49,7 @@ const TEST_SCHEDULES: readonly VisitServiceSchedule[] = [
     description: 'Reunión presencial de mitad de semana.',
     modality: 'InPerson',
     modalityLabel: 'Presencial',
-    location: 'Templo Principal · IBSS',
+    location: 'Templo · IBSS',
     meetingUrl: null,
     audienceNote: 'Presencial'
   }

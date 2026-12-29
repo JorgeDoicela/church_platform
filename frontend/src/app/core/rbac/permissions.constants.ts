@@ -30,6 +30,11 @@ export const PERMISSIONS = {
     catalogManage: 'schedules:catalog:manage',
     catalogDelete: 'schedules:catalog:delete'
   },
+  events: {
+    catalogRead: 'events:catalog:read',
+    catalogManage: 'events:catalog:manage',
+    catalogDelete: 'events:catalog:delete'
+  },
   donations: {
     catalogRead: 'donations:catalog:read',
     catalogManage: 'donations:catalog:manage',

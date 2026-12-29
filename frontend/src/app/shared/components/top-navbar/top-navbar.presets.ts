@@ -1,5 +1,6 @@
 import {
   NavbarActionButton,
+  NavbarAnnouncement,
   NavbarBrand,
   NavbarItem,
   NavbarUser,
@@ -50,6 +51,22 @@ export const PUBLIC_USER_MENU_ITEMS: readonly NavbarUserMenuItem[] = [
     dividerBefore: true
   }
 ];
+
+export function buildLiveAnnouncement(hasLiveNow: boolean): NavbarAnnouncement | null {
+  if (!hasLiveNow) {
+    return null;
+  }
+  return {
+    id: 'live-now-banner',
+    badge: 'En vivo',
+    message: 'Estamos transmitiendo nuestro culto en directo.',
+    mobileMessage: 'Culto en directo',
+    tone: 'live',
+    actionLabel: 'Ver ahora',
+    actionRoute: '/envivo',
+    dismissible: true
+  };
+}
 
 export function buildPublicNavbarItems(hasLiveNow = false): readonly NavbarItem[] {
   return [

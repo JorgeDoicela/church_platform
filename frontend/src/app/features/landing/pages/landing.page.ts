@@ -9,14 +9,16 @@ import {
   buildScheduleSummary
 } from '../../../shared/schedules/public-schedule.utils';
 import { PublicSchedulesService } from '../../../shared/schedules/public-schedules.service';
+import { PublicEventsService } from '../../../shared/events/public-events.service';
+import { mapPublicEventToLandingItem } from '../../../shared/events/public-event.utils';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import {
   IBSS_NAVBAR_BRAND,
-  NavbarAnnouncement,
   NavbarBrand,
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser
@@ -181,17 +183,24 @@ interface PublicFeaturedQuotePayload {
         </div>
       </section>
 
-      <section id="eventos" class="public-section public-section-tinted" aria-labelledby="events-heading">
-        <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <span class="public-eyebrow">{{ content().eventsEyebrow }}</span>
-            <h2 id="events-heading" class="public-heading">{{ content().eventsHeading }}</h2>
+      @if (!eventsLoading() && content().events.length > 0) {
+        <section id="eventos" class="public-section public-section-tinted" aria-labelledby="events-heading">
+          <div class="public-container stack-lg">
+            <div class="public-section-header">
+              <span class="public-eyebrow">{{ content().eventsEyebrow }}</span>
+              <h2 id="events-heading" class="public-heading">{{ content().eventsHeading }}</h2>
+            </div>
+            <app-events-grid [events]="content().events" />
           </div>
-          <app-events-grid [events]="content().events" />
-        </div>
-      </section>
+        </section>
+      }
 
-      <section id="visitanos" class="public-section public-section-white" aria-labelledby="visit-heading">
+      <section
+        id="visitanos"
+        class="public-section"
+        [class.public-section-white]="!eventsLoading() && content().events.length > 0"
+        [class.public-section-tinted]="eventsLoading() || content().events.length === 0"
+        aria-labelledby="visit-heading">
         <div class="public-container-wide">
           <app-visit-section [info]="content().visitInfo" />
         </div>
@@ -209,11 +218,13 @@ export class LandingPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly publicSchedulesService = inject(PublicSchedulesService);
+  private readonly publicEventsService = inject(PublicEventsService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
   protected readonly content = signal(DEFAULT_LANDING_CONTENT);
   protected readonly hasLiveNow = signal(false);
   protected readonly sermonsLoading = signal(true);
+  protected readonly eventsLoading = signal(true);
 
   ngOnInit(): void {
     this.publicBroadcastActive
@@ -222,6 +233,22 @@ export class LandingPageComponent implements OnInit {
       .subscribe({
         next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
         error: () => this.hasLiveNow.set(false)
+      });
+
+    this.publicEventsService
+      .listUpcoming(6)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (events) => {
+          this.content.update((current) => ({
+            ...current,
+            events: events.map(mapPublicEventToLandingItem)
+          }));
+          this.eventsLoading.set(false);
+        },
+        error: () => {
+          this.eventsLoading.set(false);
+        }
       });
 
     this.publicSchedulesService
@@ -390,20 +417,9 @@ export class LandingPageComponent implements OnInit {
 
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
 
-  protected readonly liveAnnouncement = computed<NavbarAnnouncement | null>(() => {
-    if (!this.hasLiveNow()) {
-      return null;
-    }
-    return {
-      id: 'live-now-banner',
-      badge: 'En vivo',
-      message: 'Estamos transmitiendo nuestro culto en directo.',
-      tone: 'live',
-      actionLabel: 'Ver ahora',
-      actionRoute: '/envivo',
-      dismissible: true
-    };
-  });
+  protected readonly liveAnnouncement = computed(() =>
+    buildLiveAnnouncement(this.hasLiveNow())
+  );
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())

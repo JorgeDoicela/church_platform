@@ -1,0 +1,263 @@
+<div class="drawer-backdrop" role="presentation" (click)="onBackdropClick($event)">
+  <aside
+    class="drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="event-drawer-title">
+    <header class="drawer-header">
+      <div>
+        <span class="eyebrow">{{ isEditMode() ? 'EDITAR ACTIVIDAD' : 'NUEVA ACTIVIDAD' }}</span>
+        <h2 id="event-drawer-title" class="drawer-title">
+          {{ isEditMode() ? 'Editar actividad' : 'Registrar nueva actividad' }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        [disabled]="saving() || uploadingCover()"
+        (click)="closed.emit()">
+        Cerrar
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <form class="form-stack" (ngSubmit)="submit()">
+        <div class="preview-card" aria-label="Vista previa de tarjeta pública">
+          <div class="preview-poster">
+            @if (imageUrl()) {
+              <img
+                [src]="imageUrl()"
+                [alt]="imageAlt() || title() || 'Portada de actividad'"
+                [style.object-position]="imagePosition()" />
+            } @else {
+              <span class="preview-empty">Sin imagen de portada</span>
+            }
+          </div>
+          <div class="preview-copy">
+            <div class="preview-header">
+              <span class="preview-date font-heading">{{ previewDateLabel() }}</span>
+              <span class="preview-status">{{ previewStatusLabel() }}</span>
+            </div>
+            <span class="preview-title font-heading">{{ title() || 'Título de la actividad' }}</span>
+            <span class="preview-meta">{{ previewTimeRange() }} &middot; {{ location() || 'Ubicación' }}</span>
+          </div>
+        </div>
+
+        @if (validationError()) {
+          <div class="alert-error" role="alert">{{ validationError() }}</div>
+        }
+
+        <div class="field">
+          <label for="event-title">Título *</label>
+          <input
+            id="event-title"
+            name="title"
+            type="text"
+            class="input"
+            maxlength="160"
+            required
+            placeholder="Ej. Noche de Adoración y Gratitud"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-date">Fecha *</label>
+            <input
+              id="event-date"
+              name="eventDate"
+              type="date"
+              class="input"
+              required
+              [ngModel]="eventDate()"
+              (ngModelChange)="eventDate.set($event)" />
+          </div>
+
+          <div class="field">
+            <label for="event-status">Estado *</label>
+            <select
+              id="event-status"
+              name="status"
+              class="input"
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event)">
+              @for (opt of statusOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-start">Hora de inicio *</label>
+            <input
+              id="event-start"
+              name="startTime"
+              type="time"
+              class="input"
+              required
+              [ngModel]="startTime()"
+              (ngModelChange)="startTime.set($event)" />
+          </div>
+
+          <div class="field">
+            <label for="event-end">
+              Hora de fin
+              <span class="field-hint">(opcional)</span>
+            </label>
+            <input
+              id="event-end"
+              name="endTime"
+              type="time"
+              class="input"
+              [ngModel]="endTime()"
+              (ngModelChange)="endTime.set($event)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="event-location">Ubicación *</label>
+          <input
+            id="event-location"
+            name="location"
+            type="text"
+            class="input"
+            maxlength="200"
+            required
+            placeholder="Ej. Templo · IBSS"
+            [ngModel]="location()"
+            (ngModelChange)="location.set($event)" />
+        </div>
+
+        <div class="field">
+          <label for="event-description">Descripción *</label>
+          <textarea
+            id="event-description"
+            name="description"
+            class="input textarea"
+            maxlength="1200"
+            required
+            placeholder="Describe brevemente el propósito de la actividad y quiénes pueden asistir."
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="event-image-url">Imagen de portada *</label>
+          <div class="upload-row">
+            <input
+              #coverInput
+              id="event-cover-file"
+              type="file"
+              class="file-input-hidden"
+              accept="image/png,image/jpeg,image/webp"
+              (change)="onCoverFileSelected($event)" />
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="uploadingCover() || saving()"
+              (click)="coverInput.click()">
+              @if (uploadingCover()) {
+                <app-loader mode="inline" size="xs" tone="inherit" />
+                Subiendo y optimizando...
+              } @else {
+                Subir imagen (WebP automático)
+              }
+            </button>
+            <span class="field-hint">PNG, JPG o WebP hasta 10 MB</span>
+          </div>
+          <input
+            id="event-image-url"
+            name="imageUrl"
+            type="text"
+            class="input"
+            maxlength="1000"
+            required
+            placeholder="/images/uploads/events/... o https://..."
+            [ngModel]="imageUrl()"
+            (ngModelChange)="imageUrl.set($event)" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-image-alt">
+              Texto alternativo (accesibilidad)
+              <span class="field-hint">(opcional)</span>
+            </label>
+            <input
+              id="event-image-alt"
+              name="imageAlt"
+              type="text"
+              class="input"
+              maxlength="240"
+              placeholder="Descripción breve de la fotografía"
+              [ngModel]="imageAlt()"
+              (ngModelChange)="imageAlt.set($event)" />
+          </div>
+
+          <div class="field">
+            <label for="event-image-position">Encuadre de imagen</label>
+            <select
+              id="event-image-position"
+              name="imagePosition"
+              class="input"
+              [ngModel]="imagePosition()"
+              (ngModelChange)="imagePosition.set($event)">
+              @for (pos of imagePositionOptions; track pos.value) {
+                <option [value]="pos.value">{{ pos.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-order">Orden de visualización</label>
+            <input
+              id="event-order"
+              name="displayOrder"
+              type="number"
+              min="0"
+              class="input"
+              [ngModel]="displayOrder()"
+              (ngModelChange)="displayOrder.set(+$event)" />
+          </div>
+
+          <div class="toggles-stack">
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                name="isFeatured"
+                [ngModel]="isFeatured()"
+                (ngModelChange)="isFeatured.set($event)" />
+              <span>Marcar como actividad destacada</span>
+            </label>
+          </div>
+        </div>
+
+        <footer class="drawer-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving() || uploadingCover()"
+            (click)="closed.emit()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="saving() || uploadingCover()">
+            @if (saving()) {
+              <app-loader mode="inline" size="xs" tone="inherit" />
+              Guardando...
+            } @else {
+              {{ isEditMode() ? 'Guardar cambios' : 'Crear actividad' }}
+            }
+          </button>
+        </footer>
+      </form>
+    </div>
+  </aside>
+</div>

@@ -6,6 +6,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, filter, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { formatAppTitle } from '../../../core/routing/app-title.strategy';
 import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
@@ -18,6 +19,7 @@ import {
   NavbarUserMenuItem,
   PUBLIC_USER_MENU_ITEMS,
   TopNavbarComponent,
+  buildLiveAnnouncement,
   buildPublicNavbarActions,
   buildPublicNavbarItems,
   toNavbarUser
@@ -52,6 +54,7 @@ import {
       [brand]="navbarBrand"
       [items]="navItems()"
       [actions]="navActions()"
+      [announcement]="liveAnnouncement()"
       [user]="navbarUser()"
       [userMenuItems]="userMenuItems"
       behavior="smart-hide"
@@ -443,6 +446,7 @@ export class SermonDetailPageComponent implements OnInit {
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
   protected readonly hasLiveNow = signal(false);
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
+  protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
 
   protected readonly navActions = computed(() =>
     buildPublicNavbarActions(this.authService.isAuthenticated())
@@ -495,7 +499,7 @@ export class SermonDetailPageComponent implements OnInit {
           return;
         }
         this.sermon.set(detail);
-        this.titleService.setTitle(`${detail.title} · IBSS`);
+        this.titleService.setTitle(formatAppTitle(detail.title));
         this.loading.set(false);
         this.api
           .recordView(detail.id)

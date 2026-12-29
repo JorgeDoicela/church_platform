@@ -98,13 +98,6 @@ export class QuoteBannerComponent {
 
       const updateProgress = (): void => {
         rafId = null;
-        if (window.innerWidth < 900) {
-          stage.style.setProperty('--p', '1');
-          stage.style.setProperty('--head-p', '1');
-          stage.style.setProperty('--copy-p', '1');
-          return;
-        }
-
         const rect = track.getBoundingClientRect();
         const scrollableDistance = Math.max(1, track.offsetHeight - window.innerHeight);
         const raw = -rect.top / scrollableDistance;

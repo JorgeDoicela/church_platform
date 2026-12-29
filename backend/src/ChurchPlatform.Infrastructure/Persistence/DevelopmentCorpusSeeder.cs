@@ -1,4 +1,5 @@
 using ChurchPlatform.Domain.Broadcasting;
+using ChurchPlatform.Domain.Events;
 using ChurchPlatform.Domain.Schedules;
 using ChurchPlatform.Domain.Sermons;
 using Microsoft.EntityFrameworkCore;
@@ -168,6 +169,7 @@ public sealed class DevelopmentCorpusSeeder(
         }
 
         await SeedDefaultSchedulesAsync(ministry.Id, cancellationToken);
+        await SeedDefaultEventsAsync(ministry.Id, cancellationToken);
         await SeedDefaultLiveChannelsAsync(ministry.Id, cancellationToken);
     }
 
@@ -459,6 +461,35 @@ public sealed class DevelopmentCorpusSeeder(
 
     private async Task SeedDefaultSchedulesAsync(Guid ministryId, CancellationToken cancellationToken)
     {
+        var schedulesToNormalize = await dbContext.ServiceSchedules
+            .Where(s => s.Location == "Auditorio Principal · IBSS" || s.Location == "Templo Principal · IBSS")
+            .ToListAsync(cancellationToken);
+
+        if (schedulesToNormalize.Count > 0)
+        {
+            foreach (var schedule in schedulesToNormalize)
+            {
+                schedule.Update(
+                    schedule.Title,
+                    schedule.Badge,
+                    schedule.Description,
+                    schedule.DayOfWeek,
+                    schedule.StartTime,
+                    schedule.EndTime,
+                    schedule.DurationMinutes,
+                    schedule.Modality,
+                    "Templo · IBSS",
+                    schedule.MeetingUrl,
+                    schedule.AudienceNote,
+                    schedule.IsActive,
+                    schedule.ShowInHeroSummary,
+                    schedule.DisplayOrder,
+                    schedule.IsLiveStreamed);
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
         if (await dbContext.ServiceSchedules.AnyAsync(cancellationToken))
         {
             return;
@@ -476,7 +507,7 @@ public sealed class DevelopmentCorpusSeeder(
                 endTime: new TimeOnly(10, 0),
                 durationMinutes: 120,
                 modality: ScheduleModality.InPerson,
-                location: "Auditorio Principal · IBSS",
+                location: "Templo · IBSS",
                 meetingUrl: null,
                 audienceNote: "Todos bienvenidos · 2 servicios dominicales",
                 isActive: true,
@@ -494,7 +525,7 @@ public sealed class DevelopmentCorpusSeeder(
                 endTime: new TimeOnly(13, 0),
                 durationMinutes: 120,
                 modality: ScheduleModality.InPerson,
-                location: "Auditorio Principal · IBSS",
+                location: "Templo · IBSS",
                 meetingUrl: null,
                 audienceNote: "Todos bienvenidos · Ideal para familias y visitantes",
                 isActive: true,
@@ -528,7 +559,7 @@ public sealed class DevelopmentCorpusSeeder(
                 endTime: null,
                 durationMinutes: 90,
                 modality: ScheduleModality.InPerson,
-                location: "Templo Principal · IBSS",
+                location: "Templo · IBSS",
                 meetingUrl: null,
                 audienceNote: "Presencial · Entrada libre sin registro previo",
                 isActive: true,
@@ -563,7 +594,7 @@ public sealed class DevelopmentCorpusSeeder(
                 endTime: null,
                 durationMinutes: 90,
                 modality: ScheduleModality.InPerson,
-                location: "Templo Principal · IBSS",
+                location: "Templo · IBSS",
                 meetingUrl: null,
                 audienceNote: "Presencial · Varones de la congregación e invitados",
                 isActive: true,
@@ -580,7 +611,7 @@ public sealed class DevelopmentCorpusSeeder(
                 endTime: null,
                 durationMinutes: 120,
                 modality: ScheduleModality.InPerson,
-                location: "Templo Principal · IBSS",
+                location: "Templo · IBSS",
                 meetingUrl: null,
                 audienceNote: "Presencial · Todos los jóvenes son bienvenidos",
                 isActive: true,
@@ -628,5 +659,50 @@ public sealed class DevelopmentCorpusSeeder(
         await dbContext.LiveChannels.AddRangeAsync(defaults, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Default official live channels seeded ({Count} channels).", defaults.Length);
+    }
+
+    private static readonly string[] LegacyDemoEventSlugs =
+    [
+        "noche-de-adoracion-y-gratitud",
+        "tiempo-de-oracion-congregacional",
+        "estudio-biblico-de-mitad-de-semana"
+    ];
+
+    private async Task SeedDefaultEventsAsync(Guid ministryId, CancellationToken cancellationToken)
+    {
+        var legacyEvents = await dbContext.ChurchEvents
+            .Where(e => e.MinistryId == ministryId && LegacyDemoEventSlugs.Contains(e.Slug))
+            .ToListAsync(cancellationToken);
+
+        if (legacyEvents.Count > 0)
+        {
+            dbContext.ChurchEvents.RemoveRange(legacyEvents);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        if (await dbContext.ChurchEvents.AnyAsync(e => e.MinistryId == ministryId, cancellationToken))
+        {
+            return;
+        }
+
+        var firstService2027 = ChurchEvent.Create(
+            ministryId: ministryId,
+            title: "Primer Servicio del Año 2027",
+            slug: "primer-servicio-del-ano-2027",
+            description: "Iniciemos juntos el 2027 adorando al Señor en nuestro primer servicio del año (cultos 8:00 AM y 11:00 AM). Te invitamos a asistir con ropa blanca para celebrar en unidad y gratitud.",
+            eventDate: new DateOnly(2027, 1, 3),
+            startTime: new TimeOnly(8, 0),
+            endTime: new TimeOnly(10, 0),
+            location: "Templo · IBSS",
+            imageUrl: "/images/landing/community/03-auditorio-adoracion-amplio.webp",
+            imageAlt: "Congregación reunida en adoración en el templo de IBSS",
+            imagePosition: "center 35%",
+            status: EventStatus.Published,
+            isFeatured: true,
+            displayOrder: 1);
+
+        await dbContext.ChurchEvents.AddAsync(firstService2027, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Default church event seeded: Primer Servicio del Año 2027.");
     }
 }

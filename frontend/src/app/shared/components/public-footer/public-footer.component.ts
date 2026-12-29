@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-public-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer id="contacto" class="footer">
@@ -26,13 +26,13 @@ import { RouterLink } from '@angular/router';
           </a>
 
           <nav class="footer-nav" aria-label="Navegación del pie de página">
-            <a routerLink="/conocenos">Conócenos</a>
-            <a routerLink="/sermones">Sermones</a>
-            <a routerLink="/envivo">En vivo</a>
-            <a routerLink="/visitanos">Visítanos</a>
-            <a routerLink="/donaciones">Donaciones</a>
+            <a routerLink="/conocenos" routerLinkActive="is-active">Conócenos</a>
+            <a routerLink="/sermones" routerLinkActive="is-active">Sermones</a>
+            <a routerLink="/envivo" routerLinkActive="is-active">En vivo</a>
+            <a routerLink="/visitanos" routerLinkActive="is-active">Visítanos</a>
+            <a routerLink="/donaciones" routerLinkActive="is-active">Donaciones</a>
             <span class="footer-nav-sep" aria-hidden="true"></span>
-            <a class="footer-portal-link" routerLink="/auth/login">Portal</a>
+            <a routerLink="/auth/login" routerLinkActive="is-active">Portal</a>
           </nav>
         </div>
 
@@ -110,7 +110,8 @@ import { RouterLink } from '@angular/router';
       transition: color var(--transition-fast);
     }
 
-    .footer-nav a:hover {
+    .footer-nav a:hover,
+    .footer-nav a.is-active {
       color: var(--accent-primary);
     }
 
@@ -118,14 +119,6 @@ import { RouterLink } from '@angular/router';
       width: 1px;
       height: 14px;
       background-color: var(--border-strong);
-    }
-
-    .footer-nav a.footer-portal-link {
-      color: var(--accent-primary);
-    }
-
-    .footer-nav a.footer-portal-link:hover {
-      opacity: 0.8;
     }
 
     .footer-bottom {

@@ -24,7 +24,7 @@ export interface MapLandmark {
 
 /**
  * Referencias reales verificadas con OpenStreetMap / Nominatim del sector Guamaní - Cornejo (Quito, Ecuador)
- * alrededor del Templo Principal (-0.3262868, -78.5592133).
+ * alrededor del templo (-0.3262868, -78.5592133).
  */
 export const SECTOR_LANDMARKS: readonly MapLandmark[] = [
   {

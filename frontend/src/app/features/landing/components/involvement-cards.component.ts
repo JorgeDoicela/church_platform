@@ -201,6 +201,21 @@ import { InvolvementCardItem } from '../models/landing.models';
         line-height: 1.5;
       }
     }
+
+    @media (max-width: 768px) {
+      .involvement-card,
+      .involvement-card.is-expanded {
+        min-height: 220px;
+      }
+
+      .card-bottom {
+        gap: var(--space-3);
+      }
+
+      .card-desc-collapse {
+        display: none;
+      }
+    }
   `]
 })
 export class InvolvementCardsComponent {

@@ -23,37 +23,88 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
                   allowfullscreen></iframe>
               }
             } @else {
-              <div class="native-card" [class.has-poster]="!!broadcast().thumbnailUrl">
+              <div class="native-stage">
                 @if (broadcast().thumbnailUrl; as posterUrl) {
                   <img
                     class="native-poster"
                     [src]="posterUrl"
                     [alt]="broadcast().title"
                     decoding="async" />
-                  <div class="native-scrim" aria-hidden="true"></div>
-                }
-                <div class="native-body">
-                  <span class="native-kicker font-heading">
-                    {{ link.platform }} · {{ broadcast().status === 'Live' ? 'EN VIVO' : 'VIDEO OFICIAL' }}
-                  </span>
-                  <h2 class="native-title">{{ broadcast().title }}</h2>
-                  <p class="native-copy">
-                    Disponible directamente en la página oficial de {{ link.platform }} para una reproducción sin restricciones.
-                  </p>
-                  <div class="native-actions">
-                    <a
-                      class="btn btn-gold"
-                      [href]="link.originalUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      (click)="externalOpened.emit(link.platform)">
-                      {{ broadcast().status === 'Live' ? 'Ver en vivo en ' + link.platform : 'Ver en ' + link.platform }}
-                    </a>
-                    <button type="button" class="btn btn-glass-dark" (click)="copyDirectUrl(link.originalUrl)">
-                      {{ copied() ? 'Enlace copiado' : 'Copiar enlace' }}
-                    </button>
+                } @else {
+                  <div class="native-empty">
+                    <span class="native-kicker font-heading">
+                      {{ link.platform }} · {{ broadcast().status === 'Live' ? 'EN VIVO' : 'VIDEO OFICIAL' }}
+                    </span>
+                    <h2 class="native-title">{{ broadcast().title }}</h2>
                   </div>
+                }
+
+                <a
+                  class="stage-center-play"
+                  [class.play-facebook]="link.platform === 'Facebook'"
+                  [class.play-tiktok]="link.platform === 'TikTok'"
+                  [href]="link.originalUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="'Reproducir en ' + link.platform"
+                  (click)="externalOpened.emit(link.platform)">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                  </svg>
+                </a>
+
+                <div class="stage-corner-bar">
+                  <button
+                    type="button"
+                    class="stage-icon-btn"
+                    [attr.aria-label]="copied() ? 'Enlace copiado' : 'Copiar enlace'"
+                    [title]="copied() ? 'Enlace copiado' : 'Copiar enlace'"
+                    (click)="copyDirectUrl(link.originalUrl)">
+                    @if (copied()) {
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                      </svg>
+                    }
+                  </button>
+
+                  <a
+                    class="stage-watch-pill"
+                    [href]="link.originalUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    (click)="externalOpened.emit(link.platform)">
+                    <span>Ver en</span>
+                    @switch (link.platform) {
+                      @case ('Facebook') {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                          <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+                        </svg>
+                      }
+                      @case ('TikTok') {
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                      }
+                      @case ('YouTube') {
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                      }
+                    }
+                    <strong>{{ link.platform }}</strong>
+                  </a>
                 </div>
+
+                @if (copied()) {
+                  <div class="copy-toast" role="status" aria-live="polite">
+                    El enlace se copió en el portapapeles
+                  </div>
+                }
               </div>
             }
           } @else {
@@ -92,29 +143,16 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
           }
         </div>
 
-        <div class="toolbar-actions">
-          @if (canShowYouTubeChat()) {
+        @if (canShowYouTubeChat()) {
+          <div class="toolbar-actions">
             <button
               type="button"
-              class="btn btn-secondary btn-sm"
+              class="btn btn-secondary"
               (click)="chatVisible.set(!chatVisible())">
               {{ chatVisible() ? 'Ocultar chat' : 'Chat en vivo' }}
             </button>
-          }
-          @if (activeLink(); as link) {
-            <a
-              class="btn btn-secondary btn-sm"
-              [href]="link.originalUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              (click)="externalOpened.emit(link.platform)">
-              <span>Abrir en {{ link.platform }}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true">
-                <path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5" />
-              </svg>
-            </a>
-          }
-        </div>
+          </div>
+        }
       </div>
     </div>
   `,
@@ -135,54 +173,142 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
 
     .video-iframe, .chat-iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-    .native-card {
+    .native-stage {
       position: relative;
       width: 100%;
       height: 100%;
-      padding: clamp(1.5rem, 4vw, 3rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      background: radial-gradient(circle at 50% 35%, rgba(115, 198, 240, .14), transparent 60%), var(--brand-navy);
-      color: var(--brand-white);
+      background-color: var(--surface-canvas);
       overflow: hidden;
     }
 
-    .native-poster,
-    .native-scrim {
+    .native-poster {
       position: absolute;
       inset: 0;
-    }
-
-    .native-poster {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 25%;
+      object-position: center center;
+      display: block;
     }
 
-    .native-scrim {
-      background:
-        linear-gradient(to top, rgba(var(--scrim-rgb), .92) 0%, rgba(var(--scrim-rgb), .42) 48%, rgba(var(--scrim-rgb), .24) 100%),
-        linear-gradient(90deg, rgba(var(--brand-navy-rgb), .72) 0%, transparent 65%);
+    .stage-corner-bar {
+      position: absolute;
+      left: var(--space-4);
+      right: var(--space-4);
+      bottom: var(--space-4);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
       pointer-events: none;
     }
 
-    .native-body {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-3);
-      max-width: 680px;
+    .stage-center-play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: 68px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
     }
 
-    .native-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-gold); }
-    .native-title { margin: 0; color: var(--brand-white); font-size: clamp(1.25rem, 2.5vw, 1.95rem); line-height: 1.15; }
-    .native-copy { margin: 0; color: rgba(255, 255, 255, .82); max-width: 52ch; line-height: 1.55; font-size: 0.92rem; }
-    .native-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-top: var(--space-1); }
+    .stage-center-play.play-facebook { background: #1877f2; }
+    .stage-center-play.play-tiktok { background: #111827; box-shadow: -2px 0 0 #25f4ee, 2px 0 0 #fe2c55, 0 8px 24px rgba(0, 0, 0, 0.32); }
+
+    .stage-center-play:hover,
+    .stage-center-play:focus-visible {
+      color: #ffffff;
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .stage-center-play.play-tiktok:hover {
+      box-shadow: -2px 0 0 #25f4ee, 2px 0 0 #fe2c55, 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .stage-icon-btn,
+    .stage-watch-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .stage-icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .stage-watch-pill {
+      gap: 0.45rem;
+      padding: 0 1.2rem;
+      border-radius: var(--radius-pill);
+      font: 500 0.92rem/1 var(--font-heading);
+      letter-spacing: 0.01em;
+    }
+
+    .stage-watch-pill strong {
+      font-weight: 700;
+    }
+
+    .stage-icon-btn:hover,
+    .stage-icon-btn:focus-visible,
+    .stage-watch-pill:hover,
+    .stage-watch-pill:focus-visible {
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .copy-toast {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      z-index: 3;
+      padding: 0.85rem 1.35rem;
+      background: rgba(10, 14, 24, 0.94);
+      color: #ffffff;
+      font: 500 0.9rem/1.3 var(--font-body);
+      border-top-right-radius: var(--radius-md);
+    }
+
+    .native-empty {
+      width: 100%;
+      height: 100%;
+      padding: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-3);
+    }
+
+    .native-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-gold-text); }
+    .native-title { margin: 0; color: var(--text-heading); font-size: clamp(1.25rem, 2.4vw, 1.85rem); line-height: 1.15; }
 
     .chat-panel {
       border-radius: var(--radius-xl);
@@ -194,22 +320,23 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
 
     .player-toolbar {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       gap: var(--space-3);
       flex-wrap: wrap;
       padding-top: var(--space-1);
     }
 
-    .platform-switcher, .toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+    .platform-switcher, .toolbar-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); align-items: center; }
 
     .platform-pill {
-      padding: .46rem 1.05rem;
+      min-height: 44px;
+      padding: .68rem 1.45rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
       background: var(--surface-canvas);
       color: var(--text-secondary);
-      font: 600 .8rem/1 var(--font-heading);
+      font: 700 .92rem/1 var(--font-heading);
       cursor: pointer;
       transition: var(--transition-fast);
     }

@@ -70,7 +70,6 @@ import { PublicBroadcast } from '../models/live.models';
                 } @else {
                   <div class="poster-fallback font-heading">{{ item.seriesName || 'REPLAY' }}</div>
                 }
-                <div class="poster-scrim" aria-hidden="true"></div>
                 <span class="poster-tag font-heading">Replay</span>
               </div>
 
@@ -259,13 +258,6 @@ import { PublicBroadcast } from '../models/live.models';
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-    }
-
-    .poster-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(var(--scrim-rgb), 0.38) 0%, transparent 44%);
-      pointer-events: none;
     }
 
     .poster-tag {

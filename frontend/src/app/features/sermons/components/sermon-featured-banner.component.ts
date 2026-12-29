@@ -30,25 +30,12 @@ const AUTO_ADVANCE_MS = 8000;
   template: `
     @if (activeSermon(); as current) {
       <section
-        class="stream-billboard"
+        class="stream-billboard public-section-tinted"
         [attr.aria-label]="'Sermón destacado: ' + current.title"
         (mouseenter)="paused.set(true)"
         (mouseleave)="paused.set(false)"
         (focusin)="paused.set(true)"
         (focusout)="paused.set(false)">
-
-        <div class="billboard-stage" aria-hidden="true">
-          @for (item of slides(); track item.id; let idx = $index) {
-            <img
-              class="billboard-bg"
-              [class.is-active]="idx === safeIndex()"
-              [src]="item.thumbnailUrl || defaultCover"
-              alt=""
-              [attr.fetchpriority]="idx === 0 ? 'high' : 'low'"
-              decoding="async" />
-          }
-          <div class="billboard-scrim"></div>
-        </div>
 
         <div class="billboard-content">
           <div class="billboard-main">
@@ -96,7 +83,7 @@ const AUTO_ADVANCE_MS = 8000;
             }
 
             <div class="billboard-actions">
-              <a [routerLink]="['/sermones', current.slug]" class="btn stream-play-btn">
+              <a [routerLink]="['/sermones', current.slug]" class="btn btn-primary stream-play-btn">
                 <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
                   <path d="M8 5.5v13l11-6.5-11-6.5Z" />
                 </svg>
@@ -106,7 +93,7 @@ const AUTO_ADVANCE_MS = 8000;
               @if (current.seriesSlug && current.seriesTitle) {
                 <button
                   type="button"
-                  class="btn btn-glass-dark stream-sec-btn"
+                  class="btn btn-secondary stream-sec-btn"
                   (click)="seriesSelected.emit(current.seriesSlug)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17" aria-hidden="true">
                     <path d="M4 6h16M4 12h16M4 18h10" />
@@ -114,22 +101,39 @@ const AUTO_ADVANCE_MS = 8000;
                   <span>Explorar serie</span>
                 </button>
               } @else {
-                <a [routerLink]="['/sermones', current.slug]" class="btn btn-glass-dark stream-sec-btn">
+                <a [routerLink]="['/sermones', current.slug]" class="btn btn-secondary stream-sec-btn">
                   <span>Más información</span>
                 </a>
               }
             </div>
           </div>
 
-          @if (slides().length > 1) {
-            <app-sermon-billboard-rail
-              class="billboard-rail-slot"
-              [slides]="slides()"
-              [activeIndex]="safeIndex()"
-              [paused]="paused()"
-              (selected)="selectSlide($event)"
-              (stepped)="step($event)" />
-          }
+          <div class="billboard-visual">
+            <a
+              class="billboard-poster"
+              [routerLink]="['/sermones', current.slug]"
+              [attr.aria-label]="'Ver sermón: ' + current.title">
+              @for (item of slides(); track item.id; let idx = $index) {
+                <img
+                  class="billboard-bg"
+                  [class.is-active]="idx === safeIndex()"
+                  [src]="item.thumbnailUrl || defaultCover"
+                  [alt]="item.title"
+                  [attr.fetchpriority]="idx === 0 ? 'high' : 'low'"
+                  decoding="async" />
+              }
+            </a>
+
+            @if (slides().length > 1) {
+              <app-sermon-billboard-rail
+                class="billboard-rail-slot"
+                [slides]="slides()"
+                [activeIndex]="safeIndex()"
+                [paused]="paused()"
+                (selected)="selectSlide($event)"
+                (stepped)="step($event)" />
+            }
+          </div>
         </div>
       </section>
     }

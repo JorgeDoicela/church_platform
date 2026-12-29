@@ -82,7 +82,6 @@ import { SermonItem } from '../models/landing.models';
                   loading="lazy"
                   decoding="async"
                   draggable="false" />
-                <div class="slide-scrim" aria-hidden="true"></div>
                 @if (sermon.durationLabel) {
                   <span class="slide-duration">{{ sermon.durationLabel }}</span>
                 }
@@ -266,23 +265,6 @@ import { SermonItem } from '../models/landing.models';
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-
-    .slide-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(var(--scrim-rgb), 0.36) 0%,
-        transparent 42%
-      );
-      opacity: 0.72;
-      transition: opacity 260ms ease;
-      pointer-events: none;
-    }
-
-    .sermon-slide:hover .slide-scrim {
-      opacity: 0.45;
     }
 
     .slide-duration {

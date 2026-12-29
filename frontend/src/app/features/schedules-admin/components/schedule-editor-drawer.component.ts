@@ -46,7 +46,7 @@ export class ScheduleEditorDrawerComponent implements OnInit {
   protected readonly endTime = signal('');
   protected readonly durationMinutes = signal<number>(90);
   protected readonly modality = signal<ScheduleModality>('InPerson');
-  protected readonly location = signal('Templo Principal · IBSS');
+  protected readonly location = signal('Templo · IBSS');
   protected readonly meetingUrl = signal('');
   protected readonly audienceNote = signal('');
   protected readonly isActive = signal(true);
@@ -119,10 +119,10 @@ export class ScheduleEditorDrawerComponent implements OnInit {
     this.modality.set(next);
 
     const loc = this.location().trim();
-    if (next === 'Online' && (!loc || loc === 'Templo Principal · IBSS')) {
+    if (next === 'Online' && (!loc || loc === 'Templo · IBSS')) {
       this.location.set('Por Zoom');
     } else if (prev === 'Online' && next === 'InPerson' && loc === 'Por Zoom') {
-      this.location.set('Templo Principal · IBSS');
+      this.location.set('Templo · IBSS');
     }
   }
 
