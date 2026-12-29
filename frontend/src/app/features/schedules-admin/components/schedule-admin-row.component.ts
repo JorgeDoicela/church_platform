@@ -28,6 +28,10 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
               <span class="kicker-sep" aria-hidden="true">&middot;</span>
               <span class="kicker-featured">Destacado en portada</span>
             }
+            @if (schedule().isLiveStreamed) {
+              <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              <span class="kicker-live">Transmisión en vivo</span>
+            }
           </div>
 
           <h3 class="row-title">{{ schedule().title }}</h3>
@@ -189,6 +193,7 @@ import { ServiceScheduleAdmin } from '../models/schedules-admin.models';
     .status-text.is-active { color: var(--status-success-text); }
     .kicker-sep { color: var(--border-strong); }
     .kicker-featured { color: var(--accent-gold-text); }
+    .kicker-live { color: var(--status-live); }
 
     .row-title {
       font-family: var(--font-heading);

@@ -119,3 +119,21 @@ public sealed class BroadcastPrayerRequestConfiguration : IEntityTypeConfigurati
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public sealed class LiveChannelConfiguration : IEntityTypeConfiguration<LiveChannel>
+{
+    public void Configure(EntityTypeBuilder<LiveChannel> builder)
+    {
+        builder.ToTable("live_channels", "broadcasting");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Platform).HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.Label).HasMaxLength(60).IsRequired();
+        builder.Property(x => x.ChannelUrl).HasMaxLength(1000).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.DisplayOrder).IsRequired();
+
+        builder.HasIndex(x => new { x.MinistryId, x.Platform }).IsUnique();
+        builder.HasIndex(x => new { x.IsActive, x.DisplayOrder });
+    }
+}

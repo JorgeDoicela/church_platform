@@ -34,14 +34,19 @@ import { DEFAULT_SERMON_COVER, isAllowedSermonEmbedUrl } from '../utils/sermon-f
               {{ sermon().scriptureReference || 'Enseñanza Bíblica' }}
             </span>
             <h2 class="cover-title">{{ sermon().title }}</h2>
-            @if (sermon().videoUrl) {
-              <a
-                class="btn btn-gold"
-                [href]="sermon().videoUrl"
-                target="_blank"
-                rel="noopener noreferrer">
-                Abrir video externo
-              </a>
+            @if (sermon().videoUrl; as videoUrl) {
+              <div class="cover-actions">
+                <a
+                  class="btn btn-gold"
+                  [href]="videoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  {{ externalCtaLabel() }}
+                </a>
+                @if (sermon().videoPlatform === 'Facebook') {
+                  <span class="cover-note">Disponible en la página oficial de Facebook</span>
+                }
+              </div>
             }
           </div>
         </div>
@@ -122,6 +127,20 @@ import { DEFAULT_SERMON_COVER, isAllowedSermonEmbedUrl } from '../utils/sermon-f
       color: var(--brand-white);
       font-size: clamp(1.35rem, 2.8vw, 2.1rem);
       max-width: 720px;
+      margin: 0;
+    }
+
+    .cover-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      padding-top: var(--space-1);
+    }
+
+    .cover-note {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .audio-bar {
@@ -151,4 +170,16 @@ export class SermonPlayerComponent {
 
   protected readonly canEmbed = computed(() => isAllowedSermonEmbedUrl(this.sermon().videoEmbedUrl));
   protected readonly coverUrl = computed(() => this.sermon().thumbnailUrl || DEFAULT_SERMON_COVER);
+  protected readonly externalCtaLabel = computed(() => {
+    switch (this.sermon().videoPlatform) {
+      case 'Facebook':
+        return 'Ver en Facebook';
+      case 'YouTube':
+        return 'Ver en YouTube';
+      case 'Vimeo':
+        return 'Ver en Vimeo';
+      default:
+        return 'Abrir video externo';
+    }
+  });
 }

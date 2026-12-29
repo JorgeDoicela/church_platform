@@ -34,7 +34,7 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
           <div class="playing-toolbar">
             @if (sermon().slug) {
               <a class="btn btn-glass-dark btn-sm" [routerLink]="['/sermones', sermon().slug]">
-                <span>Ver notas</span>
+                <span>Ver sermón</span>
                 <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M5 12h14m-6-6 6 6-6 6" />
                 </svg>

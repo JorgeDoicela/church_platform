@@ -188,3 +188,23 @@ export interface BroadcastPrayerRequest {
   readonly createdAtUtc: string;
   readonly reviewedAtUtc: string | null;
 }
+
+export interface LiveChannelAdmin {
+  readonly id: string;
+  readonly ministryId: string;
+  readonly platform: LivePlatform;
+  readonly label: string;
+  readonly channelUrl: string;
+  readonly isActive: boolean;
+  readonly displayOrder: number;
+  readonly createdAtUtc: string;
+  readonly updatedAtUtc: string | null;
+}
+
+export interface UpsertLiveChannelRequest {
+  readonly platform: LivePlatform;
+  readonly label: string;
+  readonly channelUrl: string;
+  readonly isActive: boolean;
+  readonly displayOrder: number;
+}

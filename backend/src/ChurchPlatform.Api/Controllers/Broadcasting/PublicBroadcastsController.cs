@@ -12,6 +12,7 @@ namespace ChurchPlatform.Api.Controllers.Broadcasting;
 [Route("api/public/broadcasts")]
 public sealed class PublicBroadcastsController(
     ILiveBroadcastService broadcastService,
+    ILiveChannelService channelService,
     IBroadcastAnalyticsService analyticsService,
     IBroadcastPrayerService prayerService) : ApiControllerBase
 {
@@ -21,6 +22,15 @@ public sealed class PublicBroadcastsController(
     public async Task<IActionResult> GetActive(CancellationToken cancellationToken = default)
     {
         var result = await broadcastService.GetPublicActiveAsync(cancellationToken);
+        return ToActionResult(result);
+    }
+
+    [HttpGet("channels")]
+    [OutputCache(PolicyName = OutputCachePolicies.PublicBroadcasts)]
+    [ProducesResponseType(typeof(IReadOnlyList<PublicLiveChannelDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListChannels(CancellationToken cancellationToken = default)
+    {
+        var result = await channelService.ListPublicAsync(cancellationToken);
         return ToActionResult(result);
     }
 

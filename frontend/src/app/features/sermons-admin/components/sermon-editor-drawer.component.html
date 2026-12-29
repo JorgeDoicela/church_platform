@@ -247,43 +247,47 @@
           </div>
         </div>
 
+        @if (enableSermonStudyNotes) {
+          <div class="field">
+            <label for="ed-guide">URL de guía de estudio / PDF (opcional)</label>
+            <input
+              id="ed-guide"
+              class="input"
+              type="url"
+              name="studyGuideUrl"
+              placeholder="https://..."
+              [ngModel]="studyGuideUrl()"
+              (ngModelChange)="studyGuideUrl.set($event)" />
+          </div>
+        }
+      </div>
+
+      @if (enableSermonStudyNotes) {
         <div class="field">
-          <label for="ed-guide">URL de guía de estudio / PDF (opcional)</label>
+          <label for="ed-quote">Frase clave del sermón (opcional)</label>
           <input
-            id="ed-guide"
+            id="ed-quote"
             class="input"
-            type="url"
-            name="studyGuideUrl"
-            placeholder="https://..."
-            [ngModel]="studyGuideUrl()"
-            (ngModelChange)="studyGuideUrl.set($event)" />
+            type="text"
+            name="keyQuote"
+            maxlength="600"
+            placeholder="Cita breve para destacar visualmente en la página del sermón..."
+            [ngModel]="keyQuote()"
+            (ngModelChange)="keyQuote.set($event)" />
         </div>
-      </div>
 
-      <div class="field">
-        <label for="ed-quote">Frase clave del sermón (opcional)</label>
-        <input
-          id="ed-quote"
-          class="input"
-          type="text"
-          name="keyQuote"
-          maxlength="600"
-          placeholder="Cita breve para destacar visualmente en la página del sermón..."
-          [ngModel]="keyQuote()"
-          (ngModelChange)="keyQuote.set($event)" />
-      </div>
-
-      <div class="field">
-        <label for="ed-notes">Notas y bosquejo (admite #, ##, - listas y &gt; citas)</label>
-        <textarea
-          id="ed-notes"
-          class="input notes-area"
-          name="notesMarkdown"
-          rows="6"
-          placeholder="# Introducción&#10;- Punto principal 1&#10;- Punto principal 2&#10;> Cita bíblica o reflexión"
-          [ngModel]="notesMarkdown()"
-          (ngModelChange)="notesMarkdown.set($event)"></textarea>
-      </div>
+        <div class="field">
+          <label for="ed-notes">Notas y bosquejo (admite #, ##, - listas y &gt; citas)</label>
+          <textarea
+            id="ed-notes"
+            class="input notes-area"
+            name="notesMarkdown"
+            rows="6"
+            placeholder="# Introducción&#10;- Punto principal 1&#10;- Punto principal 2&#10;> Cita bíblica o reflexión"
+            [ngModel]="notesMarkdown()"
+            (ngModelChange)="notesMarkdown.set($event)"></textarea>
+        </div>
+      }
 
       <div class="toggles-row">
         @if (!sermon()) {

@@ -6,6 +6,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, filter, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
@@ -73,9 +74,9 @@ import {
 
       @if (loading()) {
         <section class="theater-stage" aria-busy="true">
-          <div class="public-container">
+          <div class="public-container theater-stack">
             <div class="stage-skeleton">
-              <app-loader mode="block" size="md" tone="light" label="Cargando sermón..." />
+              <app-loader mode="block" size="md" tone="brand" label="Cargando sermón..." />
             </div>
           </div>
         </section>
@@ -147,12 +148,12 @@ import {
               </div>
 
               <div class="theater-actions">
-                <button type="button" class="btn btn-glass-dark btn-sm" (click)="copyShareLink()">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="copyShareLink()">
                   {{ copied() ? 'Enlace copiado' : 'Compartir' }}
                 </button>
                 @if (item.videoUrl) {
                   <a
-                    class="btn btn-gold btn-sm"
+                    class="btn btn-primary btn-sm"
                     [href]="item.videoUrl"
                     target="_blank"
                     rel="noopener noreferrer">
@@ -164,13 +165,15 @@ import {
           </div>
         </section>
 
-        @if (item.summary || item.keyQuote || item.notesMarkdown || item.studyGuideUrl || item.tags.length > 0) {
+        @if (item.summary || item.tags.length > 0 || (enableSermonStudyNotes && (item.keyQuote || item.notesMarkdown || item.studyGuideUrl))) {
           <section class="public-section public-section-white">
             <div class="public-container study-stack">
-              @if (item.summary) {
+              @if (item.summary || item.tags.length > 0) {
                 <div class="summary-block">
-                  <span class="public-eyebrow">ACERCA DE ESTE MENSAJE</span>
-                  <p class="summary-text">{{ item.summary }}</p>
+                  @if (item.summary) {
+                    <span class="public-eyebrow">ACERCA DE ESTE MENSAJE</span>
+                    <p class="summary-text">{{ item.summary }}</p>
+                  }
 
                   @if (item.tags.length > 0) {
                     <div class="tags-row" aria-label="Temas del sermón">
@@ -187,10 +190,12 @@ import {
                 </div>
               }
 
-              <app-sermon-notes-viewer
-                [keyQuote]="item.keyQuote"
-                [notesMarkdown]="item.notesMarkdown"
-                [studyGuideUrl]="item.studyGuideUrl" />
+              @if (enableSermonStudyNotes) {
+                <app-sermon-notes-viewer
+                  [keyQuote]="item.keyQuote"
+                  [notesMarkdown]="item.notesMarkdown"
+                  [studyGuideUrl]="item.studyGuideUrl" />
+              }
             </div>
           </section>
         }
@@ -237,23 +242,24 @@ import {
     }
 
     .theater-stage {
-      background: radial-gradient(circle at 50% 0%, rgba(115, 198, 240, 0.1), transparent 58%), var(--brand-navy);
-      color: var(--brand-white);
-      padding: clamp(1.25rem, 2.5vw, 2rem) var(--public-section-x) clamp(2.25rem, 4vw, 3.25rem);
+      background-color: var(--surface-card);
+      color: var(--text-primary);
+      padding: clamp(1rem, 2vw, 1.5rem) var(--public-section-x) clamp(1.75rem, 3vw, 2.5rem);
     }
 
     .theater-stack {
+      max-width: 1060px;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-4);
     }
 
     .stage-skeleton {
       aspect-ratio: 16 / 9;
       max-height: 620px;
       border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-canvas);
+      border: 1px solid var(--border-subtle);
       display: grid;
       place-items: center;
     }
@@ -265,17 +271,17 @@ import {
       font-family: var(--font-heading);
       font-size: 0.8rem;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.58);
+      color: var(--text-secondary);
     }
 
     .breadcrumb a {
-      color: rgba(255, 255, 255, 0.84);
+      color: var(--text-primary);
       text-decoration: none;
       transition: color var(--transition-fast);
     }
 
     .breadcrumb a:hover {
-      color: var(--brand-sky);
+      color: var(--accent-link);
     }
 
     .theater-header {
@@ -306,7 +312,7 @@ import {
     }
 
     .kicker-series {
-      color: var(--brand-sky);
+      color: var(--accent-eyebrow);
       text-decoration: none;
     }
 
@@ -315,25 +321,25 @@ import {
     }
 
     .kicker-scripture {
-      color: var(--brand-gold);
+      color: var(--accent-gold-text);
     }
 
     .kicker-sep {
-      color: rgba(255, 255, 255, 0.42);
+      color: var(--border-strong);
     }
 
     .kicker-date {
-      color: rgba(255, 255, 255, 0.74);
+      color: var(--text-secondary);
     }
 
     .theater-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.65rem, 3vw, 2.55rem);
+      font-size: clamp(1.65rem, 3vw, 2.45rem);
       font-weight: 700;
       line-height: 1.12;
       letter-spacing: var(--tracking-display);
-      color: var(--brand-white);
+      color: var(--text-heading);
       text-wrap: balance;
     }
 
@@ -344,12 +350,12 @@ import {
       gap: var(--space-2);
       flex-wrap: wrap;
       font-size: 0.88rem;
-      color: rgba(255, 255, 255, 0.76);
+      color: var(--text-secondary);
     }
 
     .meta-speaker {
       font-weight: 600;
-      color: var(--brand-white);
+      color: var(--text-heading);
     }
 
     .theater-actions {
@@ -433,6 +439,7 @@ export class SermonDetailPageComponent implements OnInit {
   protected readonly themeService = inject(ThemeService);
 
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
+  protected readonly enableSermonStudyNotes = MEDIA_FEATURE_FLAGS.enableSermonStudyNotes;
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
   protected readonly hasLiveNow = signal(false);
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
@@ -18,11 +19,12 @@ import {
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { BroadcastArchiveGridComponent } from '../components/broadcast-archive-grid.component';
+import { LiveChannelsGridComponent } from '../components/live-channels-grid.component';
 import { LiveCountdownComponent } from '../components/live-countdown.component';
 import { LiveEngagementPanelComponent } from '../components/live-engagement-panel.component';
 import { LiveOfflineHeroComponent } from '../components/live-offline-hero.component';
 import { LivePlayerComponent } from '../components/live-player.component';
-import { LivePlatform, PublicBroadcast } from '../models/live.models';
+import { LivePlatform, PublicBroadcast, PublicLiveChannel } from '../models/live.models';
 import { LiveTelemetryService } from '../services/live-telemetry.service';
 import { PublicBroadcastApiService } from '../services/public-broadcast-api.service';
 
@@ -39,6 +41,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
     LiveCountdownComponent,
     LiveEngagementPanelComponent,
     LiveOfflineHeroComponent,
+    LiveChannelsGridComponent,
     BroadcastArchiveGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,7 +74,7 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
         <section class="theater-stage theater-loading" aria-busy="true">
           <div class="theater-container">
             <div class="stage-skeleton">
-              <app-loader mode="block" size="md" tone="light" label="Cargando transmisión..." />
+              <app-loader mode="block" size="md" tone="brand" label="Cargando transmisión..." />
             </div>
           </div>
         </section>
@@ -124,31 +127,51 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
             </div>
           </section>
 
-          <section class="engagement-section public-section-tinted">
-            <div class="public-container">
-              <app-live-engagement-panel
-                [broadcast]="current"
-                (chapterSelected)="seekSeconds.set($event)"
-                (ctaClicked)="onCtaClicked(current.id)" />
-            </div>
-          </section>
+          @if (enableBroadcastNotesAndChapters || (enableLivePrayerRequests && current.prayerRequestsEnabled)) {
+            <section class="engagement-section public-section-tinted">
+              <div class="public-container">
+                <app-live-engagement-panel
+                  [broadcast]="current"
+                  (chapterSelected)="seekSeconds.set($event)"
+                  (ctaClicked)="onCtaClicked(current.id)" />
+              </div>
+            </section>
+          }
+
+          @if (resolvedChannels().length > 0) {
+            <section class="live-channels-section public-section-tinted" aria-label="Otros canales para ver el culto en vivo">
+              <div class="public-container">
+                <app-live-channels-grid [channels]="resolvedChannels()" />
+              </div>
+            </section>
+          }
         }
       } @else if (nextScheduled(); as upcoming) {
         <app-live-countdown
           [broadcast]="upcoming"
           (shareClicked)="onShareClicked(upcoming.id)" />
+
+        @if (channels().length > 0) {
+          <section class="live-channels-section public-section-tinted" aria-label="Canales oficiales de transmisión">
+            <div class="public-container">
+              <app-live-channels-grid [channels]="channels()" />
+            </div>
+          </section>
+        }
       } @else {
-        <app-live-offline-hero />
+        <app-live-offline-hero [channels]="channels()" />
       }
 
-      <section class="live-archive-section public-section-white">
-        <div class="public-container">
-          <app-broadcast-archive-grid
-            [items]="archiveItems()"
-            [searchTerm]="searchTerm()"
-            (searchChanged)="onSearchArchive($event)" />
-        </div>
-      </section>
+      @if (enableBroadcastArchiveGrid) {
+        <section class="live-archive-section public-section-white">
+          <div class="public-container">
+            <app-broadcast-archive-grid
+              [items]="archiveItems()"
+              [searchTerm]="searchTerm()"
+              (searchChanged)="onSearchArchive($event)" />
+          </div>
+        </section>
+      }
     </main>
 
     <app-public-footer [theme]="themeService.theme()" />
@@ -165,26 +188,26 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
     }
 
     .theater-stage {
-      background: radial-gradient(circle at 50% 0%, rgba(115, 198, 240, .1), transparent 58%), var(--brand-navy);
-      color: var(--brand-white);
-      padding: clamp(1.25rem, 2.5vw, 2rem) var(--public-section-x) clamp(2rem, 3.5vw, 2.75rem);
+      background-color: var(--surface-card);
+      color: var(--text-primary);
+      padding: clamp(1rem, 2vw, 1.5rem) var(--public-section-x) clamp(1.75rem, 3vw, 2.5rem);
     }
 
     .theater-container {
       width: 100%;
-      max-width: var(--public-container-max);
+      max-width: 1060px;
       margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-4);
     }
 
     .stage-skeleton {
       aspect-ratio: 16 / 9;
       max-height: 620px;
       border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, .04);
-      border: 1px solid rgba(255, 255, 255, .08);
+      background: var(--surface-canvas);
+      border: 1px solid var(--border-subtle);
       display: grid;
       place-items: center;
     }
@@ -203,15 +226,15 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
 
     .live-label { color: var(--status-live); }
 
-    .status-tag { color: var(--brand-gold); }
-    .kicker-sep { color: rgba(255, 255, 255, .45); }
-    .kicker-series { color: var(--brand-sky); }
+    .status-tag { color: var(--accent-gold-text); }
+    .kicker-sep { color: var(--border-strong); }
+    .kicker-series { color: var(--accent-eyebrow); }
 
     .theater-title {
       margin: 0;
-      font: 700 clamp(1.55rem, 2.8vw, 2.4rem)/1.12 var(--font-heading);
+      font: 700 clamp(1.55rem, 2.8vw, 2.35rem)/1.12 var(--font-heading);
       letter-spacing: var(--tracking-heading);
-      color: var(--brand-white);
+      color: var(--text-heading);
       text-wrap: balance;
     }
 
@@ -222,13 +245,17 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
       align-items: center;
       gap: var(--space-2);
       font-size: .88rem;
-      color: var(--text-muted-on-dark);
+      color: var(--text-secondary);
     }
 
-    .meta-speaker { font-weight: 600; color: var(--brand-white); }
+    .meta-speaker { font-weight: 600; color: var(--text-heading); }
 
     .engagement-section {
       padding: clamp(2.5rem, 4.5vw, 3.5rem) var(--public-section-x);
+    }
+
+    .live-channels-section {
+      padding: clamp(2.5rem, 4.5vw, 3.75rem) var(--public-section-x);
     }
 
     .live-archive-section {
@@ -248,16 +275,39 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   protected readonly selectedBroadcast = signal<PublicBroadcast | null>(null);
   protected readonly activeLive = signal<PublicBroadcast | null>(null);
   protected readonly nextScheduled = signal<PublicBroadcast | null>(null);
-  protected readonly latestReplay = signal<PublicBroadcast | null>(null);
   protected readonly archiveItems = signal<readonly PublicBroadcast[]>([]);
+  protected readonly channels = signal<readonly PublicLiveChannel[]>([]);
   protected readonly searchTerm = signal('');
   protected readonly seekSeconds = signal<number | null>(null);
 
   protected readonly featuredBroadcast = computed<PublicBroadcast | null>(() =>
-    this.selectedBroadcast() ?? this.activeLive() ?? this.nextScheduled() ?? this.latestReplay()
+    this.selectedBroadcast() ?? this.activeLive() ?? this.nextScheduled()
   );
 
+  protected readonly resolvedChannels = computed<readonly PublicLiveChannel[]>(() => {
+    const base = this.channels();
+    const current = this.featuredBroadcast();
+    if (!current || current.platformLinks.length === 0) {
+      return base;
+    }
+
+    const linkByPlatform = new Map<LivePlatform, string>();
+    for (const link of current.platformLinks) {
+      if (link.isActive && link.originalUrl) {
+        linkByPlatform.set(link.platform, link.originalUrl);
+      }
+    }
+
+    return base.map((ch) => ({
+      ...ch,
+      channelUrl: linkByPlatform.get(ch.platform) ?? ch.channelUrl
+    }));
+  });
+
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
+  protected readonly enableBroadcastNotesAndChapters = MEDIA_FEATURE_FLAGS.enableBroadcastNotesAndChapters;
+  protected readonly enableBroadcastArchiveGrid = MEDIA_FEATURE_FLAGS.enableBroadcastArchiveGrid;
+  protected readonly enableLivePrayerRequests = MEDIA_FEATURE_FLAGS.enableLivePrayerRequests;
 
   protected readonly navItems = computed(() =>
     buildPublicNavbarItems(Boolean(this.activeLive()))
@@ -283,6 +333,14 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.api
+      .listChannels()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (items) => this.channels.set(items),
+        error: () => this.channels.set([])
+      });
+
     this.route.paramMap
       .pipe(
         switchMap((params) => {
@@ -308,7 +366,6 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
               this.error.set('No se pudo cargar la transmisión activa en este momento.');
               this.activeLive.set(null);
               this.nextScheduled.set(null);
-              this.latestReplay.set(null);
               this.loading.set(false);
               return of(null);
             })
@@ -324,10 +381,9 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
         if ('activeLive' in result) {
           this.activeLive.set(result.activeLive);
           this.nextScheduled.set(result.nextScheduled);
-          this.latestReplay.set(result.latestReplay);
           this.loading.set(false);
 
-          const target = result.activeLive ?? result.nextScheduled ?? result.latestReplay;
+          const target = result.activeLive ?? result.nextScheduled;
           if (target) {
             this.initTelemetryFor(target);
           }
@@ -338,20 +394,22 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.archiveSearch$
-      .pipe(
-        map((term) => term.trim()),
-        debounceTime(250),
-        startWith(''),
-        distinctUntilChanged(),
-        switchMap((term) =>
-          this.api.listArchive({ search: term || undefined, page: 1, pageSize: 12 }).pipe(
-            catchError(() => of({ items: [] as PublicBroadcast[] }))
-          )
-        ),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe((res) => this.archiveItems.set(res.items));
+    if (this.enableBroadcastArchiveGrid) {
+      this.archiveSearch$
+        .pipe(
+          map((term) => term.trim()),
+          debounceTime(250),
+          startWith(''),
+          distinctUntilChanged(),
+          switchMap((term) =>
+            this.api.listArchive({ search: term || undefined, page: 1, pageSize: 12 }).pipe(
+              catchError(() => of({ items: [] as PublicBroadcast[] }))
+            )
+          ),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe((res) => this.archiveItems.set(res.items));
+    }
   }
 
   ngOnDestroy(): void {

@@ -136,7 +136,8 @@ public sealed class ServiceScheduleService(
             audienceNote: request.AudienceNote ?? string.Empty,
             isActive: request.IsActive,
             showInHeroSummary: request.ShowInHeroSummary,
-            displayOrder: displayOrder);
+            displayOrder: displayOrder,
+            isLiveStreamed: request.IsLiveStreamed);
 
         await scheduleRepository.AddAsync(schedule, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -186,7 +187,8 @@ public sealed class ServiceScheduleService(
             audienceNote: request.AudienceNote ?? string.Empty,
             isActive: request.IsActive,
             showInHeroSummary: request.ShowInHeroSummary,
-            displayOrder: request.DisplayOrder);
+            displayOrder: request.DisplayOrder,
+            isLiveStreamed: request.IsLiveStreamed);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -321,6 +323,7 @@ public sealed class ServiceScheduleService(
         s.AudienceNote,
         s.IsActive,
         s.ShowInHeroSummary,
+        s.IsLiveStreamed,
         s.DisplayOrder,
         s.CreatedAtUtc,
         s.UpdatedAtUtc);
@@ -339,5 +342,6 @@ public sealed class ServiceScheduleService(
         s.MeetingUrl,
         s.AudienceNote,
         s.ShowInHeroSummary,
+        s.IsLiveStreamed,
         s.DisplayOrder);
 }

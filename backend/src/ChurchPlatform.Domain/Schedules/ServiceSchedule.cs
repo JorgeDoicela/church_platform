@@ -21,6 +21,7 @@ public sealed class ServiceSchedule : AuditableEntity
     public string AudienceNote { get; private set; } = string.Empty;
     public bool IsActive { get; private set; } = true;
     public bool ShowInHeroSummary { get; private set; }
+    public bool IsLiveStreamed { get; private set; }
     public int DisplayOrder { get; private set; }
 
     private ServiceSchedule() { }
@@ -40,7 +41,8 @@ public sealed class ServiceSchedule : AuditableEntity
         string audienceNote,
         bool isActive = true,
         bool showInHeroSummary = false,
-        int displayOrder = 0)
+        int displayOrder = 0,
+        bool isLiveStreamed = false)
     {
         if (ministryId == Guid.Empty)
         {
@@ -66,6 +68,7 @@ public sealed class ServiceSchedule : AuditableEntity
             meetingUrl,
             audienceNote,
             showInHeroSummary,
+            isLiveStreamed,
             displayOrder);
 
         return schedule;
@@ -85,7 +88,8 @@ public sealed class ServiceSchedule : AuditableEntity
         string audienceNote,
         bool isActive,
         bool showInHeroSummary,
-        int displayOrder)
+        int displayOrder,
+        bool isLiveStreamed = false)
     {
         ApplyDetails(
             title,
@@ -100,6 +104,7 @@ public sealed class ServiceSchedule : AuditableEntity
             meetingUrl,
             audienceNote,
             showInHeroSummary,
+            isLiveStreamed,
             displayOrder);
 
         IsActive = isActive;
@@ -132,6 +137,7 @@ public sealed class ServiceSchedule : AuditableEntity
         string? meetingUrl,
         string audienceNote,
         bool showInHeroSummary,
+        bool isLiveStreamed,
         int displayOrder)
     {
         var cleanTitle = (title ?? string.Empty).Trim();
@@ -243,6 +249,7 @@ public sealed class ServiceSchedule : AuditableEntity
         MeetingUrl = cleanMeetingUrl;
         AudienceNote = cleanAudienceNote;
         ShowInHeroSummary = showInHeroSummary;
+        IsLiveStreamed = isLiveStreamed;
         DisplayOrder = displayOrder;
     }
 }

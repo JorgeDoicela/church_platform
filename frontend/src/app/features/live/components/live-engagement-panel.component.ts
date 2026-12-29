@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PublicBroadcast } from '../models/live.models';
 import { PublicBroadcastApiService } from '../services/public-broadcast-api.service';
@@ -23,29 +24,36 @@ type PanelTab = 'notes' | 'prayer';
   imports: [ReactiveFormsModule, LoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="engagement-panel">
-      <nav class="tabs" role="tablist" aria-label="Participación y recursos del culto">
-        <button
-          type="button"
-          role="tab"
-          class="tab"
-          [class.active]="activeTab() === 'notes'"
-          (click)="activeTab.set('notes')">
-          Notas y Capítulos
-        </button>
-        @if (broadcast().prayerRequestsEnabled) {
+    <section class="engagement-panel" aria-labelledby="engagement-panel-heading">
+      @if (enableNotesAndChapters) {
+        <nav class="tabs" role="tablist" aria-label="Participación y recursos del culto">
           <button
             type="button"
             role="tab"
             class="tab"
-            [class.active]="activeTab() === 'prayer'"
-            (click)="activeTab.set('prayer')">
-            Petición de Oración
+            [class.active]="activeTab() === 'notes'"
+            (click)="activeTab.set('notes')">
+            Notas y Capítulos
           </button>
-        }
-      </nav>
+          @if (broadcast().prayerRequestsEnabled) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [class.active]="activeTab() === 'prayer'"
+              (click)="activeTab.set('prayer')">
+              Petición de Oración
+            </button>
+          }
+        </nav>
+      } @else {
+        <div class="panel-header">
+          <span class="public-eyebrow">ORAMOS CONTIGO</span>
+          <h2 id="engagement-panel-heading" class="section-title">Petición de Oración</h2>
+        </div>
+      }
 
-      @if (activeTab() === 'notes') {
+      @if (enableNotesAndChapters && activeTab() === 'notes') {
         <div class="stack">
           @if (chapters().length > 0) {
             <div class="stack-sm">
@@ -93,7 +101,7 @@ type PanelTab = 'notes' | 'prayer';
             </div>
           }
         </div>
-      } @else {
+      } @else if (broadcast().prayerRequestsEnabled) {
         <form [formGroup]="prayerForm" (ngSubmit)="onSubmitPrayer()" class="form-stack">
           @if (submitted()) {
             <div class="success-banner" role="status">
@@ -165,10 +173,16 @@ type PanelTab = 'notes' | 'prayer';
       gap: var(--space-5);
     }
 
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
     .section-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--text-heading);
     }
@@ -212,7 +226,8 @@ export class LiveEngagementPanelComponent {
   readonly chapterSelected = output<number>();
   readonly ctaClicked = output<string>();
 
-  protected readonly activeTab = signal<PanelTab>('notes');
+  protected readonly enableNotesAndChapters = MEDIA_FEATURE_FLAGS.enableBroadcastNotesAndChapters;
+  protected readonly activeTab = signal<PanelTab>(this.enableNotesAndChapters ? 'notes' : 'prayer');
   protected readonly submitting = signal(false);
   protected readonly submitted = signal(false);
   protected readonly submitError = signal<string | null>(null);

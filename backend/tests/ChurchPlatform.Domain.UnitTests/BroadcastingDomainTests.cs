@@ -23,15 +23,15 @@ public sealed class BroadcastingDomainTests
     }
 
     [Fact]
-    public void BroadcastUrl_ShouldParseFacebookLiveIntoPluginEmbed()
+    public void BroadcastUrl_ShouldParseFacebookVideoAsNonEmbeddable()
     {
         var parsed = BroadcastUrl.Parse("https://www.facebook.com/iglesia/videos/1234567890123/");
 
         Assert.Equal(LivePlatform.Facebook, parsed.Platform);
         Assert.Equal("1234567890123", parsed.ExternalVideoId);
-        Assert.True(parsed.SupportsEmbed);
+        Assert.False(parsed.SupportsEmbed);
         Assert.False(parsed.SupportsLiveChat);
-        Assert.StartsWith("https://www.facebook.com/plugins/video.php?href=", parsed.EmbedUrl);
+        Assert.Null(parsed.EmbedUrl);
     }
 
     [Fact]

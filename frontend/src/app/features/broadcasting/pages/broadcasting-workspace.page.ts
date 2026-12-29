@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { PermissionService } from '../../../core/rbac/permission.service';
 import { PERMISSIONS } from '../../../core/rbac/permissions.constants';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
@@ -8,6 +9,7 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { BroadcastAnalyticsDashboardComponent } from '../components/broadcast-analytics-dashboard.component';
 import { BroadcastEditorDrawerComponent } from '../components/broadcast-editor-drawer.component';
+import { LiveChannelsPanelComponent } from '../components/live-channels-panel.component';
 import { LiveControlBarComponent } from '../components/live-control-bar.component';
 import { ManualMetricsModalComponent } from '../components/manual-metrics-modal.component';
 import { PrayerRequestsInboxComponent } from '../components/prayer-requests-inbox.component';
@@ -22,7 +24,7 @@ import {
 } from '../models/broadcasting.models';
 import { BroadcastingStateService, StatusFilter } from '../services/broadcasting-state.service';
 
-type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
+type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
 
 @Component({
   selector: 'app-broadcasting-workspace-page',
@@ -33,6 +35,7 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
     EmptyStateComponent,
     LoaderComponent,
     LiveControlBarComponent,
+    LiveChannelsPanelComponent,
     BroadcastEditorDrawerComponent,
     BroadcastAnalyticsDashboardComponent,
     ManualMetricsModalComponent,
@@ -68,6 +71,14 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
         (click)="activeView.set('broadcasts')">
         Transmisiones ({{ state.broadcasts().length }})
       </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.active]="activeView() === 'channels'"
+        (click)="activeView.set('channels')">
+        Canales oficiales
+      </button>
       @if (canReadAnalytics()) {
         <button
           type="button"
@@ -78,7 +89,7 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
           Analíticas
         </button>
       }
-      @if (canReadPrayers()) {
+      @if (enableLivePrayerRequests && canReadPrayers()) {
         <button
           type="button"
           role="tab"
@@ -89,6 +100,10 @@ type WorkspaceView = 'broadcasts' | 'analytics' | 'prayers';
         </button>
       }
     </nav>
+
+    @if (activeView() === 'channels' && ministryId(); as mId) {
+      <app-live-channels-panel [ministryId]="mId" [canManage]="canManage()" />
+    }
 
     @if (activeView() === 'broadcasts') {
       <div class="filter-bar" role="group" aria-label="Filtrar transmisiones por estado">
@@ -227,6 +242,8 @@ export class BroadcastingWorkspacePageComponent implements OnInit {
   private editorDrawer?: BroadcastEditorDrawerComponent;
 
   protected readonly activeView = signal<WorkspaceView>('broadcasts');
+  protected readonly ministryId = signal<string | null>(null);
+  protected readonly enableLivePrayerRequests = MEDIA_FEATURE_FLAGS.enableLivePrayerRequests;
   protected readonly drawerOpen = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly selectedAnalyticsId = signal<string | null>(null);
@@ -280,6 +297,7 @@ export class BroadcastingWorkspacePageComponent implements OnInit {
   ngOnInit(): void {
     const ministryId = this.authService.getMinistryIdByCode('communications');
     if (ministryId) {
+      this.ministryId.set(ministryId);
       this.state.load(ministryId);
     }
   }

@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<ICoordinationTaskRepository, CoordinationTaskRepository>();
         services.AddScoped<IFeaturedQuoteRepository, FeaturedQuoteRepository>();
         services.AddScoped<ILiveBroadcastRepository, LiveBroadcastRepository>();
+        services.AddScoped<ILiveChannelRepository, LiveChannelRepository>();
         services.AddScoped<IBroadcastAnalyticsRepository, BroadcastAnalyticsRepository>();
         services.AddScoped<IBroadcastPrayerRepository, BroadcastPrayerRepository>();
         services.AddScoped<ISermonRepository, SermonRepository>();

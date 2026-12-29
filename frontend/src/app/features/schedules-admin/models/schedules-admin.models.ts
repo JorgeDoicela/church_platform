@@ -16,6 +16,7 @@ export interface ServiceScheduleAdmin {
   readonly audienceNote: string;
   readonly isActive: boolean;
   readonly showInHeroSummary: boolean;
+  readonly isLiveStreamed: boolean;
   readonly displayOrder: number;
   readonly createdAtUtc: string;
   readonly updatedAtUtc: string | null;
@@ -35,6 +36,7 @@ export interface CreateServiceScheduleRequest {
   readonly audienceNote: string;
   readonly isActive: boolean;
   readonly showInHeroSummary: boolean;
+  readonly isLiveStreamed: boolean;
   readonly displayOrder: number | null;
 }
 
@@ -52,6 +54,7 @@ export interface UpdateServiceScheduleRequest {
   readonly audienceNote: string;
   readonly isActive: boolean;
   readonly showInHeroSummary: boolean;
+  readonly isLiveStreamed: boolean;
   readonly displayOrder: number;
 }
 

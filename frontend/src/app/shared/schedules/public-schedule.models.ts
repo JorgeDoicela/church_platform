@@ -14,6 +14,7 @@ export interface PublicServiceSchedule {
   readonly meetingUrl: string | null;
   readonly audienceNote: string;
   readonly showInHeroSummary: boolean;
+  readonly isLiveStreamed: boolean;
   readonly displayOrder: number;
 }
 

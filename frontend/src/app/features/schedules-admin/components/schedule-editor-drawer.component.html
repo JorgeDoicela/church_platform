@@ -223,6 +223,16 @@
             (ngModelChange)="showInHeroSummary.set(!!$event)" />
           <span>Incluir en el resumen destacado de la portada</span>
         </label>
+
+        <label class="checkbox-row" for="sched-live">
+          <input
+            id="sched-live"
+            name="isLiveStreamed"
+            type="checkbox"
+            [ngModel]="isLiveStreamed()"
+            (ngModelChange)="isLiveStreamed.set(!!$event)" />
+          <span>Se transmite en vivo (aparece en la cuenta regresiva de /envivo)</span>
+        </label>
       </div>
 
       <footer class="drawer-footer">

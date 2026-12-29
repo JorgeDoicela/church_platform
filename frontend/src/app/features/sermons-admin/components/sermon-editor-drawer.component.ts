@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import {
   CreateSermonRequest,
@@ -32,6 +33,8 @@ export class SermonEditorDrawerComponent implements OnInit {
   readonly closed = output<void>();
   readonly created = output<CreateSermonRequest>();
   readonly updated = output<{ id: string; payload: UpdateSermonRequest }>();
+
+  protected readonly enableSermonStudyNotes = MEDIA_FEATURE_FLAGS.enableSermonStudyNotes;
 
   protected readonly knownSpeakers: readonly { readonly name: string; readonly role: string }[] = [
     { name: 'Pastor Adrián Muñoz', role: 'Pastor' },

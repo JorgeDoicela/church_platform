@@ -12,6 +12,7 @@ namespace ChurchPlatform.Api.Controllers.Broadcasting;
 [Route("api/ministries/{ministryId:guid}/broadcasts")]
 public sealed class BroadcastsController(
     ILiveBroadcastService broadcastService,
+    ILiveChannelService channelService,
     IOutputCacheStore outputCacheStore) : ApiControllerBase
 {
     [HttpGet]
@@ -220,6 +221,35 @@ public sealed class BroadcastsController(
         CancellationToken cancellationToken = default)
     {
         var result = await broadcastService.DeleteAsync(ministryId, broadcastId, cancellationToken);
+        if (result.IsSuccess)
+        {
+            await outputCacheStore.EvictByTagAsync(OutputCachePolicies.PublicBroadcasts, cancellationToken);
+        }
+
+        return ToActionResult(result);
+    }
+
+    [HttpGet("channels")]
+    [HasPermission(Permissions.Broadcasting.LivesRead)]
+    [ProducesResponseType(typeof(IReadOnlyList<LiveChannelDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListChannels(
+        Guid ministryId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await channelService.ListByMinistryAsync(ministryId, cancellationToken);
+        return ToActionResult(result);
+    }
+
+    [HttpPut("channels")]
+    [HasPermission(Permissions.Broadcasting.LivesManage)]
+    [ProducesResponseType(typeof(LiveChannelDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UpsertChannel(
+        Guid ministryId,
+        [FromBody] UpsertLiveChannelRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await channelService.UpsertAsync(ministryId, request, cancellationToken);
         if (result.IsSuccess)
         {
             await outputCacheStore.EvictByTagAsync(OutputCachePolicies.PublicBroadcasts, cancellationToken);

@@ -409,3 +409,43 @@ public sealed class BroadcastPrayerRepository(ApplicationDbContext dbContext) : 
             .ToArrayAsync(cancellationToken);
     }
 }
+
+public sealed class LiveChannelRepository(ApplicationDbContext dbContext) : ILiveChannelRepository
+{
+    public async Task<IReadOnlyList<LiveChannel>> ListByMinistryAsync(
+        Guid ministryId,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.LiveChannels
+            .AsNoTracking()
+            .Where(c => c.MinistryId == ministryId)
+            .OrderBy(c => c.DisplayOrder)
+            .ThenBy(c => c.Platform)
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<LiveChannel>> ListActivePublicAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.LiveChannels
+            .AsNoTracking()
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.DisplayOrder)
+            .ThenBy(c => c.Platform)
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public Task<LiveChannel?> GetByPlatformAsync(
+        Guid ministryId,
+        LivePlatform platform,
+        CancellationToken cancellationToken = default)
+    {
+        return dbContext.LiveChannels
+            .FirstOrDefaultAsync(c => c.MinistryId == ministryId && c.Platform == platform, cancellationToken);
+    }
+
+    public Task AddAsync(LiveChannel channel, CancellationToken cancellationToken = default) =>
+        dbContext.LiveChannels.AddAsync(channel, cancellationToken).AsTask();
+
+    public void Remove(LiveChannel channel) => dbContext.LiveChannels.Remove(channel);
+}

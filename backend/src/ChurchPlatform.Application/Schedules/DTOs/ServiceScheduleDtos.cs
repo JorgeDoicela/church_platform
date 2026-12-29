@@ -19,6 +19,7 @@ public sealed record ServiceScheduleDto(
     string AudienceNote,
     bool IsActive,
     bool ShowInHeroSummary,
+    bool IsLiveStreamed,
     int DisplayOrder,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset? UpdatedAtUtc);
@@ -37,6 +38,7 @@ public sealed record PublicServiceScheduleDto(
     string? MeetingUrl,
     string AudienceNote,
     bool ShowInHeroSummary,
+    bool IsLiveStreamed,
     int DisplayOrder);
 
 public sealed record CreateServiceScheduleRequest(
@@ -53,7 +55,8 @@ public sealed record CreateServiceScheduleRequest(
     [MaxLength(200)] string? AudienceNote,
     bool IsActive = true,
     bool ShowInHeroSummary = false,
-    [Range(0, 10000)] int? DisplayOrder = null);
+    [Range(0, 10000)] int? DisplayOrder = null,
+    bool IsLiveStreamed = false);
 
 public sealed record UpdateServiceScheduleRequest(
     [Required, MaxLength(160)] string Title,
@@ -69,7 +72,8 @@ public sealed record UpdateServiceScheduleRequest(
     [MaxLength(200)] string? AudienceNote,
     bool IsActive,
     bool ShowInHeroSummary,
-    [Range(0, 10000)] int DisplayOrder);
+    [Range(0, 10000)] int DisplayOrder,
+    bool IsLiveStreamed = false);
 
 public sealed record ReorderServiceSchedulesRequest(
     [Required] IReadOnlyList<Guid> OrderedIds);

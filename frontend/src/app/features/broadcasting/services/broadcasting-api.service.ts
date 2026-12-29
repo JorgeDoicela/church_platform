@@ -8,6 +8,7 @@ import {
   BroadcastStatus,
   CreateBroadcastRequest,
   LiveBroadcast,
+  LiveChannelAdmin,
   LivePlatform,
   MetricTimelinePoint,
   MinistryAnalyticsOverview,
@@ -16,6 +17,7 @@ import {
   ResolveBroadcastUrlRequest,
   ResolveBroadcastUrlResponse,
   UpdateBroadcastRequest,
+  UpsertLiveChannelRequest,
   UpsertPlatformLinkRequest
 } from '../models/broadcasting.models';
 
@@ -77,6 +79,14 @@ export class BroadcastingApiService {
 
   delete(ministryId: string, broadcastId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl(ministryId)}/${broadcastId}`);
+  }
+
+  listChannels(ministryId: string): Observable<LiveChannelAdmin[]> {
+    return this.http.get<LiveChannelAdmin[]>(`${this.baseUrl(ministryId)}/channels`);
+  }
+
+  upsertChannel(ministryId: string, request: UpsertLiveChannelRequest): Observable<LiveChannelAdmin> {
+    return this.http.put<LiveChannelAdmin>(`${this.baseUrl(ministryId)}/channels`, request);
   }
 
   getAnalytics(ministryId: string, broadcastId: string): Observable<BroadcastAnalyticsSummary> {

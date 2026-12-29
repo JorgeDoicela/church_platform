@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnChanges, SimpleChanges, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import {
@@ -150,7 +151,7 @@ interface DraftPlatformLink {
               <textarea id="bc-desc" rows="3" class="input" formControlName="description" placeholder="Resumen del culto o enseñanza..."></textarea>
             </div>
 
-            @if (editing()) {
+            @if (editing() && enableBroadcastNotesAndChapters) {
               <div class="field">
                 <label for="bc-notes">Notas del sermón (opcional)</label>
                 <textarea id="bc-notes" rows="3" class="input" formControlName="sermonNotesMarkdown" placeholder="Bosquejo, puntos clave o versículos..."></textarea>
@@ -169,10 +170,12 @@ interface DraftPlatformLink {
             }
 
             <div class="checks-row">
-              <label class="checkbox-row">
-                <input type="checkbox" formControlName="prayerRequestsEnabled" />
-                <span>Habilitar peticiones de oración en vivo</span>
-              </label>
+              @if (enableLivePrayerRequests) {
+                <label class="checkbox-row">
+                  <input type="checkbox" formControlName="prayerRequestsEnabled" />
+                  <span>Habilitar peticiones de oración en vivo</span>
+                </label>
+              }
               @if (editing()) {
                 <label class="checkbox-row">
                   <input type="checkbox" formControlName="isFeatured" />
@@ -333,6 +336,8 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
   readonly linkUpsertRequested = output<{ broadcastId: string; request: UpsertPlatformLinkRequest }>();
   readonly linkRemoveRequested = output<{ broadcastId: string; platform: LivePlatform }>();
 
+  protected readonly enableBroadcastNotesAndChapters = MEDIA_FEATURE_FLAGS.enableBroadcastNotesAndChapters;
+  protected readonly enableLivePrayerRequests = MEDIA_FEATURE_FLAGS.enableLivePrayerRequests;
   protected readonly quickUrl = signal('');
   protected readonly draftLinks = signal<DraftPlatformLink[]>([]);
 

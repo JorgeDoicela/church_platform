@@ -1,70 +1,45 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { PublicServiceSchedule } from '../../../shared/schedules/public-schedule.models';
 import {
-  buildScheduleSummary,
   formatTime12h,
   getDayLabel,
   parseTimeParts
 } from '../../../shared/schedules/public-schedule.utils';
 import { PublicSchedulesService } from '../../../shared/schedules/public-schedules.service';
+import { PublicLiveChannel } from '../models/live.models';
+import { LiveChannelsGridComponent } from './live-channels-grid.component';
 
 interface NextRegularService {
   readonly label: string;
   readonly startDate: Date;
 }
 
-const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 6:30 PM';
-
 @Component({
   selector: 'app-live-offline-hero',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LiveChannelsGridComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="live-billboard" aria-labelledby="offline-live-heading">
-      <div class="billboard-stage" aria-hidden="true">
-        <img
-          class="billboard-bg"
-          src="/images/landing/community/03-auditorio-adoracion-amplio.webp"
-          alt=""
-          fetchpriority="high"
-          decoding="async" />
-        <div class="billboard-scrim"></div>
-      </div>
-
-      <div class="billboard-content">
-        <div class="billboard-main">
-          <div class="billboard-kicker">
-            <span class="kicker-tag">Transmisión en vivo</span>
-            <span class="kicker-dot" aria-hidden="true">&middot;</span>
-            <span class="kicker-next">{{ nextService().label }}</span>
-          </div>
-
-          <h1 id="offline-live-heading" class="billboard-title">
-            Próximo culto en vivo
-          </h1>
-
-          <p class="billboard-meta">{{ scheduleSummary() }}</p>
-
-          <p class="billboard-summary">
-            Al iniciar el servicio, el reproductor aparecerá automáticamente aquí con señal simultánea en YouTube, Facebook y TikTok.
+    <section class="live-editorial-stage public-section-tinted" aria-labelledby="offline-live-heading">
+      <div class="public-container stage-inner">
+        <header class="hero-header">
+          <p class="hero-kicker font-heading">
+            @if (nextService(); as next) {
+              <span>{{ next.label }}</span>
+            } @else {
+              <span>TRANSMISIÓN EN VIVO</span>
+            }
           </p>
 
-          <div class="billboard-actions">
-            <a class="btn stream-play-btn" routerLink="/sermones">
-              <span>Explorar sermones</span>
-            </a>
-            <a class="btn btn-glass-dark stream-sec-btn" routerLink="/visitanos">
-              <span>Planifica tu visita</span>
-            </a>
-          </div>
-        </div>
+          <h1 id="offline-live-heading" class="hero-title">
+            <span>Próximo culto </span>
+            <span class="hero-title-accent">en vivo</span>
+          </h1>
+        </header>
 
-        <div class="countdown-wrap" aria-label="Cuenta regresiva al próximo culto regular">
-          <span class="countdown-label">Inicia en</span>
-          <div class="countdown-dock surface-glass-dark">
+        @if (nextService()) {
+          <div class="countdown-grid" aria-label="Cuenta regresiva al próximo culto en vivo">
             <div class="timer-cell">
               <span class="timer-num">{{ remaining().days }}</span>
               <span class="timer-unit">Días</span>
@@ -82,74 +57,70 @@ const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 6:30
               <span class="timer-unit">Seg</span>
             </div>
           </div>
-        </div>
+        }
+
+        <app-live-channels-grid [channels]="channels()" />
       </div>
     </section>
   `,
   styles: [`
-    :host { display: block; }
+    :host {
+      display: block;
+    }
 
-    .live-billboard {
-      position: relative;
-      width: 100%;
-      min-height: clamp(520px, 68vh, 660px);
-      background: var(--brand-navy);
-      color: var(--brand-white);
-      overflow: hidden;
+    .live-editorial-stage {
+      padding: clamp(2.5rem, 5vh, 3.75rem) var(--public-section-x) clamp(3.25rem, 6vw, 4.75rem);
+      background: linear-gradient(180deg, var(--surface-card) 0%, var(--surface-canvas) 42%);
+    }
+
+    .stage-inner {
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(1.75rem, 3.4vh, 2.75rem);
     }
 
-    .billboard-stage, .billboard-bg, .billboard-scrim { position: absolute; inset: 0; }
-    .billboard-stage { z-index: 0; pointer-events: none; }
-    .billboard-bg { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
-
-    .billboard-scrim {
-      background:
-        linear-gradient(90deg, rgba(var(--brand-navy-rgb), .94) 0%, rgba(var(--brand-navy-rgb), .7) 40%, rgba(var(--brand-navy-rgb), .2) 76%, transparent 100%),
-        linear-gradient(to top, rgba(var(--brand-navy-rgb), .96) 0%, rgba(var(--brand-navy-rgb), .48) 36%, transparent 68%),
-        linear-gradient(to bottom, rgba(var(--brand-navy-rgb), .32) 0%, transparent 20%);
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
     }
 
-    .billboard-content {
-      position: relative;
-      z-index: 1;
+    .hero-kicker {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-eyebrow);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4vw, 3.35rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.032em;
+      color: var(--text-heading);
+      text-wrap: balance;
+    }
+
+    .hero-title-accent {
+      background: var(--accent-gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .countdown-grid {
       width: 100%;
-      max-width: calc(var(--public-container-max) + 2 * var(--public-section-x));
-      margin-inline: auto;
-      padding: clamp(5rem, 9vh, 6.5rem) var(--public-section-x) clamp(3rem, 5vw, 4.25rem);
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-      align-items: end;
-      gap: clamp(2.5rem, 5vw, 4.5rem);
-    }
-
-    .billboard-main { display: flex; flex-direction: column; gap: var(--space-4); max-width: 560px; }
-
-    .billboard-kicker { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font: 700 .72rem/1 var(--font-heading); letter-spacing: .14em; text-transform: uppercase; }
-    .kicker-tag { color: var(--brand-gold); }
-    .kicker-dot { color: rgba(255, 255, 255, .42); }
-    .kicker-next { color: var(--brand-sky); }
-
-    .billboard-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 3.15rem)/1.08 var(--font-heading); letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
-
-    .billboard-meta { margin: 0; font-size: .9rem; font-weight: 500; color: rgba(255, 255, 255, .86); }
-
-    .billboard-summary { margin: 0; font-size: .96rem; line-height: 1.7; color: rgba(255, 255, 255, .78); max-width: 50ch; }
-
-    .billboard-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding-top: var(--space-2); }
-    .stream-play-btn { background: var(--brand-white); color: var(--brand-navy); padding: .82rem 1.75rem; font-size: .92rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); transition: var(--transition-fast); }
-    .stream-play-btn:hover { background: var(--brand-gold); transform: translateY(-1px); }
-    .stream-sec-btn { padding: .82rem 1.45rem; font-size: .9rem; }
-
-    .countdown-wrap { display: flex; flex-direction: column; gap: var(--space-3); justify-self: end; width: 100%; max-width: 420px; }
-    .countdown-label { font: 700 .68rem/1 var(--font-heading); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .68); }
-
-    .countdown-dock {
+      max-width: 560px;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-radius: var(--radius-lg);
-      padding: var(--space-4) var(--space-2);
+      padding-block: var(--space-2);
     }
 
     .timer-cell {
@@ -159,19 +130,28 @@ const DEFAULT_SCHEDULE_SUMMARY = 'Domingos 8:00 AM y 11:00 AM · Miércoles 6:30
       gap: 6px;
       padding-inline: var(--space-2);
     }
-    .timer-cell + .timer-cell { border-left: 1px solid rgba(255, 255, 255, .14); }
 
-    .timer-num { font: 700 clamp(1.45rem, 2.3vw, 1.95rem)/1 var(--font-heading); color: var(--brand-white); font-variant-numeric: tabular-nums; }
-    .timer-unit { font: 700 .64rem/1 var(--font-heading); text-transform: uppercase; letter-spacing: .1em; color: var(--brand-gold); }
-
-    @media (max-width: 960px) {
-      .billboard-content { grid-template-columns: 1fr; gap: var(--space-8); }
-      .countdown-wrap { justify-self: start; }
+    .timer-cell + .timer-cell {
+      border-left: 1px solid var(--border-subtle);
     }
 
-    @media (max-width: 640px) {
-      .billboard-actions { width: 100%; }
-      .stream-play-btn, .stream-sec-btn { flex: 1 1 170px; }
+    .timer-num {
+      font-family: var(--font-heading);
+      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-unit {
+      font-family: var(--font-heading);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
     }
   `]
 })
@@ -181,16 +161,22 @@ export class LiveOfflineHeroComponent implements OnInit {
   private readonly nowMs = signal(Date.now());
   private readonly schedules = signal<readonly PublicServiceSchedule[]>([]);
 
-  protected readonly scheduleSummary = computed(() =>
-    buildScheduleSummary(this.schedules(), DEFAULT_SCHEDULE_SUMMARY)
+  readonly channels = input<readonly PublicLiveChannel[]>([]);
+
+  protected readonly liveSchedules = computed(() =>
+    this.schedules().filter((s) => s.isLiveStreamed)
   );
 
-  protected readonly nextService = computed<NextRegularService>(() =>
-    computeNextRegularService(new Date(this.nowMs()), this.schedules())
+  protected readonly nextService = computed<NextRegularService | null>(() =>
+    computeNextLiveSchedule(new Date(this.nowMs()), this.liveSchedules())
   );
 
   protected readonly remaining = computed(() => {
-    const diffSec = Math.max(0, Math.floor((this.nextService().startDate.getTime() - this.nowMs()) / 1000));
+    const next = this.nextService();
+    if (!next) {
+      return { days: '00', hours: '00', minutes: '00', seconds: '00' };
+    }
+    const diffSec = Math.max(0, Math.floor((next.startDate.getTime() - this.nowMs()) / 1000));
     const days = Math.floor(diffSec / 86400);
     const hours = Math.floor((diffSec % 86400) / 3600);
     const minutes = Math.floor((diffSec % 3600) / 60);
@@ -215,40 +201,30 @@ export class LiveOfflineHeroComponent implements OnInit {
   }
 }
 
-function computeNextRegularService(
+function computeNextLiveSchedule(
   now: Date,
   schedules: readonly PublicServiceSchedule[]
-): NextRegularService {
-  const candidates = schedules.length > 0
-    ? schedules.map((s) => {
-        const { hour, minute } = parseTimeParts(s.startTime);
-        return {
-          dayOfWeek: s.dayOfWeek,
-          hour,
-          minute,
-          label: `${getDayLabel(s.dayOfWeek, false).toUpperCase()} · ${formatTime12h(s.startTime)}`
-        };
-      })
-    : [
-        { dayOfWeek: 0, hour: 8, minute: 0, label: 'DOMINGO · 8:00 AM' },
-        { dayOfWeek: 0, hour: 11, minute: 0, label: 'DOMINGO · 11:00 AM' },
-        { dayOfWeek: 3, hour: 18, minute: 30, label: 'MIÉRCOLES · 6:30 PM' }
-      ];
+): NextRegularService | null {
+  if (schedules.length === 0) {
+    return null;
+  }
 
   let best: NextRegularService | null = null;
 
-  for (const slot of candidates) {
+  for (const s of schedules) {
+    const { hour, minute } = parseTimeParts(s.startTime);
+    const label = `${getDayLabel(s.dayOfWeek, false).toUpperCase()} · ${formatTime12h(s.startTime)}`;
     const candidate = new Date(
       now.getFullYear(),
       now.getMonth(),
       now.getDate(),
-      slot.hour,
-      slot.minute,
+      hour,
+      minute,
       0,
       0
     );
 
-    const deltaDays = (slot.dayOfWeek - candidate.getDay() + 7) % 7;
+    const deltaDays = (s.dayOfWeek - candidate.getDay() + 7) % 7;
     candidate.setDate(candidate.getDate() + deltaDays);
 
     if (candidate.getTime() <= now.getTime()) {
@@ -256,9 +232,9 @@ function computeNextRegularService(
     }
 
     if (!best || candidate.getTime() < best.startDate.getTime()) {
-      best = { label: slot.label, startDate: candidate };
+      best = { label, startDate: candidate };
     }
   }
 
-  return best!;
+  return best;
 }

@@ -25,7 +25,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantConversation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -59,7 +58,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Assistant.AssistantMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int?>("CompletionTokens")
@@ -101,7 +99,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastEngagementEvent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BroadcastId")
@@ -159,7 +156,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastMetricSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BroadcastId")
@@ -205,7 +201,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastPlatformLink", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BroadcastId")
@@ -257,7 +252,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.BroadcastPrayerRequest", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BroadcastId")
@@ -312,7 +306,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.LiveBroadcast", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset?>("ActualStartUtc")
@@ -414,10 +407,62 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("live_broadcasts", "broadcasting");
                 });
 
+            modelBuilder.Entity("ChurchPlatform.Domain.Broadcasting.LiveChannel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChannelUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid>("MinistryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "DisplayOrder");
+
+                    b.HasIndex("MinistryId", "Platform")
+                        .IsUnique();
+
+                    b.ToTable("live_channels", "broadcasting");
+                });
+
             modelBuilder.Entity("ChurchPlatform.Domain.Communications.CoordinationTask", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("AssignedUserId")
@@ -478,7 +523,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Communications.FeaturedQuote", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Attribution")
@@ -526,7 +570,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Communications.MediaProject", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -570,7 +613,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Donations.DonationChannel", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("AccountHolderDocument")
@@ -662,7 +704,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Donations.DonationFaq", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Answer")
@@ -708,7 +749,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Donations.DonationFund", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -772,7 +812,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.Ministry", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -816,7 +855,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.PasswordResetToken", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -867,7 +905,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.Permission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -896,7 +933,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.Role", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -950,7 +986,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
@@ -1005,7 +1040,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.UserMinistryRole", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("MinistryId")
@@ -1032,7 +1066,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.UserPasskey", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AaGuid")
@@ -1107,7 +1140,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Schedules.ServiceSchedule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("AudienceNote")
@@ -1145,6 +1177,11 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLiveStreamed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Location")
                         .IsRequired()
@@ -1192,7 +1229,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Sermons.Sermon", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("AudioUrl")
@@ -1333,7 +1369,6 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ChurchPlatform.Domain.Sermons.SermonSeries", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("CoverImageUrl")

@@ -24,6 +24,7 @@ public sealed class ServiceScheduleConfiguration : IEntityTypeConfiguration<Serv
         builder.Property(x => x.AudienceNote).HasMaxLength(200).IsRequired();
         builder.Property(x => x.IsActive).IsRequired();
         builder.Property(x => x.ShowInHeroSummary).IsRequired();
+        builder.Property(x => x.IsLiveStreamed).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.DisplayOrder).IsRequired();
 
         builder.HasIndex(x => new { x.MinistryId, x.IsActive, x.DisplayOrder, x.DayOfWeek, x.StartTime });

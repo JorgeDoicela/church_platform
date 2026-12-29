@@ -120,3 +120,28 @@ public sealed record ResolveBroadcastUrlResponse(
     string? SuggestedTitle,
     string? SuggestedAuthor,
     string? SuggestedThumbnailUrl);
+
+public sealed record LiveChannelDto(
+    Guid Id,
+    Guid MinistryId,
+    string Platform,
+    string Label,
+    string ChannelUrl,
+    bool IsActive,
+    int DisplayOrder,
+    DateTimeOffset CreatedAtUtc,
+    DateTimeOffset? UpdatedAtUtc);
+
+public sealed record PublicLiveChannelDto(
+    Guid Id,
+    string Platform,
+    string Label,
+    string ChannelUrl,
+    int DisplayOrder);
+
+public sealed record UpsertLiveChannelRequest(
+    LivePlatform Platform,
+    string? Label,
+    string ChannelUrl,
+    bool IsActive = true,
+    int DisplayOrder = 0);

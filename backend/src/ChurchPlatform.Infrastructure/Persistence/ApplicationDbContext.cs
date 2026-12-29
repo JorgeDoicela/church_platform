@@ -30,6 +30,7 @@ public sealed class ApplicationDbContext(
     public DbSet<FeaturedQuote> FeaturedQuotes => Set<FeaturedQuote>();
 
     public DbSet<LiveBroadcast> LiveBroadcasts => Set<LiveBroadcast>();
+    public DbSet<LiveChannel> LiveChannels => Set<LiveChannel>();
     public DbSet<BroadcastPlatformLink> BroadcastPlatformLinks => Set<BroadcastPlatformLink>();
     public DbSet<BroadcastMetricSnapshot> BroadcastMetricSnapshots => Set<BroadcastMetricSnapshot>();
     public DbSet<BroadcastEngagementEvent> BroadcastEngagementEvents => Set<BroadcastEngagementEvent>();

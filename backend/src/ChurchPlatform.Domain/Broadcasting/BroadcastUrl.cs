@@ -144,7 +144,6 @@ public sealed partial record BroadcastUrl
     private static BroadcastUrl ParseFacebook(Uri uri)
     {
         var normalized = uri.AbsoluteUri;
-        var host = uri.Host.ToLowerInvariant();
         var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
         if (segments.Length == 0)
@@ -152,23 +151,17 @@ public sealed partial record BroadcastUrl
             throw new DomainException("BroadcastUrl.InvalidFacebookUrl", "La URL de Facebook debe apuntar a un video, transmisión en vivo o página.");
         }
 
-        var isShortShareLink = host == "fb.watch"
-            || (segments.Length >= 2 && string.Equals(segments[0], "share", StringComparison.OrdinalIgnoreCase));
-
         var videoId = TryReadQueryParameter(uri.Query, "v")
             ?? segments.LastOrDefault(s => NumericIdRegex().IsMatch(s));
 
-        var supportsEmbed = !isShortShareLink && !string.IsNullOrWhiteSpace(videoId);
-        var embedUrl = supportsEmbed
-            ? $"https://www.facebook.com/plugins/video.php?href={Uri.EscapeDataString(normalized)}&show_text=false"
-            : null;
-
+        // Meta Rights Manager blocks external iframe embeds on church worship videos;
+        // render a native poster card with a direct link to Facebook instead.
         return new BroadcastUrl(
             LivePlatform.Facebook,
             normalized,
-            embedUrl,
+            embedUrl: null,
             videoId,
-            supportsEmbed: supportsEmbed,
+            supportsEmbed: false,
             supportsLiveChat: false);
     }
 

@@ -77,7 +77,20 @@ export function buildScheduleSummary(
 
   const featured = schedules.filter((s) => s.showInHeroSummary);
   const source = featured.length > 0 ? featured : schedules.slice(0, 3);
+  return formatGroupedScheduleSummary(source);
+}
 
+export function buildLiveScheduleSummary(
+  schedules: readonly PublicServiceSchedule[]
+): string {
+  const liveOnly = schedules.filter((s) => s.isLiveStreamed);
+  if (liveOnly.length === 0) {
+    return '';
+  }
+  return formatGroupedScheduleSummary(liveOnly);
+}
+
+function formatGroupedScheduleSummary(source: readonly PublicServiceSchedule[]): string {
   const groupedByDay = new Map<number, PublicServiceSchedule[]>();
   for (const item of source) {
     const bucket = groupedByDay.get(item.dayOfWeek) ?? [];

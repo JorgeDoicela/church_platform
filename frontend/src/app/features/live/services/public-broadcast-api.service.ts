@@ -6,7 +6,8 @@ import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-
 import {
   PublicActiveBroadcastResponse,
   PublicArchiveResponse,
-  PublicBroadcast
+  PublicBroadcast,
+  PublicLiveChannel
 } from '../models/live.models';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +18,10 @@ export class PublicBroadcastApiService {
 
   getActive(): Observable<PublicActiveBroadcastResponse> {
     return this.activeCache.getActive<PublicActiveBroadcastResponse>();
+  }
+
+  listChannels(): Observable<readonly PublicLiveChannel[]> {
+    return this.http.get<readonly PublicLiveChannel[]>(`${this.baseUrl}/channels`);
   }
 
   getBySlug(slug: string): Observable<PublicBroadcast> {

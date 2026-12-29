@@ -81,20 +81,7 @@ public sealed class DevelopmentCorpusSeeder(
             FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1659206855952429/",
             Summary: "«Os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor». Una exposición sobre Lucas 2:4-20, la humildad de la encarnación y las buenas nuevas de gran gozo para todo el pueblo.",
             KeyQuote: "No temáis; porque he aquí os doy nuevas de gran gozo, que será para todo el pueblo.",
-            NotesMarkdown: """
-                # 1. El cumplimiento soberano en Belén (vv. 4-7)
-                - Dios gobierna la historia para cumplir Sus promesas en el lugar y tiempo exactos.
-                - El Rey de gloria nace en humildad, envuelto en pañales y acostado en un pesebre.
-
-                # 2. Buenas nuevas de gran gozo para todo el pueblo (vv. 8-14)
-                - El anuncio angelical llega primero a pastores sencillos en el campo.
-                > Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.
-                - La paz verdadera brota de la obra reconciliadora de Cristo para gloria de Dios.
-
-                # 3. Respuesta de fe, testimonio y adoración (vv. 15-20)
-                - Los pastores acuden con prontitud, comprueban la Palabra y comparten lo que oyeron y vieron.
-                - María guarda y medita estas verdades en su corazón.
-                """,
+            NotesMarkdown: "",
             TagsJson: "[\"navidad\",\"evangelio\",\"encarnacion\",\"lucas\"]",
             IsFeatured: false),
 
@@ -112,19 +99,7 @@ public sealed class DevelopmentCorpusSeeder(
             FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1689191996274036/",
             Summary: "«Y aquel Verbo fue hecho carne, y habitó entre nosotros». Exposición de Juan 1:9-14 sobre la luz verdadera que viene al mundo, el privilegio de ser hechos hijos de Dios y el significado bíblico de la Navidad.",
             KeyQuote: "Y aquel Verbo fue hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.",
-            NotesMarkdown: """
-                # 1. La Luz verdadera que viene al mundo (vv. 9-11)
-                - Jesucristo es la luz verdadera que alumbra a todo hombre.
-                - Aunque el mundo por Él fue hecho, el mundo no le conoció; a los suyos vino, y los suyos no le recibieron.
-
-                # 2. El privilegio de ser hechos hijos de Dios (vv. 12-13)
-                - A todos los que le recibieron, a los que creen en Su nombre, les dio potestad de ser hechos hijos de Dios.
-                - El nuevo nacimiento no es obra humana, sino obra soberana de Dios.
-
-                # 3. El Verbo hecho carne, lleno de gracia y verdad (v. 14)
-                > Y aquel Verbo fue hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.
-                - La Navidad celebra la encarnación del Hijo eterno de Dios que puso Su morada entre nosotros para nuestra redención.
-                """,
+            NotesMarkdown: "",
             TagsJson: "[\"navidad\",\"encarnacion\",\"evangelio\",\"juan\"]",
             IsFeatured: false),
 
@@ -142,17 +117,7 @@ public sealed class DevelopmentCorpusSeeder(
             FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1216629157481427/",
             Summary: "Mensaje de Nochebuena sobre Lucas 2:4-20: el gozo verdadero de la Navidad radica en el nacimiento del Salvador prometido que trae redención, paz con Dios y esperanza eterna.",
             KeyQuote: "Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.",
-            NotesMarkdown: """
-                # 1. El anuncio del Salvador en Belén (vv. 4-11)
-                - La Navidad no es solo una fecha en el calendario, sino la irrupción de la salvación de Dios en la historia.
-                > Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.
-
-                # 2. Gloria a Dios y paz en la tierra (vv. 12-14)
-                - La paz bíblica nace de la reconciliación con Dios por medio de Jesucristo.
-
-                # 3. Una salvación para recibir y anunciar (vv. 15-20)
-                - Quien contempla al Salvador regresa glorificando y alabando a Dios por todo lo oído y visto.
-                """,
+            NotesMarkdown: "",
             TagsJson: "[\"navidad\",\"salvacion\",\"nochebuena\",\"lucas\"]",
             IsFeatured: false),
 
@@ -170,17 +135,7 @@ public sealed class DevelopmentCorpusSeeder(
             FacebookUrl: "https://www.facebook.com/IBSoberanoSenor/videos/1487128652950997/",
             Summary: "«Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús». Exposición de 1 Tesalonicenses 5:18 sobre una vida de gratitud constante al Príncipe de Paz al cerrar el año.",
             KeyQuote: "Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.",
-            NotesMarkdown: """
-                # 1. El mandato de dar gracias en todo
-                - La gratitud cristiana no depende de circunstancias pasajeras, sino del carácter fiel de Dios.
-                > Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.
-
-                # 2. La voluntad de Dios en Cristo Jesús
-                - En el Príncipe de Paz encontramos descanso, dirección y propósito aun en medio de las pruebas.
-
-                # 3. Gratitud práctica en la iglesia local
-                - Cerramos el año reconociendo la provisión, la gracia y el cuidado soberano del Señor sobre cada familia.
-                """,
+            NotesMarkdown: "",
             TagsJson: "[\"gratitud\",\"principe-de-paz\",\"fin-de-ano\",\"1-tesalonicenses\"]",
             IsFeatured: true)
     ];
@@ -213,6 +168,7 @@ public sealed class DevelopmentCorpusSeeder(
         }
 
         await SeedDefaultSchedulesAsync(ministry.Id, cancellationToken);
+        await SeedDefaultLiveChannelsAsync(ministry.Id, cancellationToken);
     }
 
     private async Task UpgradeFacebookShareLinksAsync(Guid ministryId, CancellationToken cancellationToken)
@@ -220,64 +176,77 @@ public sealed class DevelopmentCorpusSeeder(
         var entriesBySlug = RealCorpus.ToDictionary(e => e.Slug, StringComparer.OrdinalIgnoreCase);
         var changed = false;
 
-        var sermonsWithShareLink = await dbContext.Sermons
-            .Where(s => s.MinistryId == ministryId && s.VideoUrl != null && s.VideoUrl.Contains("facebook.com/share/"))
+        var sermonsToSync = await dbContext.Sermons
+            .Where(s =>
+                s.MinistryId == ministryId &&
+                s.VideoPlatform == SermonVideoPlatform.Facebook &&
+                (s.VideoEmbedUrl != null || (s.VideoUrl != null && s.VideoUrl.Contains("facebook.com/share/"))))
             .ToListAsync(cancellationToken);
 
-        foreach (var sermon in sermonsWithShareLink)
+        foreach (var sermon in sermonsToSync)
         {
-            if (entriesBySlug.TryGetValue(sermon.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl))
-            {
-                var targetUrl = !string.IsNullOrWhiteSpace(entry.YouTubeUrl) ? entry.YouTubeUrl : entry.FacebookUrl;
-                sermon.UpdateDetails(
-                    sermon.Title,
-                    sermon.Summary,
-                    sermon.SpeakerName,
-                    sermon.SpeakerRole,
-                    sermon.PreachedOn,
-                    sermon.ScriptureReference,
-                    sermon.BibleBook,
-                    targetUrl,
-                    sermon.AudioUrl,
-                    sermon.ThumbnailUrl,
-                    sermon.StudyGuideUrl,
-                    sermon.KeyQuote,
-                    sermon.NotesMarkdown,
-                    sermon.TagsJson,
-                    sermon.DurationSeconds,
-                    sermon.SeriesId,
-                    sermon.LiveBroadcastId);
-                changed = true;
-            }
+            var targetUrl = entriesBySlug.TryGetValue(sermon.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl)
+                ? (!string.IsNullOrWhiteSpace(entry.YouTubeUrl) ? entry.YouTubeUrl : entry.FacebookUrl)
+                : sermon.VideoUrl;
+
+            sermon.UpdateDetails(
+                sermon.Title,
+                sermon.Summary,
+                sermon.SpeakerName,
+                sermon.SpeakerRole,
+                sermon.PreachedOn,
+                sermon.ScriptureReference,
+                sermon.BibleBook,
+                targetUrl,
+                sermon.AudioUrl,
+                sermon.ThumbnailUrl,
+                sermon.StudyGuideUrl,
+                sermon.KeyQuote,
+                sermon.NotesMarkdown,
+                sermon.TagsJson,
+                sermon.DurationSeconds,
+                sermon.SeriesId,
+                sermon.LiveBroadcastId);
+            changed = true;
         }
 
-        var broadcastsWithShareLink = await dbContext.LiveBroadcasts
+        var broadcastsToSync = await dbContext.LiveBroadcasts
             .Include(b => b.PlatformLinks)
-            .Where(b => b.MinistryId == ministryId && b.PlatformLinks.Any(l => l.OriginalUrl.Contains("facebook.com/share/")))
+            .Where(b =>
+                b.MinistryId == ministryId &&
+                b.PlatformLinks.Any(l =>
+                    l.Platform == LivePlatform.Facebook &&
+                    (l.SupportsEmbed || l.EmbedUrl != null || l.OriginalUrl.Contains("facebook.com/share/"))))
             .ToListAsync(cancellationToken);
 
-        foreach (var broadcast in broadcastsWithShareLink)
+        foreach (var broadcast in broadcastsToSync)
         {
-            if (entriesBySlug.TryGetValue(broadcast.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl))
+            var existingFb = broadcast.PlatformLinks.FirstOrDefault(l => l.Platform == LivePlatform.Facebook);
+            if (existingFb is null)
             {
-                var existingFb = broadcast.PlatformLinks.FirstOrDefault(l => l.Platform == LivePlatform.Facebook);
-                var fb = BroadcastUrl.Parse(entry.FacebookUrl, LivePlatform.Facebook);
-                broadcast.UpsertPlatformLink(
-                    fb,
-                    isPrimary: existingFb?.IsPrimary ?? string.IsNullOrWhiteSpace(entry.YouTubeUrl),
-                    chatEnabled: existingFb?.ChatEnabled ?? false,
-                    displayOrder: existingFb?.DisplayOrder ?? 2);
-                changed = true;
+                continue;
             }
+
+            var targetFbUrl = entriesBySlug.TryGetValue(broadcast.Slug, out var entry) && !string.IsNullOrWhiteSpace(entry.FacebookUrl)
+                ? entry.FacebookUrl
+                : existingFb.OriginalUrl;
+
+            var fb = BroadcastUrl.Parse(targetFbUrl, LivePlatform.Facebook);
+            broadcast.UpsertPlatformLink(
+                fb,
+                isPrimary: existingFb.IsPrimary,
+                chatEnabled: false,
+                displayOrder: existingFb.DisplayOrder);
+            changed = true;
         }
 
         if (changed)
         {
             await dbContext.SaveChangesAsync(cancellationToken);
             logger.LogInformation(
-                "Upgraded Facebook /share/v/ links to canonical embeddable URLs ({Sermons} sermons, {Broadcasts} broadcasts).",
-                sermonsWithShareLink.Count,
-                broadcastsWithShareLink.Count);
+                "Normalized Facebook video links to non-embeddable canonical URLs ({Sermons} sermons, {Broadcasts} broadcasts).",
+                sermonsToSync.Count,
+                broadcastsToSync.Count);
         }
     }
 
@@ -512,7 +481,8 @@ public sealed class DevelopmentCorpusSeeder(
                 audienceNote: "Todos bienvenidos · 2 servicios dominicales",
                 isActive: true,
                 showInHeroSummary: true,
-                displayOrder: 1),
+                displayOrder: 1,
+                isLiveStreamed: true),
 
             ServiceSchedule.Create(
                 ministryId: ministryId,
@@ -563,7 +533,8 @@ public sealed class DevelopmentCorpusSeeder(
                 audienceNote: "Presencial · Entrada libre sin registro previo",
                 isActive: true,
                 showInHeroSummary: true,
-                displayOrder: 4),
+                displayOrder: 4,
+                isLiveStreamed: true),
 
             ServiceSchedule.Create(
                 ministryId: ministryId,
@@ -620,5 +591,42 @@ public sealed class DevelopmentCorpusSeeder(
         await dbContext.ServiceSchedules.AddRangeAsync(defaults, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Default church service schedules seeded ({Count} weekly meetings).", defaults.Length);
+    }
+
+    private async Task SeedDefaultLiveChannelsAsync(Guid ministryId, CancellationToken cancellationToken)
+    {
+        if (await dbContext.LiveChannels.AnyAsync(c => c.MinistryId == ministryId, cancellationToken))
+        {
+            return;
+        }
+
+        LiveChannel[] defaults =
+        [
+            LiveChannel.Create(
+                ministryId: ministryId,
+                platform: LivePlatform.YouTube,
+                label: "YouTube",
+                channelUrl: "https://www.youtube.com/@ibss-ecuador/live",
+                isActive: true,
+                displayOrder: 1),
+            LiveChannel.Create(
+                ministryId: ministryId,
+                platform: LivePlatform.Facebook,
+                label: "Facebook",
+                channelUrl: "https://www.facebook.com/IBSoberanoSenor/live",
+                isActive: true,
+                displayOrder: 2),
+            LiveChannel.Create(
+                ministryId: ministryId,
+                platform: LivePlatform.TikTok,
+                label: "TikTok",
+                channelUrl: "https://www.tiktok.com/@ibss_ecuador",
+                isActive: true,
+                displayOrder: 3)
+        ];
+
+        await dbContext.LiveChannels.AddRangeAsync(defaults, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Default official live channels seeded ({Count} channels).", defaults.Length);
     }
 }

@@ -23,25 +23,36 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
                   allowfullscreen></iframe>
               }
             } @else {
-              <div class="native-card">
-                <span class="native-kicker font-heading">{{ link.platform }} EN VIVO</span>
-                <h2 class="native-title">Transmisión disponible en la aplicación oficial de {{ link.platform }}</h2>
-                <p class="native-copy">
-                  {{ link.platform }} restringe la incrustación directa de transmisiones en vivo en sitios externos.
-                  Abre la transmisión directamente en su aplicación para participar en tiempo real.
-                </p>
-                <div class="native-actions">
-                  <a
-                    class="btn btn-gold"
-                    [href]="link.originalUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    (click)="externalOpened.emit(link.platform)">
-                    Ir al Live en {{ link.platform }}
-                  </a>
-                  <button type="button" class="btn btn-glass-dark" (click)="copyDirectUrl(link.originalUrl)">
-                    {{ copied() ? 'Enlace copiado' : 'Copiar enlace' }}
-                  </button>
+              <div class="native-card" [class.has-poster]="!!broadcast().thumbnailUrl">
+                @if (broadcast().thumbnailUrl; as posterUrl) {
+                  <img
+                    class="native-poster"
+                    [src]="posterUrl"
+                    [alt]="broadcast().title"
+                    decoding="async" />
+                  <div class="native-scrim" aria-hidden="true"></div>
+                }
+                <div class="native-body">
+                  <span class="native-kicker font-heading">
+                    {{ link.platform }} · {{ broadcast().status === 'Live' ? 'EN VIVO' : 'VIDEO OFICIAL' }}
+                  </span>
+                  <h2 class="native-title">{{ broadcast().title }}</h2>
+                  <p class="native-copy">
+                    Disponible directamente en la página oficial de {{ link.platform }} para una reproducción sin restricciones.
+                  </p>
+                  <div class="native-actions">
+                    <a
+                      class="btn btn-gold"
+                      [href]="link.originalUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      (click)="externalOpened.emit(link.platform)">
+                      {{ broadcast().status === 'Live' ? 'Ver en vivo en ' + link.platform : 'Ver en ' + link.platform }}
+                    </a>
+                    <button type="button" class="btn btn-glass-dark" (click)="copyDirectUrl(link.originalUrl)">
+                      {{ copied() ? 'Enlace copiado' : 'Copiar enlace' }}
+                    </button>
+                  </div>
                 </div>
               </div>
             }
@@ -85,14 +96,14 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
           @if (canShowYouTubeChat()) {
             <button
               type="button"
-              class="btn btn-glass-dark btn-sm"
+              class="btn btn-secondary btn-sm"
               (click)="chatVisible.set(!chatVisible())">
               {{ chatVisible() ? 'Ocultar chat' : 'Chat en vivo' }}
             </button>
           }
           @if (activeLink(); as link) {
             <a
-              class="btn btn-glass-dark btn-sm"
+              class="btn btn-secondary btn-sm"
               [href]="link.originalUrl"
               target="_blank"
               rel="noopener noreferrer"
@@ -119,36 +130,65 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
       border-radius: var(--radius-xl);
       overflow: hidden;
       background: #000;
-      border: 1px solid rgba(255, 255, 255, .1);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+      box-shadow: var(--shadow-md);
     }
 
     .video-iframe, .chat-iframe { width: 100%; height: 100%; border: 0; display: block; }
 
     .native-card {
+      position: relative;
       width: 100%;
       height: 100%;
-      padding: var(--space-8);
+      padding: clamp(1.5rem, 4vw, 3rem);
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: var(--space-4);
+      justify-content: flex-end;
+      align-items: flex-start;
       background: radial-gradient(circle at 50% 35%, rgba(115, 198, 240, .14), transparent 60%), var(--brand-navy);
       color: var(--brand-white);
+      overflow: hidden;
+    }
+
+    .native-poster,
+    .native-scrim {
+      position: absolute;
+      inset: 0;
+    }
+
+    .native-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+
+    .native-scrim {
+      background:
+        linear-gradient(to top, rgba(var(--scrim-rgb), .92) 0%, rgba(var(--scrim-rgb), .42) 48%, rgba(var(--scrim-rgb), .24) 100%),
+        linear-gradient(90deg, rgba(var(--brand-navy-rgb), .72) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .native-body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      max-width: 680px;
     }
 
     .native-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-gold); }
-    .native-title { margin: 0; color: var(--brand-white); font-size: clamp(1.15rem, 2.2vw, 1.65rem); max-width: 28ch; }
-    .native-copy { margin: 0; color: rgba(255, 255, 255, .82); max-width: 52ch; line-height: 1.6; }
-    .native-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+    .native-title { margin: 0; color: var(--brand-white); font-size: clamp(1.25rem, 2.5vw, 1.95rem); line-height: 1.15; }
+    .native-copy { margin: 0; color: rgba(255, 255, 255, .82); max-width: 52ch; line-height: 1.55; font-size: 0.92rem; }
+    .native-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-top: var(--space-1); }
 
     .chat-panel {
       border-radius: var(--radius-xl);
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, .14);
-      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-canvas);
       min-height: 460px;
     }
 
@@ -164,18 +204,18 @@ import { SafeEmbedUrlPipe } from '../pipes/safe-embed-url.pipe';
     .platform-switcher, .toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
     .platform-pill {
-      padding: .42rem 1rem;
+      padding: .46rem 1.05rem;
       border-radius: var(--radius-pill);
-      border: 0;
-      background: rgba(255, 255, 255, .12);
-      color: rgba(255, 255, 255, .86);
-      font: 600 .78rem/1 var(--font-heading);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-canvas);
+      color: var(--text-secondary);
+      font: 600 .8rem/1 var(--font-heading);
       cursor: pointer;
       transition: var(--transition-fast);
     }
 
-    .platform-pill:hover { background: rgba(255, 255, 255, .2); color: var(--brand-white); }
-    .platform-pill.active { background: var(--brand-white); color: var(--brand-navy); }
+    .platform-pill:hover { border-color: var(--accent-primary); color: var(--text-heading); }
+    .platform-pill.active { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-on-primary); }
 
     @media (max-width: 1024px) {
       .stage-grid.with-chat { grid-template-columns: 1fr; }

@@ -42,7 +42,7 @@ import { PublicBroadcast } from '../models/live.models';
           <div class="welcome-copy">
             <h3 class="welcome-title">Nuestra videoteca de transmisiones se irá llenando aquí</h3>
             <p class="welcome-text">
-              Cada culto transmitido en vivo quedará guardado automáticamente en este archivo con sus notas, pasaje bíblico y marcadores de tiempo.
+              Cada culto transmitido en vivo quedará guardado automáticamente en este archivo con su pasaje bíblico y acceso al video oficial.
             </p>
           </div>
           <div class="welcome-actions">

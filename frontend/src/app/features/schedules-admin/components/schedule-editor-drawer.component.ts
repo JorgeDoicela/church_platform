@@ -51,6 +51,7 @@ export class ScheduleEditorDrawerComponent implements OnInit {
   protected readonly audienceNote = signal('');
   protected readonly isActive = signal(true);
   protected readonly showInHeroSummary = signal(false);
+  protected readonly isLiveStreamed = signal(false);
   protected readonly displayOrder = signal<number>(1);
   protected readonly validationError = signal<string | null>(null);
 
@@ -92,6 +93,7 @@ export class ScheduleEditorDrawerComponent implements OnInit {
       this.audienceNote.set(existing.audienceNote);
       this.isActive.set(existing.isActive);
       this.showInHeroSummary.set(existing.showInHeroSummary);
+      this.isLiveStreamed.set(existing.isLiveStreamed);
       this.displayOrder.set(existing.displayOrder);
       return;
     }
@@ -189,6 +191,7 @@ export class ScheduleEditorDrawerComponent implements OnInit {
           audienceNote: this.audienceNote().trim(),
           isActive: this.isActive(),
           showInHeroSummary: this.showInHeroSummary(),
+          isLiveStreamed: this.isLiveStreamed(),
           displayOrder: order
         }
       });
@@ -209,6 +212,7 @@ export class ScheduleEditorDrawerComponent implements OnInit {
       audienceNote: this.audienceNote().trim(),
       isActive: this.isActive(),
       showInHeroSummary: this.showInHeroSummary(),
+      isLiveStreamed: this.isLiveStreamed(),
       displayOrder: order
     });
   }

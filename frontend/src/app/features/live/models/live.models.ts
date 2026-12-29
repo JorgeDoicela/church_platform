@@ -48,3 +48,11 @@ export interface PublicArchiveResponse {
   readonly page: number;
   readonly pageSize: number;
 }
+
+export interface PublicLiveChannel {
+  readonly id: string;
+  readonly platform: LivePlatform;
+  readonly label: string;
+  readonly channelUrl: string;
+  readonly displayOrder: number;
+}

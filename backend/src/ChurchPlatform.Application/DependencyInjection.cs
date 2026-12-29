@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<ICoordinationTaskService, CoordinationTaskService>();
         services.AddScoped<IFeaturedQuoteService, FeaturedQuoteService>();
         services.AddScoped<ILiveBroadcastService, LiveBroadcastService>();
+        services.AddScoped<ILiveChannelService, LiveChannelService>();
         services.AddScoped<IBroadcastAnalyticsService, BroadcastAnalyticsService>();
         services.AddScoped<IBroadcastPrayerService, BroadcastPrayerService>();
         services.AddScoped<ISermonService, SermonService>();

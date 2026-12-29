@@ -34,14 +34,14 @@ public sealed class SermonsDomainTests
     }
 
     [Fact]
-    public void SermonMediaUrl_ShouldParseFacebookVideoUrl()
+    public void SermonMediaUrl_ShouldParseFacebookVideoUrlAsNonEmbeddable()
     {
         var parsed = SermonMediaUrl.Parse("https://www.facebook.com/iglesia/videos/1234567890123/");
 
         Assert.Equal(SermonVideoPlatform.Facebook, parsed.Platform);
         Assert.Equal("1234567890123", parsed.ExternalVideoId);
-        Assert.StartsWith("https://www.facebook.com/plugins/video.php?href=", parsed.EmbedUrl);
-        Assert.True(parsed.SupportsEmbed);
+        Assert.Null(parsed.EmbedUrl);
+        Assert.False(parsed.SupportsEmbed);
     }
 
     [Fact]

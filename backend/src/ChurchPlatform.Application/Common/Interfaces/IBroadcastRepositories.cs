@@ -139,3 +139,12 @@ public interface ILivePlatformMetadataProvider
         LivePlatform? expectedPlatform = null,
         CancellationToken cancellationToken = default);
 }
+
+public interface ILiveChannelRepository
+{
+    Task<IReadOnlyList<LiveChannel>> ListByMinistryAsync(Guid ministryId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<LiveChannel>> ListActivePublicAsync(CancellationToken cancellationToken = default);
+    Task<LiveChannel?> GetByPlatformAsync(Guid ministryId, LivePlatform platform, CancellationToken cancellationToken = default);
+    Task AddAsync(LiveChannel channel, CancellationToken cancellationToken = default);
+    void Remove(LiveChannel channel);
+}
