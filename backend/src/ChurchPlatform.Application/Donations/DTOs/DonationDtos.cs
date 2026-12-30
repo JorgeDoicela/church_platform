@@ -3,6 +3,13 @@ using ChurchPlatform.Domain.Donations;
 
 namespace ChurchPlatform.Application.Donations.DTOs;
 
+public sealed record DonationChannelVisibilityDto(
+    bool ShowChannelType = false,
+    bool ShowPrimaryBadge = false,
+    bool ShowBankName = false,
+    bool ShowAccountType = false,
+    bool ShowCurrency = false);
+
 public sealed record PublicDonationChannelDto(
     Guid Id,
     DonationChannelType ChannelType,
@@ -17,7 +24,8 @@ public sealed record PublicDonationChannelDto(
     string? ExternalUrl,
     string Instructions,
     bool IsPrimary,
-    int DisplayOrder);
+    int DisplayOrder,
+    DonationChannelVisibilityDto PublicVisibility);
 
 public sealed record PublicDonationFundDto(
     Guid Id,
@@ -66,6 +74,7 @@ public sealed record DonationChannelDto(
     bool IsPrimary,
     bool IsActive,
     int DisplayOrder,
+    DonationChannelVisibilityDto PublicVisibility,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset? UpdatedAtUtc);
 
@@ -106,7 +115,8 @@ public sealed record UpsertDonationChannelRequest(
     [MaxLength(1000)] string Instructions,
     bool IsPrimary = false,
     bool IsActive = true,
-    int? DisplayOrder = null);
+    int? DisplayOrder = null,
+    DonationChannelVisibilityDto? PublicVisibility = null);
 
 public sealed record UpsertDonationFundRequest(
     [Required, MaxLength(140)] string Name,

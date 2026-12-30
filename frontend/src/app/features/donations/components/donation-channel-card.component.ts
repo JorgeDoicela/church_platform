@@ -14,16 +14,22 @@ import {
     <article class="channel-card" [class.has-qr]="!!channel().qrImageUrl">
       <div class="channel-details">
         <div class="channel-header">
-          <div class="channel-kicker">
-            <span class="public-eyebrow">{{ channelTypeLabel() }}</span>
-            @if (channel().isPrimary) {
-              <span class="kicker-sep" aria-hidden="true">&middot;</span>
-              <span class="primary-label font-heading">Cuenta principal</span>
-            }
-          </div>
+          @if (showChannelType() || showPrimaryBadge()) {
+            <div class="channel-kicker">
+              @if (showChannelType()) {
+                <span class="public-eyebrow">{{ channelTypeLabel() }}</span>
+              }
+              @if (showChannelType() && showPrimaryBadge()) {
+                <span class="kicker-sep" aria-hidden="true">&middot;</span>
+              }
+              @if (showPrimaryBadge()) {
+                <span class="primary-label font-heading">Cuenta principal</span>
+              }
+            </div>
+          }
           <h3 class="channel-title">{{ channel().title }}</h3>
-          @if (channel().bankName) {
-            <p class="channel-bank">{{ channel().bankName }} &middot; {{ accountTypeLabel() }} ({{ channel().currencyCode }})</p>
+          @if (bankSummary(); as summary) {
+            <p class="channel-bank">{{ summary }}</p>
           }
         </div>
 
@@ -186,12 +192,13 @@ import {
     .channel-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+      font-size: clamp(1.55rem, 2.4vw, 2rem);
       font-weight: 700;
+      letter-spacing: var(--tracking-heading);
       color: var(--text-heading);
     }
 
-    .channel-bank { margin: 0; font-size: 0.94rem; color: var(--text-secondary); }
+    .channel-bank { margin: 0; font-size: 0.98rem; color: var(--text-secondary); }
 
     .account-grid {
       margin: 0;
@@ -202,23 +209,24 @@ import {
 
     .account-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
+      align-items: flex-end;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
       padding: 0.25rem 0;
     }
 
-    .account-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-    .account-copy dt { font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); }
-    .account-copy dd { margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--text-primary); word-break: break-word; }
-    .account-number { font-size: 1.08rem; letter-spacing: 0.02em; }
+    .account-copy { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+    .account-copy dt { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+    .account-copy dd { margin: 0; font-size: 1.06rem; font-weight: 600; color: var(--text-primary); word-break: break-word; }
+    .account-number { font-size: clamp(1.2rem, 1.6vw, 1.4rem); letter-spacing: 0.02em; }
 
     .copy-inline-btn {
       flex-shrink: 0;
       border: 0;
       background: transparent;
       padding: 0.3rem 0.25rem;
-      font-size: 0.82rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: var(--accent-link);
       cursor: pointer;
@@ -235,7 +243,7 @@ import {
       color: var(--accent-gold-text);
     }
 
-    .channel-instructions { margin: 0; font-size: 0.92rem; line-height: 1.65; color: var(--text-secondary); }
+    .channel-instructions { margin: 0; max-width: 52ch; font-size: 0.98rem; line-height: 1.65; color: var(--text-secondary); }
     .channel-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-1); }
 
     .qr-column {
@@ -249,7 +257,7 @@ import {
     /* Fondo blanco puro incluso en modo oscuro para garantizar lectura fiable del QR */
     .qr-frame {
       background-color: #ffffff;
-      padding: 0.85rem;
+      padding: 1rem;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-sm);
@@ -266,7 +274,7 @@ import {
       box-shadow: var(--shadow-md);
     }
 
-    .qr-image { display: block; width: 210px; height: 210px; object-fit: contain; }
+    .qr-image { display: block; width: 240px; height: 240px; object-fit: contain; }
 
     .qr-modal-backdrop {
       position: fixed;
@@ -349,13 +357,40 @@ export class DonationChannelCardComponent {
     }
   }
 
+  protected readonly showChannelType = computed(() =>
+    Boolean(this.channel().publicVisibility?.showChannelType)
+  );
+
+  protected readonly showPrimaryBadge = computed(() =>
+    this.channel().isPrimary && Boolean(this.channel().publicVisibility?.showPrimaryBadge)
+  );
+
   protected readonly channelTypeLabel = computed(() =>
     getChannelTypeLabel(this.channel().channelType)
   );
 
-  protected readonly accountTypeLabel = computed(() =>
-    getAccountTypeLabel(this.channel().accountType)
-  );
+  protected readonly bankSummary = computed(() => {
+    const c = this.channel();
+    const visibility = c.publicVisibility;
+    if (!visibility) {
+      return null;
+    }
+
+    const parts: string[] = [];
+    if (visibility.showBankName && c.bankName) {
+      parts.push(c.bankName);
+    }
+    if (visibility.showAccountType) {
+      parts.push(getAccountTypeLabel(c.accountType));
+    }
+
+    const base = parts.join(' · ');
+    if (visibility.showCurrency && c.currencyCode) {
+      return base ? `${base} (${c.currencyCode})` : c.currencyCode;
+    }
+
+    return base || null;
+  });
 
   protected copyText(field: string, value: string): void {
     if (!isPlatformBrowser(this.platformId) || !navigator.clipboard) {

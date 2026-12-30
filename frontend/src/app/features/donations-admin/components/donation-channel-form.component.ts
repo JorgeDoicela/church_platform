@@ -124,10 +124,41 @@ import {
           [ngModel]="instructions()" (ngModelChange)="instructions.set($event)"></textarea>
       </div>
 
+      <fieldset class="visibility-fieldset">
+        <legend class="visibility-legend">Metadatos visibles en /donaciones</legend>
+        <p class="visibility-hint">Activa únicamente los datos complementarios que desees mostrar junto al título.</p>
+        <div class="flags-row">
+          <label class="checkbox-row">
+            <input type="checkbox" name="showChannelType" [ngModel]="showChannelType()" (ngModelChange)="showChannelType.set($event)" />
+            <span>Mostrar tipo de canal</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="showPrimaryBadge" [ngModel]="showPrimaryBadge()" (ngModelChange)="showPrimaryBadge.set($event)" />
+            <span>Mostrar etiqueta «Cuenta principal»</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="showBankName" [ngModel]="showBankName()" (ngModelChange)="showBankName.set($event)" />
+            <span>Mostrar nombre del banco</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="showAccountType" [ngModel]="showAccountType()" (ngModelChange)="showAccountType.set($event)" />
+            <span>Mostrar tipo de cuenta</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="showCurrency" [ngModel]="showCurrency()" (ngModelChange)="showCurrency.set($event)" />
+            <span>Mostrar moneda</span>
+          </label>
+        </div>
+      </fieldset>
+
       <div class="flags-row">
         <label class="checkbox-row">
           <input type="checkbox" name="isPrimary" [ngModel]="isPrimary()" (ngModelChange)="isPrimary.set($event)" />
-          <span>Marcar como cuenta principal</span>
+          <span>Cuenta principal (orden prioritario)</span>
         </label>
 
         <label class="checkbox-row">
@@ -192,10 +223,35 @@ import {
       object-fit: contain;
     }
 
+    .visibility-fieldset {
+      margin: 0;
+      padding: var(--space-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .visibility-legend {
+      padding: 0 var(--space-2);
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .visibility-hint {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
     .flags-row {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-5);
+      gap: var(--space-4) var(--space-5);
     }
 
     .form-actions {
@@ -234,6 +290,11 @@ export class DonationChannelFormComponent {
   protected readonly instructions = signal('');
   protected readonly isPrimary = signal(true);
   protected readonly isActive = signal(true);
+  protected readonly showChannelType = signal(false);
+  protected readonly showPrimaryBadge = signal(false);
+  protected readonly showBankName = signal(false);
+  protected readonly showAccountType = signal(false);
+  protected readonly showCurrency = signal(false);
 
   protected readonly previewImageSrc = computed(() => {
     const localUrl = this.localPreviewObjectUrl();
@@ -285,6 +346,11 @@ export class DonationChannelFormComponent {
         this.instructions.set(current.instructions);
         this.isPrimary.set(current.isPrimary);
         this.isActive.set(current.isActive);
+        this.showChannelType.set(Boolean(current.publicVisibility?.showChannelType));
+        this.showPrimaryBadge.set(Boolean(current.publicVisibility?.showPrimaryBadge));
+        this.showBankName.set(Boolean(current.publicVisibility?.showBankName));
+        this.showAccountType.set(Boolean(current.publicVisibility?.showAccountType));
+        this.showCurrency.set(Boolean(current.publicVisibility?.showCurrency));
       }
     });
 
@@ -324,7 +390,14 @@ export class DonationChannelFormComponent {
       instructions: this.instructions().trim(),
       isPrimary: this.isPrimary(),
       isActive: this.isActive(),
-      displayOrder: this.editing()?.displayOrder ?? null
+      displayOrder: this.editing()?.displayOrder ?? null,
+      publicVisibility: {
+        showChannelType: this.showChannelType(),
+        showPrimaryBadge: this.showPrimaryBadge(),
+        showBankName: this.showBankName(),
+        showAccountType: this.showAccountType(),
+        showCurrency: this.showCurrency()
+      }
     });
   }
 }

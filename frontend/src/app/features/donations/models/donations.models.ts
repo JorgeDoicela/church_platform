@@ -2,6 +2,14 @@ export type DonationChannelType = 'BankTransfer' | 'DigitalWallet' | 'ExternalLi
 
 export type BankAccountType = 'Savings' | 'Checking' | 'DigitalKey' | 'Other';
 
+export interface DonationChannelVisibility {
+  readonly showChannelType: boolean;
+  readonly showPrimaryBadge: boolean;
+  readonly showBankName: boolean;
+  readonly showAccountType: boolean;
+  readonly showCurrency: boolean;
+}
+
 export interface PublicDonationChannel {
   readonly id: string;
   readonly channelType: DonationChannelType;
@@ -17,6 +25,7 @@ export interface PublicDonationChannel {
   readonly instructions: string;
   readonly isPrimary: boolean;
   readonly displayOrder: number;
+  readonly publicVisibility?: DonationChannelVisibility;
 }
 
 export interface PublicDonationFund {

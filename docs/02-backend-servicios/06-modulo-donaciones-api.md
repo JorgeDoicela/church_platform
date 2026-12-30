@@ -22,6 +22,7 @@ Definidas en [DonationChannel.cs](../../backend/src/ChurchPlatform.Domain/Donati
   - Se exige al menos uno de `AccountNumber` o `QrImageUrl` (error `Donations.AccountOrQrRequired` si ambos están vacíos), permitiendo publicar canales en modo **solo QR** sin exponer número de cuenta ni celular.
   - `AccountHolderName` y `AccountHolderDocument` son opcionales para permitir cuentas temporales sin publicar datos personales del titular en texto plano.
 - Para canales `ExternalLink`: `ExternalUrl` (`http`/`https`) es obligatoria.
+- `PublicVisibility` ([DonationChannelVisibility.cs](../../backend/src/ChurchPlatform.Domain/Donations/DonationChannelVisibility.cs)): value object persistido en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, todos `false` por defecto) que permite al administrador elegir qué metadatos complementarios se muestran en `/donaciones`.
 
 ## 3. Endpoints Administrativos (`/api/ministries/{ministryId}/donations`)
 
@@ -39,4 +40,5 @@ Sembrado de forma idempotente en [DbInitializer.cs](../../backend/src/ChurchPlat
 
 - **Ministerio:** `treasury` (*Tesorería*).
 - **Roles del sistema:** `Treasury Leader` (`read`, `manage`, `delete`) y `Treasury Viewer` (`read`).
+- **Seeding idempotente de destinos:** cuando `donations.donation_funds` está vacía, `DbInitializer.cs` crea automáticamente los 3 destinos base activos (`Diezmos y Ofrendas Generales`, `Misiones y Evangelismo` y `Acción Social y Diaconía`).
 - Los roles de `Communications` no tienen acceso al módulo `Donations`.

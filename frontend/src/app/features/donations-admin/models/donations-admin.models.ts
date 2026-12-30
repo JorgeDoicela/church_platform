@@ -1,6 +1,22 @@
 export type DonationChannelType = 'BankTransfer' | 'DigitalWallet' | 'ExternalLink' | 'InPerson';
 export type BankAccountType = 'Savings' | 'Checking' | 'DigitalKey' | 'Other';
 
+export interface DonationChannelVisibility {
+  readonly showChannelType: boolean;
+  readonly showPrimaryBadge: boolean;
+  readonly showBankName: boolean;
+  readonly showAccountType: boolean;
+  readonly showCurrency: boolean;
+}
+
+export const DEFAULT_CHANNEL_VISIBILITY: DonationChannelVisibility = {
+  showChannelType: false,
+  showPrimaryBadge: false,
+  showBankName: false,
+  showAccountType: false,
+  showCurrency: false
+};
+
 export interface DonationChannelAdmin {
   readonly id: string;
   readonly ministryId: string;
@@ -19,6 +35,7 @@ export interface DonationChannelAdmin {
   readonly isPrimary: boolean;
   readonly isActive: boolean;
   readonly displayOrder: number;
+  readonly publicVisibility: DonationChannelVisibility;
   readonly createdAtUtc: string;
   readonly updatedAtUtc: string | null;
 }
@@ -64,6 +81,7 @@ export interface UpsertDonationChannelRequest {
   readonly isPrimary: boolean;
   readonly isActive: boolean;
   readonly displayOrder: number | null;
+  readonly publicVisibility: DonationChannelVisibility;
 }
 
 export interface UpsertDonationFundRequest {

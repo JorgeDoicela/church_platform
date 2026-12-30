@@ -193,7 +193,8 @@ public sealed class DonationService(
             request.Instructions,
             request.IsPrimary,
             request.IsActive,
-            displayOrder);
+            displayOrder,
+            MapVisibility(request.PublicVisibility));
 
         if (request.IsPrimary)
         {
@@ -232,7 +233,8 @@ public sealed class DonationService(
             request.Instructions,
             request.IsPrimary,
             request.IsActive,
-            request.DisplayOrder ?? channel.DisplayOrder);
+            request.DisplayOrder ?? channel.DisplayOrder,
+            request.PublicVisibility is null ? null : MapVisibility(request.PublicVisibility));
 
         if (request.IsPrimary)
         {
@@ -686,7 +688,8 @@ public sealed class DonationService(
             c.ExternalUrl,
             c.Instructions,
             c.IsPrimary,
-            c.DisplayOrder);
+            c.DisplayOrder,
+            MapVisibilityDto(c.PublicVisibility));
     }
 
     private static PublicDonationFundDto MapPublicFund(DonationFund f) => new(
@@ -728,9 +731,26 @@ public sealed class DonationService(
             c.IsPrimary,
             c.IsActive,
             c.DisplayOrder,
+            MapVisibilityDto(c.PublicVisibility),
             c.CreatedAtUtc,
             c.UpdatedAtUtc);
     }
+
+    private static DonationChannelVisibility MapVisibility(DonationChannelVisibilityDto? dto) => dto is null
+        ? DonationChannelVisibility.Minimal
+        : new DonationChannelVisibility(
+            dto.ShowChannelType,
+            dto.ShowPrimaryBadge,
+            dto.ShowBankName,
+            dto.ShowAccountType,
+            dto.ShowCurrency);
+
+    private static DonationChannelVisibilityDto MapVisibilityDto(DonationChannelVisibility visibility) => new(
+        visibility.ShowChannelType,
+        visibility.ShowPrimaryBadge,
+        visibility.ShowBankName,
+        visibility.ShowAccountType,
+        visibility.ShowCurrency);
 
     private static DonationFundDto MapFund(DonationFund f) => new(
         f.Id,

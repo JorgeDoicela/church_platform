@@ -38,7 +38,7 @@ import { PublicDonationFund } from '../models/donations.models';
     .fund-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.06rem, 1.35vw, 1.18rem);
+      font-size: clamp(1.18rem, 1.45vw, 1.35rem);
       font-weight: 700;
       line-height: 1.28;
       color: var(--text-heading);
@@ -46,8 +46,8 @@ import { PublicDonationFund } from '../models/donations.models';
 
     .fund-description {
       margin: 0;
-      font-size: 0.94rem;
-      line-height: 1.66;
+      font-size: 1rem;
+      line-height: 1.65;
       color: var(--text-secondary);
     }
 

@@ -55,6 +55,36 @@ public sealed class DonationChannelConfiguration : IEntityTypeConfiguration<Dona
             .HasMaxLength(1000)
             .IsRequired();
 
+        builder.OwnsOne(x => x.PublicVisibility, visibility =>
+        {
+            visibility.Property(v => v.ShowChannelType)
+                .HasColumnName("show_channel_type")
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            visibility.Property(v => v.ShowPrimaryBadge)
+                .HasColumnName("show_primary_badge")
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            visibility.Property(v => v.ShowBankName)
+                .HasColumnName("show_bank_name")
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            visibility.Property(v => v.ShowAccountType)
+                .HasColumnName("show_account_type")
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            visibility.Property(v => v.ShowCurrency)
+                .HasColumnName("show_currency")
+                .HasDefaultValue(false)
+                .IsRequired();
+        });
+
+        builder.Navigation(x => x.PublicVisibility).IsRequired();
+
         builder.HasIndex(x => new { x.MinistryId, x.DisplayOrder });
         builder.HasIndex(x => new { x.IsActive, x.IsPrimary, x.DisplayOrder });
     }

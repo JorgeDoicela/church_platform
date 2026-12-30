@@ -19,6 +19,7 @@ public sealed class DonationChannel : AuditableEntity
     public bool IsPrimary { get; private set; }
     public bool IsActive { get; private set; } = true;
     public int DisplayOrder { get; private set; }
+    public DonationChannelVisibility PublicVisibility { get; private set; } = DonationChannelVisibility.Minimal;
 
     private DonationChannel() { }
 
@@ -37,7 +38,8 @@ public sealed class DonationChannel : AuditableEntity
         string instructions,
         bool isPrimary = false,
         bool isActive = true,
-        int displayOrder = 0)
+        int displayOrder = 0,
+        DonationChannelVisibility? publicVisibility = null)
     {
         if (ministryId == Guid.Empty)
         {
@@ -63,7 +65,8 @@ public sealed class DonationChannel : AuditableEntity
             externalUrl,
             instructions,
             isPrimary,
-            displayOrder);
+            displayOrder,
+            publicVisibility ?? DonationChannelVisibility.Minimal);
 
         return channel;
     }
@@ -82,7 +85,8 @@ public sealed class DonationChannel : AuditableEntity
         string instructions,
         bool isPrimary,
         bool isActive,
-        int displayOrder)
+        int displayOrder,
+        DonationChannelVisibility? publicVisibility = null)
     {
         ApplyDetails(
             channelType,
@@ -97,7 +101,8 @@ public sealed class DonationChannel : AuditableEntity
             externalUrl,
             instructions,
             isPrimary,
-            displayOrder);
+            displayOrder,
+            publicVisibility ?? PublicVisibility);
 
         IsActive = isActive;
     }
@@ -131,7 +136,8 @@ public sealed class DonationChannel : AuditableEntity
         string? externalUrl,
         string instructions,
         bool isPrimary,
-        int displayOrder)
+        int displayOrder,
+        DonationChannelVisibility publicVisibility)
     {
         if (!Enum.IsDefined(channelType))
         {
@@ -271,5 +277,6 @@ public sealed class DonationChannel : AuditableEntity
         Instructions = cleanInstructions;
         IsPrimary = isPrimary;
         DisplayOrder = displayOrder;
+        PublicVisibility = publicVisibility;
     }
 }

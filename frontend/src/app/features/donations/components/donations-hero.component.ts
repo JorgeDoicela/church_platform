@@ -70,7 +70,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
     .verse-text {
       margin: 0;
-      font-size: clamp(0.95rem, 1.08vw, 1.05rem);
+      font-size: clamp(1rem, 1.15vw, 1.12rem);
       font-style: italic;
       line-height: 1.6;
       color: var(--text-secondary);

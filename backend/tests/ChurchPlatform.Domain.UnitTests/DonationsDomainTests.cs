@@ -76,6 +76,62 @@ public sealed class DonationsDomainTests
         Assert.Equal(string.Empty, channel.AccountHolderDocument);
         Assert.Equal("USD", channel.CurrencyCode);
         Assert.Equal("/images/uploads/donations/2026/12/deuna-qr.webp", channel.QrImageUrl);
+        Assert.Equal(DonationChannelVisibility.Minimal, channel.PublicVisibility);
+    }
+
+    [Fact]
+    public void CreateAndUpdateChannel_PersistsPublicVisibilityPreferences()
+    {
+        var initialVisibility = new DonationChannelVisibility(
+            ShowChannelType: true,
+            ShowPrimaryBadge: false,
+            ShowBankName: true,
+            ShowAccountType: true,
+            ShowCurrency: false);
+
+        var channel = DonationChannel.Create(
+            ValidMinistryId,
+            DonationChannelType.BankTransfer,
+            "Cuenta Corriente IBSS",
+            "Banco Pichincha",
+            BankAccountType.Checking,
+            "2100123456",
+            "Iglesia Bautista Soberano Señor",
+            "1790000000001",
+            "USD",
+            null,
+            null,
+            string.Empty,
+            isPrimary: true,
+            publicVisibility: initialVisibility);
+
+        Assert.Equal(initialVisibility, channel.PublicVisibility);
+
+        var updatedVisibility = new DonationChannelVisibility(
+            ShowChannelType: false,
+            ShowPrimaryBadge: true,
+            ShowBankName: false,
+            ShowAccountType: true,
+            ShowCurrency: true);
+
+        channel.Update(
+            DonationChannelType.BankTransfer,
+            "Cuenta Corriente IBSS",
+            "Banco Pichincha",
+            BankAccountType.Checking,
+            "2100123456",
+            "Iglesia Bautista Soberano Señor",
+            "1790000000001",
+            "USD",
+            null,
+            null,
+            string.Empty,
+            isPrimary: true,
+            isActive: true,
+            displayOrder: 0,
+            publicVisibility: updatedVisibility);
+
+        Assert.Equal(updatedVisibility, channel.PublicVisibility);
     }
 
     [Fact]

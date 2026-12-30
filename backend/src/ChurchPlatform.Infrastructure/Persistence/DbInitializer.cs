@@ -1,5 +1,6 @@
 using ChurchPlatform.Application.Common.Interfaces;
 using ChurchPlatform.Domain.Communications;
+using ChurchPlatform.Domain.Donations;
 using ChurchPlatform.Domain.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -212,6 +213,44 @@ public sealed class DbInitializer(
                 "Enseñanza Dominical",
                 isActive: true);
             await dbContext.FeaturedQuotes.AddAsync(defaultQuote, cancellationToken);
+        }
+
+        var hasDonationFunds = await dbContext.DonationFunds.AnyAsync(cancellationToken);
+        if (!hasDonationFunds)
+        {
+            DonationFund[] defaultFunds =
+            [
+                DonationFund.Create(
+                    treasuryMinistry.Id,
+                    "Diezmos y Ofrendas Generales",
+                    "diezmos-y-ofrendas-generales",
+                    "Sostenimiento continuo de la iglesia local, enseñanza bíblica, reuniones semanales y cuidado pastoral.",
+                    "2 Corintios 9:7",
+                    "DIEZMO / OFRENDA",
+                    isActive: true,
+                    displayOrder: 0),
+                DonationFund.Create(
+                    treasuryMinistry.Id,
+                    "Misiones y Evangelismo",
+                    "misiones-y-evangelismo",
+                    "Apoyo a obreros, plantación de iglesias y proyectos evangelísticos en Quito y el Ecuador.",
+                    "Mateo 28:19-20",
+                    "MISIONES",
+                    isActive: true,
+                    displayOrder: 1),
+                DonationFund.Create(
+                    treasuryMinistry.Id,
+                    "Acción Social y Diaconía",
+                    "accion-social-y-diaconia",
+                    "Asistencia práctica y acompañamiento a familias de la congregación y la comunidad en necesidad.",
+                    "Gálatas 6:10",
+                    "DIACONIA",
+                    isActive: true,
+                    displayOrder: 2)
+            ];
+
+            await dbContext.DonationFunds.AddRangeAsync(defaultFunds, cancellationToken);
+            logger.LogInformation("Seeded {Count} default donation funds for treasury ministry.", defaultFunds.Length);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

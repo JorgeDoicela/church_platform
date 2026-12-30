@@ -339,6 +339,7 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 12 | `20261228182035_AddDonationsModule` | Schema `donations` con `donation_channels`, `donation_funds` y `donation_faqs`. |
 | 13 | `20261228193000_AddPublicSearchIndexes` | Extensiones PostgreSQL `unaccent` y `pg_trgm`, función `public.immutable_unaccent(text)` e índices GIN (`ix_sermons_search_tsv`, `ix_sermons_search_title_trgm`, `ix_sermons_search_meta_trgm`, `ix_sermon_series_title_trgm`) para búsqueda global en español tolerante a tildes y errores tipográficos. |
 | 14 | `20261229015009_AddEventsModule` | Schema `events` con tabla `church_events` e índices para consulta de próximas actividades públicas y gestión administrativa por ministerio. |
+| 15 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
 
 ### Comandos de Generación y Aplicación
 
@@ -358,5 +359,5 @@ dotnet ef database update \
 Controlado en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) bajo la condición `Database:AutoMigrateOnStartup == true || Environment.IsDevelopment()`:
 
 1. **Migración automática (`MigrateAsync`):** solo se ejecuta si `Database:AutoMigrateOnStartup = true` (en `Development` con valor `false` no aplica migraciones automáticamente, únicamente ejecuta los seeders).
-2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los 21 permisos de `Permissions.All()`, crea el ministerio `communications`, sincroniza los roles base (`Communications Leader` y `Communications Volunteer`) y crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
+2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los permisos de `Permissions.All()`, crea los ministerios base (`communications` y `treasury`), sincroniza roles base, crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña, y siembra de forma idempotente la frase destacada inicial y los 3 destinos base en `donations.donation_funds` cuando sus tablas están vacías. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
 3. **[DevelopmentCorpusSeeder.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DevelopmentCorpusSeeder.cs):** se ejecuta en `Development` o en producción cuando `Database:AutoMigrateOnStartup = true` y `Database:SeedInitialCorpus = true`, para poblar de forma idempotente series bíblicas, sermones iniciales, transmisiones de ejemplo y los 7 horarios semanales base de la iglesia si sus tablas están vacías.

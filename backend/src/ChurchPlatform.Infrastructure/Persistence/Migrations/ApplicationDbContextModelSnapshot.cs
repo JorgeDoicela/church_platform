@@ -1580,6 +1580,55 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
                     b.Navigation("MediaProject");
                 });
 
+            modelBuilder.Entity("ChurchPlatform.Domain.Donations.DonationChannel", b =>
+                {
+                    b.OwnsOne("ChurchPlatform.Domain.Donations.DonationChannelVisibility", "PublicVisibility", b1 =>
+                        {
+                            b1.Property<Guid>("DonationChannelId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<bool>("ShowAccountType")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("show_account_type");
+
+                            b1.Property<bool>("ShowBankName")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("show_bank_name");
+
+                            b1.Property<bool>("ShowChannelType")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("show_channel_type");
+
+                            b1.Property<bool>("ShowCurrency")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("show_currency");
+
+                            b1.Property<bool>("ShowPrimaryBadge")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("show_primary_badge");
+
+                            b1.HasKey("DonationChannelId");
+
+                            b1.ToTable("donation_channels", "donations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DonationChannelId");
+                        });
+
+                    b.Navigation("PublicVisibility")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ChurchPlatform.Domain.Identity.PasswordResetToken", b =>
                 {
                     b.HasOne("ChurchPlatform.Domain.Identity.User", "User")
