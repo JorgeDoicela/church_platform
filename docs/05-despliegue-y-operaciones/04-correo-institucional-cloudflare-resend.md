@@ -137,6 +137,30 @@ Basada en [appsettings.Production.example.json](../../deploy/lightsail/appsettin
 - **Trazabilidad de entregas salientes:** panel **Resend > Logs** (cada envío exitoso registra `EmailId` en los logs de la API).
 - **Trazabilidad de correos entrantes:** panel **Cloudflare > Email Routing > ibss-ec.com > Activity log**.
 
+### Endurecimiento progresivo de DMARC
+
+El registro `_dmarc.ibss-ec.com` inicia en modo observación (`v=DMARC1; p=none;`) para verificar entregas reales sin riesgo de falsos positivos:
+
+1. Tras 1 a 2 semanas de operación estable (confirmando en **Resend > Logs** y en clientes Gmail/Outlook que los envíos transaccionales y respuestas pasan DKIM y SPF), actualizar el registro `TXT` `_dmarc` en Cloudflare a:
+   ```text
+   v=DMARC1; p=quarantine;
+   ```
+2. Una vez validada la política de cuarentena sin rechazos legítimos, puede elevarse a `v=DMARC1; p=reject;` para impedir el envío de correos suplantados con el dominio `@ibss-ec.com`.
+
+### Rotación de API Keys de Resend (cero downtime)
+
+Para rotar periódicamente la clave del backend o la clave SMTP de Gmail sin interrumpir el servicio:
+
+1. Crear una nueva API Key en **Resend > API keys** con permiso `Sending access` restringido exclusivamente a `ibss-ec.com`.
+2. Actualizar el valor `Email:ResendApiKey` en `/etc/church_platform/appsettings.Production.json` manteniendo dueño `root:churchapp` y permisos `640` (sin conservar archivos `.bak`).
+3. Reiniciar el servicio y verificar salud:
+   ```bash
+   sudo systemctl restart church_platform_api
+   curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:5000/health
+   ```
+4. Confirmar un envío real en **Resend > Logs** y revocar la API Key anterior desde el panel de Resend.
+5. Si se rota la clave SMTP de Gmail, actualizar únicamente la contraseña del servidor `smtp.resend.com` (puerto `465`, SSL) en `Configuración > Cuentas e importación > Enviar correo como` antes de revocar la clave anterior.
+
 ### Migración futura a buzones independientes (Zoho Mail / Google Workspace)
 
 Si en el futuro se requieren buzones independientes por usuario sin compartir la cuota diaria de Resend para respuestas humanas:
