@@ -9,6 +9,7 @@ La plataforma cubre:
 - **Transmisiones en Vivo (`Broadcasting` y `/envivo`):** gestión de cultos multiplataforma (YouTube, Facebook, TikTok, Instagram, Vimeo), visor público con cuenta regresiva y recordatorios `.ics`, analíticas híbridas (YouTube Data API v3 + telemetría anónima + cierres manuales) y bandeja pastoral de peticiones de oración.
 - **Catálogo de Sermones (`Sermons`, `/sermones` y `/sermons`):** biblioteca pública filtrable por serie bíblica, predicador, libro bíblico y texto, reproductor embebido con notas estructuradas, consola administrativa y carga de portadas con conversión automática a WebP vía `cwebp` (`webp`).
 - **Portada Institucional y Visítanos (`/` y `/visitanos`):** portada pública conectada a sermones destacados y transmisiones activas, y guía de primera visita con horarios dinámicos, exportación `.ics` y mapa dual (Google Maps y mapa 3D con `maplibre-gl` + `pmtiles`).
+- **Donaciones y Tesorería (`Donations`, `/donaciones` y `/donations`):** canales de transferencia bancaria y códigos QR (con soporte solo-QR sin datos personales), destinos de ofrenda, preguntas frecuentes y protección anti-bots con Cloudflare Turnstile + URLs firmadas HMAC-SHA256.
 
 ## Requisitos Previos
 
@@ -100,14 +101,17 @@ La documentación completa se mantiene bajo el estándar Docs-as-Code con taxono
 - [Especificación API: Módulo Broadcasting (Lives, Analíticas y Oraciones)](docs/02-backend-servicios/03-modulo-broadcasting-api.md)
 - [Especificación API: Módulo Sermones (Catálogo y Series)](docs/02-backend-servicios/04-modulo-sermones-api.md)
 - [Especificación API: Módulo Horarios (Público y Administrativo)](docs/02-backend-servicios/05-modulo-horarios-api.md)
+- [Especificación API: Módulo Donaciones (Público, Turnstile y QR Firmado)](docs/02-backend-servicios/06-modulo-donaciones-api.md)
 - [Modelo de Datos PostgreSQL](docs/03-base-de-datos/01-modelo-de-datos.md)
 - [Módulo Comunicación UI (Angular 21)](docs/04-frontend-web/01-modulo-comunicacion-ui.md)
 - [Landing Pública, Auth y Seguridad UI (Angular 21)](docs/04-frontend-web/02-landing-y-seguridad-ui.md)
 - [Módulo Broadcasting y Visor En Vivo UI (Angular 21)](docs/04-frontend-web/03-modulo-broadcasting-y-live-ui.md)
 - [Módulo Sermones UI (Catálogo Público y Panel)](docs/04-frontend-web/04-modulo-sermones-ui.md)
 - [Módulo Visítanos UI (`/visitanos`)](docs/04-frontend-web/05-modulo-visitanos-ui.md)
+- [Módulo Donaciones UI (`/donaciones` y `/donations`)](docs/04-frontend-web/06-modulo-donaciones-ui.md)
 - [Entorno Local, Variables y Despliegue](docs/05-despliegue-y-operaciones/01-entorno-local-y-variables.md)
 - [Guía de Migración a Servidor Compartido](docs/05-despliegue-y-operaciones/02-migracion-servidor-compartido.md)
+- [Protección de Donaciones con Cloudflare Turnstile y WAF](docs/05-despliegue-y-operaciones/03-proteccion-cloudflare-donaciones.md)
 
 ## Seguridad y Licencia
 
