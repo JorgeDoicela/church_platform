@@ -108,6 +108,20 @@ export const routes: Routes = [
           import('./features/events-admin/events-admin.routes').then((m) => m.EVENTS_ADMIN_ROUTES)
       },
       {
+        path: 'ministries',
+        title: 'Gestión de Ministerios',
+        canActivate: [
+          permissionGuard([
+            PERMISSIONS.ministries.catalogRead,
+            PERMISSIONS.ministries.catalogManage
+          ])
+        ],
+        loadChildren: () =>
+          import('./features/ministries-admin/ministries-admin.routes').then(
+            (m) => m.MINISTRIES_ADMIN_ROUTES
+          )
+      },
+      {
         path: 'donations',
         title: 'Gestión de Donaciones',
         canActivate: [

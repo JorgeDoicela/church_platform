@@ -2,6 +2,7 @@ using ChurchPlatform.Application.Common.Interfaces;
 using ChurchPlatform.Domain.Communications;
 using ChurchPlatform.Domain.Donations;
 using ChurchPlatform.Domain.Identity;
+using ChurchPlatform.Domain.Ministries;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -70,7 +71,7 @@ public sealed class DbInitializer(
             await dbContext.Roles.AddAsync(leaderRole, cancellationToken);
         }
 
-        foreach (var perm in existingPermissions.Values.Where(p => p.Module is "Communications" or "Broadcasting" or "Sermons" or "Schedules" or "Events"))
+        foreach (var perm in existingPermissions.Values.Where(p => p.Module is "Communications" or "Broadcasting" or "Sermons" or "Schedules" or "Events" or "Ministries"))
         {
             leaderRole.GrantPermission(perm.Id);
         }
@@ -94,7 +95,8 @@ public sealed class DbInitializer(
             Permissions.Broadcasting.AnalyticsRead,
             Permissions.Sermons.CatalogRead,
             Permissions.Schedules.CatalogRead,
-            Permissions.Events.CatalogRead
+            Permissions.Events.CatalogRead,
+            Permissions.Ministries.CatalogRead
         ];
 
         foreach (var code in volunteerPermCodes)
@@ -251,6 +253,94 @@ public sealed class DbInitializer(
 
             await dbContext.DonationFunds.AddRangeAsync(defaultFunds, cancellationToken);
             logger.LogInformation("Seeded {Count} default donation funds for treasury ministry.", defaultFunds.Length);
+        }
+
+        var hasChurchMinistries = await dbContext.ChurchMinistries.AnyAsync(cancellationToken);
+        if (!hasChurchMinistries)
+        {
+            ChurchMinistry[] defaultMinistries =
+            [
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Cultos Dominicales y Enseñanza",
+                    "cultos-dominicales-y-ensenanza",
+                    "Domingos · 8:00 AM y 11:00 AM",
+                    "Dos reuniones semanales de adoración congregacional, lectura bíblica y predicación expositiva abiertas a toda la familia.",
+                    "/images/landing/community/03-auditorio-adoracion-amplio.webp",
+                    "Congregación reunida en adoración dominical",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 1),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Oración Congregacional",
+                    "oracion-congregacional",
+                    "Lunes (Zoom) · Miércoles (Presencial)",
+                    "Tiempos dedicados a interceder juntos por las familias de la iglesia, las necesidades de la comunidad y la obra misionera.",
+                    "/images/landing/community/16-silueta-luz-adoracion.webp",
+                    "Tiempo de oración y adoración en la iglesia",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 2),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Ministerio de Mujeres",
+                    "ministerio-de-mujeres",
+                    "Viernes · 6:30 PM",
+                    "Espacio de estudio bíblico, discipulado y aliento mutuo para mujeres en cada etapa de la vida.",
+                    "/images/landing/community/14-salon-luces-comunion.webp",
+                    "Espacio de comunión y estudio bíblico para mujeres",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 3),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Ministerio de Varones",
+                    "ministerio-de-varones",
+                    "Viernes · 7:00 PM",
+                    "Formación bíblica y compañerismo enfocados en el liderazgo siervo en el hogar, el trabajo y la iglesia local.",
+                    "/images/landing/community/15-biblia-pulpito-coliseo.webp",
+                    "Estudio de las Escrituras y formación bíblica",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 4),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Ministerio de Jóvenes",
+                    "ministerio-de-jovenes",
+                    "Sábados · 3:00 PM",
+                    "Encuentros juveniles centrados en las Escrituras, amistades saludables y servicio práctico en la congregación.",
+                    "/images/landing/community/13-coliseo-adoracion-espaldas.webp",
+                    "Jóvenes participando en adoración y compañerismo",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 5),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Ministerio de Danza y Teatro",
+                    "ministerio-de-danza-y-teatro",
+                    "Ensayos y presentaciones · Consultar horario",
+                    "Expresión artística y escénica al servicio del Evangelio, comunicando verdades bíblicas en cultos especiales y actividades de la congregación.",
+                    "/images/landing/community/10-comunion-circulo-fachada.webp",
+                    "Comunidad y servicio artístico en la Iglesia Bautista Soberano Señor",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 6),
+                ChurchMinistry.Create(
+                    commsMinistry.Id,
+                    "Comunicaciones y Transmisiones",
+                    "comunicaciones-y-transmisiones",
+                    "Servicio semanal y digital",
+                    "Equipo de voluntarios que hace posible las transmisiones en vivo, el archivo de sermones y los recursos digitales de IBSS.",
+                    "/images/landing/community/07-auditorio-soberano-senor.webp",
+                    "Auditorio durante transmisión y servicio dominical",
+                    "center center",
+                    isActive: true,
+                    displayOrder: 7)
+            ];
+
+            await dbContext.ChurchMinistries.AddRangeAsync(defaultMinistries, cancellationToken);
+            logger.LogInformation("Seeded {Count} default church ministries for communications ministry.", defaultMinistries.Length);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

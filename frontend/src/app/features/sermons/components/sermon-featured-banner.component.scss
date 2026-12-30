@@ -2,9 +2,9 @@
 
 .stream-billboard {
   width: 100%;
-  background-color: var(--surface-canvas);
+  background-color: transparent;
   color: var(--text-primary);
-  padding: clamp(2rem, 4.5vw, 3.5rem) var(--public-section-x);
+  padding: 0;
 }
 
 .billboard-content {
@@ -33,7 +33,7 @@
 .billboard-meta { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; font-size: .88rem; color: var(--text-secondary); }
 .meta-strong { font-weight: 600; color: var(--text-heading); }
 
-.billboard-summary { margin: 0; font-size: .96rem; line-height: 1.65; color: var(--text-secondary); max-width: 52ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.billboard-summary { margin: 0; font-size: .96rem; line-height: 1.65; color: var(--text-secondary); max-width: 52ch; min-height: calc(1.65em * 3); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 .billboard-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding-top: var(--space-1); }
 .stream-play-btn { padding: .78rem 1.75rem; font-size: .92rem; font-weight: 700; }

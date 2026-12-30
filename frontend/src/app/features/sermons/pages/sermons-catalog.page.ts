@@ -59,23 +59,28 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
     </app-top-navbar>
 
     <main class="catalog-main">
-      @if (!hasActiveFilters() && showcaseSermons().length > 0) {
-        <app-sermon-featured-banner
-          [sermons]="showcaseSermons()"
-          (seriesSelected)="onBillboardSeriesSelected($event)" />
-      } @else {
-        <section class="catalog-compact-hero public-section-tinted">
-          <div class="public-container">
-            <div class="public-section-header">
-              <span class="public-eyebrow">ENSEÑANZA BÍBLICA EXPOSITIVA</span>
-              <h1 class="public-heading">Biblioteca de Sermones</h1>
-              <p class="public-subtitle">
-                Explora nuestras predicaciones por serie, libro bíblico o predicador.
-              </p>
-            </div>
-          </div>
-        </section>
-      }
+      <section
+        class="catalog-hero"
+        [class.catalog-hero-compact]="showcaseSermons().length === 0"
+        aria-labelledby="sermons-hero-heading">
+        <header class="hero-header">
+          <h1 id="sermons-hero-heading" class="hero-title">
+            <span>Biblioteca de </span>
+            <span class="hero-title-accent">Sermones</span>
+          </h1>
+          @if (showcaseSermons().length === 0) {
+            <p class="hero-subtitle">
+              Explora nuestras predicaciones por serie, libro bíblico o predicador.
+            </p>
+          }
+        </header>
+
+        @if (showcaseSermons().length > 0) {
+          <app-sermon-featured-banner
+            [sermons]="showcaseSermons()"
+            (seriesSelected)="onBillboardSeriesSelected($event)" />
+        }
+      </section>
 
       <section id="catalog-body" class="catalog-body public-section-white" aria-labelledby="catalog-list-heading">
         <div class="public-container catalog-stack">
@@ -193,8 +198,56 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       flex-direction: column;
     }
 
-    .catalog-compact-hero {
-      padding: clamp(2.5rem, 5vw, 3.75rem) var(--public-section-x);
+    .catalog-hero {
+      width: 100%;
+      background: linear-gradient(180deg, var(--surface-card) 0%, var(--surface-canvas) 36%);
+      color: var(--text-primary);
+      padding: clamp(2rem, 4.2vh, 3.25rem) var(--public-section-x) clamp(2.25rem, 4.5vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2rem, 4vh, 3rem);
+    }
+
+    .catalog-hero-compact {
+      padding-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
+    }
+
+    .hero-header {
+      width: 100%;
+      max-width: 820px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-2);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4vw, 3.35rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.032em;
+      color: var(--text-heading);
+      text-wrap: balance;
+    }
+
+    .hero-title-accent {
+      background: var(--accent-gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      margin: 0.35rem 0 0;
+      max-width: 54ch;
+      font-size: clamp(0.94rem, 1.12vw, 1.04rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      text-wrap: balance;
     }
 
     .catalog-body {
@@ -451,6 +504,9 @@ export class SermonsCatalogPageComponent implements OnInit {
 
   protected onBillboardSeriesSelected(slug: string): void {
     this.selectSeries(slug);
+    if (typeof document !== 'undefined') {
+      document.getElementById('catalog-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   protected selectSeries(slug: string | null): void {

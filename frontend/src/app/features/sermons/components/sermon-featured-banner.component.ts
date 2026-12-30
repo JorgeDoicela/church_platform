@@ -20,6 +20,7 @@ import {
 import { SermonBillboardRailComponent } from './sermon-billboard-rail.component';
 
 const AUTO_ADVANCE_MS = 8000;
+const MAX_FRAME_DELTA_MS = 100;
 
 @Component({
   selector: 'app-sermon-featured-banner',
@@ -30,12 +31,10 @@ const AUTO_ADVANCE_MS = 8000;
   template: `
     @if (activeSermon(); as current) {
       <section
-        class="stream-billboard public-section-tinted"
+        class="stream-billboard"
         [attr.aria-label]="'Sermón destacado: ' + current.title"
-        (mouseenter)="paused.set(true)"
-        (mouseleave)="paused.set(false)"
-        (focusin)="paused.set(true)"
-        (focusout)="paused.set(false)">
+        (focusin)="onFocusIn($event)"
+        (focusout)="onFocusOut($event)">
 
         <div class="billboard-content">
           <div class="billboard-main">
@@ -56,9 +55,9 @@ const AUTO_ADVANCE_MS = 8000;
               }
             </div>
 
-            <h1 class="billboard-title">
+            <h2 class="billboard-title">
               <a [routerLink]="['/sermones', current.slug]">{{ current.title }}</a>
-            </h1>
+            </h2>
 
             <div class="billboard-meta">
               <span class="meta-strong">{{ current.speakerName }}</span>
@@ -82,7 +81,10 @@ const AUTO_ADVANCE_MS = 8000;
               <p class="billboard-summary">{{ current.summary }}</p>
             }
 
-            <div class="billboard-actions">
+            <div
+              class="billboard-actions"
+              (mouseenter)="pointerPaused.set(true)"
+              (mouseleave)="pointerPaused.set(false)">
               <a [routerLink]="['/sermones', current.slug]" class="btn btn-primary stream-play-btn">
                 <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
                   <path d="M8 5.5v13l11-6.5-11-6.5Z" />
@@ -112,7 +114,9 @@ const AUTO_ADVANCE_MS = 8000;
             <a
               class="billboard-poster"
               [routerLink]="['/sermones', current.slug]"
-              [attr.aria-label]="'Ver sermón: ' + current.title">
+              [attr.aria-label]="'Ver sermón: ' + current.title"
+              (mouseenter)="pointerPaused.set(true)"
+              (mouseleave)="pointerPaused.set(false)">
               @for (item of slides(); track item.id; let idx = $index) {
                 <img
                   class="billboard-bg"
@@ -129,9 +133,11 @@ const AUTO_ADVANCE_MS = 8000;
                 class="billboard-rail-slot"
                 [slides]="slides()"
                 [activeIndex]="safeIndex()"
-                [paused]="paused()"
+                [progress]="progress()"
+                [userPaused]="userPaused()"
                 (selected)="selectSlide($event)"
-                (stepped)="step($event)" />
+                (stepped)="step($event)"
+                (pauseToggled)="togglePause()" />
             }
           </div>
         </div>
@@ -147,7 +153,13 @@ export class SermonFeaturedBannerComponent {
 
   protected readonly defaultCover = DEFAULT_SERMON_COVER;
   protected readonly activeIndex = signal(0);
-  protected readonly paused = signal(false);
+  protected readonly progress = signal(0);
+  protected readonly userPaused = signal(false);
+  protected readonly pointerPaused = signal(false);
+  protected readonly focusPaused = signal(false);
+  protected readonly isPaused = computed(() => this.userPaused() || this.pointerPaused() || this.focusPaused());
+
+  private elapsedMs = 0;
 
   protected readonly slides = computed(() => this.sermons().slice(0, 4));
   protected readonly safeIndex = computed(() => {
@@ -178,23 +190,69 @@ export class SermonFeaturedBannerComponent {
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
+
       const total = this.slides().length;
-      const isPaused = this.paused();
+      const paused = this.isPaused();
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-      if (total <= 1 || isPaused || reducedMotion) {
+      if (total <= 1 || paused || reducedMotion) {
         return;
       }
 
-      const timer = window.setInterval(() => {
-        this.activeIndex.update((i) => (i + 1) % total);
-      }, AUTO_ADVANCE_MS);
+      let rafId = 0;
+      let lastTimestamp: number | null = null;
 
-      onCleanup(() => window.clearInterval(timer));
+      const tick = (now: number): void => {
+        if (document.hidden) {
+          lastTimestamp = null;
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+
+        if (lastTimestamp !== null) {
+          const delta = Math.min(Math.max(now - lastTimestamp, 0), MAX_FRAME_DELTA_MS);
+          this.elapsedMs += delta;
+
+          if (this.elapsedMs >= AUTO_ADVANCE_MS) {
+            this.elapsedMs = 0;
+            this.progress.set(0);
+            this.activeIndex.update((i) => (i + 1) % total);
+          } else {
+            this.progress.set(this.elapsedMs / AUTO_ADVANCE_MS);
+          }
+        }
+
+        lastTimestamp = now;
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+      onCleanup(() => window.cancelAnimationFrame(rafId));
     });
   }
 
+  protected onFocusIn(event: FocusEvent): void {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.matches(':focus-visible')) {
+      this.focusPaused.set(true);
+    }
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const current = event.currentTarget;
+    const next = event.relatedTarget;
+    if (!(current instanceof HTMLElement) || !(next instanceof Node) || !current.contains(next)) {
+      this.focusPaused.set(false);
+    }
+  }
+
+  protected togglePause(): void {
+    this.userPaused.update((value) => !value);
+  }
+
   protected selectSlide(index: number): void {
+    this.elapsedMs = 0;
+    this.progress.set(0);
     this.activeIndex.set(index);
   }
 
@@ -203,6 +261,8 @@ export class SermonFeaturedBannerComponent {
     if (total <= 1) {
       return;
     }
+    this.elapsedMs = 0;
+    this.progress.set(0);
     this.activeIndex.update((i) => (i + delta + total) % total);
   }
 }

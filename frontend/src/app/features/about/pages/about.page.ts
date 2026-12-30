@@ -4,7 +4,12 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer.component';
+import { PublicMinistriesService } from '../../../shared/ministries/public-ministries.service';
+import { PublicChurchMinistry } from '../../../shared/ministries/public-ministry.models';
 import {
   IBSS_NAVBAR_BRAND,
   NavbarUserMenuItem,
@@ -30,6 +35,9 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
     RouterLink,
     TopNavbarComponent,
     PublicFooterComponent,
+    EmptyStateComponent,
+    ErrorBannerComponent,
+    LoaderComponent,
     AboutHeroComponent,
     AboutMissionVisionComponent,
     AboutHistoryComponent,
@@ -87,7 +95,22 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
               Hay un lugar para cada etapa de la vida en {{ content.churchFullName }}.
             </p>
           </div>
-          <app-about-ministries [ministries]="content.ministries" />
+          @if (ministriesLoading()) {
+            <app-loader mode="block" size="md" label="Cargando ministerios..." />
+          } @else if (ministriesError()) {
+            <div class="ministries-feedback">
+              <app-error-banner [message]="ministriesError()" />
+              <button type="button" class="btn btn-secondary btn-sm" (click)="loadMinistries(true)">
+                Reintentar
+              </button>
+            </div>
+          } @else if (ministries().length === 0) {
+            <app-empty-state
+              title="Pronto publicaremos nuestros ministerios"
+              description="Estamos actualizando los espacios semanales de comunidad y servicio." />
+          } @else {
+            <app-about-ministries [ministries]="ministries()" />
+          }
         </div>
       </section>
 
@@ -137,6 +160,16 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
 
     .about-anchor {
       scroll-margin-top: 64px;
+    }
+
+    .ministries-feedback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      max-width: 640px;
+      margin-inline: auto;
+      width: 100%;
     }
 
     .closing-inner {
@@ -199,12 +232,16 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
 export class AboutPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
+  private readonly publicMinistries = inject(PublicMinistriesService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
   protected readonly content = ABOUT_PAGE_CONTENT;
   protected readonly navbarBrand = IBSS_NAVBAR_BRAND;
   protected readonly hasLiveNow = signal(false);
+  protected readonly ministries = signal<readonly PublicChurchMinistry[]>([]);
+  protected readonly ministriesLoading = signal(true);
+  protected readonly ministriesError = signal<string | null>(null);
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
   protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
   protected readonly userMenuItems = PUBLIC_USER_MENU_ITEMS;
@@ -224,6 +261,27 @@ export class AboutPageComponent implements OnInit {
       .subscribe({
         next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
         error: () => this.hasLiveNow.set(false)
+      });
+
+    this.loadMinistries();
+  }
+
+  protected loadMinistries(forceRefresh = false): void {
+    this.ministriesLoading.set(true);
+    this.ministriesError.set(null);
+
+    this.publicMinistries
+      .listActive(forceRefresh)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (items) => {
+          this.ministries.set(items);
+          this.ministriesLoading.set(false);
+        },
+        error: () => {
+          this.ministriesError.set('No pudimos cargar los ministerios en este momento. Intenta nuevamente.');
+          this.ministriesLoading.set(false);
+        }
       });
   }
 

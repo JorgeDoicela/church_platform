@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IPublicSearchRepository, PublicSearchRepository>();
         services.AddScoped<IServiceScheduleRepository, ServiceScheduleRepository>();
         services.AddScoped<IChurchEventRepository, ChurchEventRepository>();
+        services.AddScoped<IChurchMinistryRepository, ChurchMinistryRepository>();
         services.AddScoped<IDonationChannelRepository, DonationChannelRepository>();
         services.AddScoped<IDonationFundRepository, DonationFundRepository>();
         services.AddScoped<IDonationFaqRepository, DonationFaqRepository>();

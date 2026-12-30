@@ -1,12 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { PastorProfile } from '../models/about.models';
 
 @Component({
   selector: 'app-about-pastor',
   standalone: true,
-  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'onEscapeKey()'
@@ -43,8 +41,8 @@ import { PastorProfile } from '../models/about.models';
             <p>“{{ pastor().quote }}”</p>
           </blockquote>
 
-          <div class="pastor-actions">
-            @if (hasTestimony()) {
+          @if (hasTestimony()) {
+            <div class="pastor-actions">
               <button
                 type="button"
                 class="btn btn-primary btn-sm"
@@ -53,12 +51,8 @@ import { PastorProfile } from '../models/about.models';
                 (click)="openTestimony()">
                 {{ pastor().testimony?.triggerLabel ?? 'Leer testimonio' }}
               </button>
-              <a routerLink="/sermones" class="btn btn-secondary btn-sm">Escuchar predicaciones</a>
-            } @else {
-              <a routerLink="/sermones" class="btn btn-primary btn-sm">Escuchar predicaciones</a>
-            }
-            <a routerLink="/visitanos" class="btn btn-secondary btn-sm">Planificar una visita</a>
-          </div>
+            </div>
+          }
         </div>
       </article>
     </div>

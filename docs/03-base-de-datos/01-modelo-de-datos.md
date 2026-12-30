@@ -1,6 +1,6 @@
 # Modelo de Datos PostgreSQL
 
-La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **8 schemas PostgreSQL separados por dominio** (26 tablas en total):
+La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **9 schemas PostgreSQL separados por dominio** (27 tablas en total):
 
 - `identity` (8 tablas): usuarios, ministerios, roles, permisos, asignaciones contextuales, Passkeys FIDO2 y tokens de restablecimiento de contraseña.
 - `communications` (3 tablas): proyectos de coordinación, tareas del equipo y frases bíblicas destacadas.
@@ -8,6 +8,7 @@ La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.Po
 - `sermons` (2 tablas): series bíblicas y catálogo curado de sermones.
 - `schedules` (1 tabla): horarios semanales de cultos y reuniones de la iglesia.
 - `events` (1 tabla): próximas actividades y eventos institucionales.
+- `ministries` (1 tabla): catálogo público de ministerios y espacios semanales mostrados en `/conocenos`.
 - `donations` (3 tablas): canales de transferencia/QR, fondos de ofrenda y preguntas frecuentes.
 - `assistant` (2 tablas): conversaciones y mensajes del asistente virtual público.
 
@@ -322,7 +323,15 @@ Configurado en [EventsConfigurations.cs](../../backend/src/ChurchPlatform.Infras
 | :--- | :--- | :--- | :--- |
 | `events.church_events` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, Status, EventDate, DisplayOrder)`, `(Status, EventDate, DisplayOrder, StartTime)` | `EventDate` (`date`), `StartTime`/`EndTime` (`time`), `Status` (`varchar(24)`: `Draft`, `Published`, `Cancelled`), `IsFeatured` (`boolean`), `AuditableEntity` |
 
-### 2.7 Schema `donations`
+### 2.7 Schema `ministries`
+
+Configurado en [MinistriesConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/MinistriesConfigurations.cs).
+
+| Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
+| :--- | :--- | :--- | :--- |
+| `ministries.church_ministries` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Catálogo público de ministerios y espacios semanales (`Name`, `ScheduleHint`, `Description`, `ImageUrl` WebP, `ImageAlt`, `ImagePosition`, `IsActive`, `DisplayOrder`, `AuditableEntity`) |
+
+### 2.8 Schema `donations`
 
 Configurado en [DonationConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/DonationConfigurations.cs).
 
@@ -332,7 +341,7 @@ Configurado en [DonationConfigurations.cs](../../backend/src/ChurchPlatform.Infr
 | `donations.donation_funds` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Destinos de ofrenda (`Diezmos`, `Misiones`, `Obra Social`, etc.) |
 | `donations.donation_faqs` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Preguntas frecuentes de `/donaciones` |
 
-### 2.8 Schema `assistant`
+### 2.9 Schema `assistant`
 
 Configurado en [AssistantConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/AssistantConfigurations.cs).
 
@@ -368,6 +377,7 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 17 | `20261229015009_AddEventsModule` | Schema `events` con tabla `church_events` e índices para consulta de próximas actividades públicas y gestión administrativa por ministerio. |
 | 18 | `20261229024500_ExpandPublicSearchIndexes` | Expansión de índices de búsqueda global (`unaccent` / `pg_trgm`) sobre eventos y horarios públicos. |
 | 19 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
+| 20 | `20261230194409_AddChurchMinistriesCatalog` | Schema `ministries` con tabla `church_ministries` e índices para consulta pública y administración por ministerio. |
 
 ### Comandos de Generación y Aplicación
 
@@ -387,5 +397,5 @@ dotnet ef database update \
 Controlado en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) bajo la condición `Database:AutoMigrateOnStartup == true || Environment.IsDevelopment()`:
 
 1. **Migración automática (`MigrateAsync`):** solo se ejecuta si `Database:AutoMigrateOnStartup = true` (en `Development` con valor `false` no aplica migraciones automáticamente, únicamente ejecuta los seeders).
-2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los permisos de `Permissions.All()`, crea los ministerios base (`communications` y `treasury`), sincroniza roles base, crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña, y siembra de forma idempotente la frase destacada inicial y los 3 destinos base en `donations.donation_funds` cuando sus tablas están vacías. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
+2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los permisos de `Permissions.All()`, crea los ministerios base (`communications` y `treasury`), sincroniza roles base, crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña, y siembra de forma idempotente la frase destacada inicial, los 3 destinos base en `donations.donation_funds` y los 7 ministerios iniciales en `ministries.church_ministries` cuando sus tablas están vacías. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
 3. **[DevelopmentCorpusSeeder.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DevelopmentCorpusSeeder.cs):** se ejecuta en `Development` o en producción cuando `Database:AutoMigrateOnStartup = true` y `Database:SeedInitialCorpus = true`, para poblar de forma idempotente series bíblicas, sermones iniciales, transmisiones de ejemplo y los 7 horarios semanales base de la iglesia si sus tablas están vacías.

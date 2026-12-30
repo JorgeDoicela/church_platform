@@ -11,7 +11,7 @@ import { ScrollAreaComponent } from '../../shared/components/scroll-area.compone
 
 const PASSKEY_PROMPT_DISMISSED_PREFIX = 'cp_passkey_prompt_dismissed_';
 
-type NavIcon = 'communications' | 'broadcasting' | 'sermons' | 'schedules' | 'events' | 'donations' | 'security';
+type NavIcon = 'communications' | 'broadcasting' | 'sermons' | 'schedules' | 'events' | 'ministries' | 'donations' | 'security';
 
 interface NavItem {
   readonly label: string;
@@ -142,6 +142,13 @@ interface NavItem {
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
                               <rect x="3" y="4" width="18" height="18" rx="2" />
                               <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+                            </svg>
+                          }
+                          @case ('ministries') {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
+                              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round" />
+                              <circle cx="9" cy="7" r="4" />
+                              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                           }
                           @case ('donations') {
@@ -581,6 +588,16 @@ export class MainShellComponent implements OnInit {
       requiredPermissions: [
         PERMISSIONS.events.catalogRead,
         PERMISSIONS.events.catalogManage
+      ]
+    },
+    {
+      label: 'Ministerios',
+      route: '/ministries',
+      icon: 'ministries',
+      section: 'portal',
+      requiredPermissions: [
+        PERMISSIONS.ministries.catalogRead,
+        PERMISSIONS.ministries.catalogManage
       ]
     },
     {

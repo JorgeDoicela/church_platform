@@ -1,0 +1,211 @@
+<div class="drawer-backdrop" role="presentation" (click)="onBackdropClick($event)">
+  <aside
+    class="drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ministry-drawer-title">
+    <header class="drawer-header">
+      <div>
+        <span class="eyebrow">{{ isEditMode() ? 'EDITAR MINISTERIO' : 'NUEVO MINISTERIO' }}</span>
+        <h2 id="ministry-drawer-title" class="drawer-title">
+          {{ isEditMode() ? 'Editar ministerio o espacio' : 'Registrar nuevo ministerio' }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        [disabled]="saving() || uploadingCover()"
+        (click)="closed.emit()">
+        Cerrar
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <form class="form-stack" (ngSubmit)="submit()">
+        <div class="preview-card" aria-label="Vista previa en Conócenos">
+          <div class="preview-poster">
+            @if (imageUrl()) {
+              <img
+                [src]="imageUrl()"
+                [alt]="imageAlt() || name() || 'Portada del ministerio'"
+                [style.object-position]="imagePosition()" />
+            } @else {
+              <span class="preview-empty">Sin imagen de portada</span>
+            }
+          </div>
+          <div class="preview-copy">
+            <div class="preview-header">
+              <span class="preview-schedule font-heading">
+                {{ scheduleHint() || 'HORARIO O FRECUENCIA' }}
+              </span>
+              <span class="preview-status">{{ isActive() ? 'Visible' : 'Oculto' }}</span>
+            </div>
+            <span class="preview-title font-heading">{{ name() || 'Nombre del ministerio' }}</span>
+            <p class="preview-desc">
+              {{ description() || 'Descripción breve del propósito y comunidad de este espacio.' }}
+            </p>
+          </div>
+        </div>
+
+        @if (validationError()) {
+          <div class="alert-error" role="alert">{{ validationError() }}</div>
+        }
+
+        <div class="field">
+          <label for="ministry-name">Nombre del ministerio o espacio *</label>
+          <input
+            id="ministry-name"
+            name="name"
+            type="text"
+            class="input"
+            maxlength="120"
+            required
+            placeholder="Ej. Ministerio de Jóvenes"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)" />
+        </div>
+
+        <div class="field">
+          <label for="ministry-schedule">Horario o referencia de reunión *</label>
+          <input
+            id="ministry-schedule"
+            name="scheduleHint"
+            type="text"
+            class="input"
+            maxlength="140"
+            required
+            placeholder="Ej. Sábados · 3:00 PM"
+            [ngModel]="scheduleHint()"
+            (ngModelChange)="scheduleHint.set($event)" />
+        </div>
+
+        <div class="field">
+          <label for="ministry-description">Descripción *</label>
+          <textarea
+            id="ministry-description"
+            name="description"
+            class="input textarea"
+            maxlength="600"
+            required
+            placeholder="Describe brevemente el enfoque, las edades o cómo participar en este espacio."
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="ministry-image-url">Imagen de portada *</label>
+          <div class="upload-row">
+            <input
+              #coverInput
+              id="ministry-cover-file"
+              type="file"
+              class="file-input-hidden"
+              accept="image/png,image/jpeg,image/webp"
+              (change)="onCoverFileSelected($event)" />
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="uploadingCover() || saving()"
+              (click)="coverInput.click()">
+              @if (uploadingCover()) {
+                <app-loader mode="inline" size="xs" tone="inherit" />
+                Convirtiendo a WebP...
+              } @else {
+                Subir imagen (WebP automático)
+              }
+            </button>
+            <span class="field-hint">PNG, JPG o WebP hasta 10 MB</span>
+          </div>
+          <input
+            id="ministry-image-url"
+            name="imageUrl"
+            type="text"
+            class="input"
+            maxlength="1000"
+            required
+            placeholder="/images/uploads/ministries/... o https://..."
+            [ngModel]="imageUrl()"
+            (ngModelChange)="imageUrl.set($event)" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ministry-image-alt">
+              Texto alternativo (accesibilidad)
+              <span class="field-hint">(opcional)</span>
+            </label>
+            <input
+              id="ministry-image-alt"
+              name="imageAlt"
+              type="text"
+              class="input"
+              maxlength="240"
+              placeholder="Descripción breve de la fotografía"
+              [ngModel]="imageAlt()"
+              (ngModelChange)="imageAlt.set($event)" />
+          </div>
+
+          <div class="field">
+            <label for="ministry-image-position">Encuadre de imagen</label>
+            <select
+              id="ministry-image-position"
+              name="imagePosition"
+              class="input"
+              [ngModel]="imagePosition()"
+              (ngModelChange)="imagePosition.set($event)">
+              @for (pos of imagePositionOptions; track pos.value) {
+                <option [value]="pos.value">{{ pos.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ministry-order">Orden de visualización</label>
+            <input
+              id="ministry-order"
+              name="displayOrder"
+              type="number"
+              min="0"
+              class="input"
+              [ngModel]="displayOrder()"
+              (ngModelChange)="displayOrder.set(+$event)" />
+          </div>
+
+          <div class="toggles-stack">
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                name="isActive"
+                [ngModel]="isActive()"
+                (ngModelChange)="isActive.set($event)" />
+              <span>Visible en la página Conócenos</span>
+            </label>
+          </div>
+        </div>
+
+        <footer class="drawer-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving() || uploadingCover()"
+            (click)="closed.emit()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="saving() || uploadingCover()">
+            @if (saving()) {
+              <app-loader mode="inline" size="xs" tone="inherit" />
+              Guardando...
+            } @else {
+              {{ isEditMode() ? 'Guardar cambios' : 'Crear ministerio' }}
+            }
+          </button>
+        </footer>
+      </form>
+    </div>
+  </aside>
+</div>

@@ -96,6 +96,12 @@ builder.Services.AddOutputCache(options =>
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicEvents));
 
+    options.AddPolicy(OutputCachePolicies.PublicMinistries, policy =>
+        policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
+            .SetVaryByHeader("Origin")
+            .Tag(OutputCachePolicies.PublicMinistries));
+
     options.AddPolicy(OutputCachePolicies.PublicDonations, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
             .SetLocking(false)

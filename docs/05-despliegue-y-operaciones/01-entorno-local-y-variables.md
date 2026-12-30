@@ -4,7 +4,7 @@
 
 El proyecto opera de forma nativa tanto en desarrollo local como en producción:
 
-- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `donations` y `assistant`.
+- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations` y `assistant`.
 - **Almacenamiento público de imágenes WebP:** las portadas cargadas desde el panel administrativo se convierten con `cwebp` (paquete `webp`, `<= 10 MiB`, lectura por streaming acotada y directorio temporal `PublicMedia:RootPath/.tmp` en el mismo filesystem para movimiento atómico) y se almacenan de forma persistente en `PublicMedia:RootPath` (en local apunta a `frontend/public/images/uploads`; en producción a `/var/lib/church_platform/uploads`).
 - **Frontend (Angular 21):** no almacena secretos; usa [environment.ts](../../frontend/src/environments/environment.ts) en desarrollo (`http://localhost:5000/api`) y [environment.prod.ts](../../frontend/src/environments/environment.prod.ts) en producción (`/api`).
 
@@ -84,7 +84,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
    dotnet ef database update --project backend/src/ChurchPlatform.Infrastructure --startup-project backend/src/ChurchPlatform.Api
    ```
 3. Ejecutar suites de pruebas automatizadas:
-   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (11 suites: `UserPasskeyTests`, `PasswordResetDomainTests`, `CommunicationsDomainTests`, `FeaturedQuoteTests`, `BroadcastingDomainTests`, `SermonsDomainTests`, `SchedulesDomainTests`, `EventsDomainTests`, `DonationsDomainTests`, `AssistantDomainTests` y `PublicSearchServiceTests`).
+   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (12 suites: `UserPasskeyTests`, `PasswordResetDomainTests`, `CommunicationsDomainTests`, `FeaturedQuoteTests`, `BroadcastingDomainTests`, `SermonsDomainTests`, `SchedulesDomainTests`, `EventsDomainTests`, `MinistriesDomainTests`, `DonationsDomainTests`, `AssistantDomainTests` y `PublicSearchServiceTests`).
    - **Frontend (Vitest):** `npm --prefix frontend test` (21 suites cubriendo autenticación, passkeys, navbar, buscador global, asistente virtual, portada, horarios, eventos, mapa 3D, lives, sermones y página Conócenos).
 4. Iniciar Backend: `dotnet run --project backend/src/ChurchPlatform.Api` y verificar `GET http://localhost:5000/health` (debe responder `200 Healthy`).
 5. Iniciar Frontend: `npm --prefix frontend start` y abrir `http://localhost:4200`.

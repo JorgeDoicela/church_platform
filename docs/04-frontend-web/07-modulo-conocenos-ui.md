@@ -1,8 +1,9 @@
-# Módulo Conócenos (Identidad Institucional Pública)
+# Módulo Conócenos y Gestión de Ministerios (`/conocenos` y `/ministries`)
 
-## 1. Propósito y Ruta (`/conocenos`)
+## 1. Propósito y Rutas
 
-Implementado de forma aislada en `frontend/src/app/features/about/` con lazy loading desde [app.routes.ts](../../frontend/src/app/app.routes.ts) y enlazado en la barra de navegación pública mediante [top-navbar.presets.ts](../../frontend/src/app/shared/components/top-navbar/top-navbar.presets.ts).
+- **Vista pública (`/conocenos`):** Implementada de forma aislada en `frontend/src/app/features/about/` con lazy loading desde [app.routes.ts](../../frontend/src/app/app.routes.ts) y enlazada en la barra de navegación pública mediante [top-navbar.presets.ts](../../frontend/src/app/shared/components/top-navbar/top-navbar.presets.ts). La sección `#ministerios` carga dinámicamente los ministerios activos desde `GET /api/public/ministries` mediante [public-ministries.service.ts](../../frontend/src/app/shared/ministries/public-ministries.service.ts).
+- **Panel administrativo (`/ministries`):** Implementado en `frontend/src/app/features/ministries-admin/` bajo `MainShellComponent`, protegido por `permissionGuard` (`ministries:catalog:read`, `ministries:catalog:manage`). Permite crear, editar, reordenar, mostrar/ocultar, eliminar ministerios y subir imágenes convertidas automáticamente a WebP (`/images/uploads/ministries/YYYY/MM/...`).
 
 ## 2. Arquitectura de Componentes
 
@@ -12,9 +13,19 @@ Implementado de forma aislada en `frontend/src/app/features/about/` con lazy loa
 | [about-hero.component.ts](../../frontend/src/app/features/about/components/about-hero.component.ts) | Portada full-bleed adaptativa (`calc(100svh - var(--public-navbar-height))` en PC y layout flex en `<= 1024px`) con degradado superior desde `--surface-card` fundido sobre la fotografía de fachada (`public/images/about/hero-fachada.webp`). |
 | [about-mission-vision.component.ts](../../frontend/src/app/features/about/components/about-mission-vision.component.ts) | Composición editorial centrada y abierta con la **Misión I.B.S.S** y **Visión I.B.S.S** oficiales y su concordancia bíblica sin cajas genéricas. |
 | [about-history.component.ts](../../frontend/src/app/features/about/components/about-history.component.ts) | Línea de tiempo interactiva guiada por scroll: en PC, curva Bézier SVG en S generada dinámicamente (`ResizeObserver`, `stroke-dashoffset` + `getPointAtLength`) conectando 4 etapas fotográficas alternadas izquierda/derecha; en móvil, columna única con riel vertical de progreso. |
-| [about-pastor.component.ts](../../frontend/src/app/features/about/components/about-pastor.component.ts) | Perfil del **Pastor Adrián Muñoz** con retrato `4/5` (`imagePosition` configurable), biografía, cita editorial limpia, enlaces directos a `/sermones` y `/visitanos`, y soporte para testimonio pastoral completo mediante diálogo modal accesible (`role="dialog"`, `Escape`, bloqueo de scroll del documento y limpieza en `DestroyRef`). |
+| [about-pastor.component.ts](../../frontend/src/app/features/about/components/about-pastor.component.ts) | Perfil del **Pastor Adrián Muñoz** con retrato `4/5` (`imagePosition` configurable), biografía, cita editorial limpia y soporte para testimonio pastoral completo mediante diálogo modal accesible (`role="dialog"`, `Escape`, bloqueo de scroll del documento y limpieza en `DestroyRef`). |
 | [about-beliefs.component.ts](../../frontend/src/app/features/about/components/about-beliefs.component.ts) | **Declaración de Fe** en 2 columnas en PC (cabecera y botón *Expandir todos* fijos con `position: sticky` a la izquierda, artículos doctrinales a la derecha con despliegue animado CSS Grid e icono SVG `+` rotatorio `45deg`). |
-| [about-ministries.component.ts](../../frontend/src/app/features/about/components/about-ministries.component.ts) | Galería fotográfica limpia en flex centrado (3 columnas en escritorio, 2 en tablet, 1 en móvil) para balancear filas con cualquier número de ministerios (`16/10`, `imagePosition` por tarjeta), horarios y descripciones, incluyendo **Ministerio de Danza y Teatro**. |
+| [about-ministries.component.ts](../../frontend/src/app/features/about/components/about-ministries.component.ts) | Galería fotográfica limpia en flex centrado (3 columnas en escritorio, 2 en tablet, 1 en móvil) alimentada dinámicamente desde `/api/public/ministries` (`16/10`, `imagePosition` por tarjeta), con estados de carga, error con reintento y estado vacío en [about.page.ts](../../frontend/src/app/features/about/pages/about.page.ts). |
+
+### 2.1 Panel Administrativo de Ministerios (`/ministries`)
+
+| Archivo | Responsabilidad |
+| :--- | :--- |
+| [ministries-workspace.page.ts](../../frontend/src/app/features/ministries-admin/pages/ministries-workspace.page.ts) | Consola principal con filtros por visibilidad (`Todos`, `Visibles`, `Ocultos`), buscador, enlace directo a `/conocenos#ministerios` y gestión del drawer de edición. |
+| [ministry-admin-row.component.ts](../../frontend/src/app/features/ministries-admin/components/ministry-admin-row.component.ts) | Tarjeta administrativa por ministerio con miniatura `16/10` (`object-position`), estado de visibilidad, controles de reordenamiento (`↑`/`↓`), editar, mostrar/ocultar y eliminar. |
+| [ministry-editor-drawer.component.ts](../../frontend/src/app/features/ministries-admin/components/ministry-editor-drawer.component.ts) | Drawer lateral con vista previa en vivo de la tarjeta pública, botón de subida de imagen con conversión automática a WebP (`POST /cover-image`), selector de encuadre (`object-position`), orden y visibilidad. |
+| [ministries-admin-api.service.ts](../../frontend/src/app/features/ministries-admin/services/ministries-admin-api.service.ts) | Cliente HTTP tipado contra `/api/ministries/{ministryId}/church-ministries`. |
+| [ministries-admin-state.service.ts](../../frontend/src/app/features/ministries-admin/services/ministries-admin-state.service.ts) | Estado reactivo con Signals e invalidación automática de caché de `PublicMinistriesService`. |
 
 ## 3. Modelo y Contenido Centralizado
 

@@ -27,12 +27,13 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [07 - Módulo Actividades (API Pública y Administrativa)](02-backend-servicios/07-modulo-actividades-api.md) | Endpoints públicos y administrativos RBAC para gestión de próximas actividades con fecha específica, publicación, cancelación, reordenamiento y subida de portadas WebP. |
 | [08 - Buscador Público (API)](02-backend-servicios/08-buscador-publico-api.md) | Endpoint público de búsqueda global unificada en sermones, eventos, horarios y contenido institucional. |
 | [09 - Asistente Virtual (API, Contexto y Widget)](02-backend-servicios/09-asistente-virtual-api.md) | Endpoints SSE del chatbot público, proveedor de contexto en caché (`v2`) con datos en tiempo real de PostgreSQL y widget conversacional. |
+| [10 - Módulo Ministerios (API Pública y Administrativa)](02-backend-servicios/10-modulo-ministerios-api.md) | Endpoints públicos y administrativos RBAC para gestión de ministerios y espacios semanales, visibilidad, reordenamiento y subida de portadas WebP. |
 
 ## 03 - Base de Datos
 
 | Documento | Descripción técnica |
 | :--- | :--- |
-| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (26 tablas en 8 schemas: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `donations` y `assistant`), diccionario de tablas, índices, políticas de borrado, 19 migraciones y seeders. |
+| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (27 tablas en 9 schemas: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations` y `assistant`), diccionario de tablas, índices, políticas de borrado, 20 migraciones y seeders. |
 
 ## 04 - Frontend Web
 
@@ -44,7 +45,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [04 - Módulo Sermones UI (Catálogo Público y Panel)](04-frontend-web/04-modulo-sermones-ui.md) | Biblioteca pública `/sermones`, reproductor y notas en `/sermones/:slug`, consola administrativa `/sermons` e integración con portada. |
 | [05 - Módulo Visítanos y Gestión de Horarios UI (`/visitanos` y `/schedules`)](04-frontend-web/05-modulo-visitanos-ui.md) | Página pública `/visitanos` conectada a `/api/public/schedules`, Mapa 3D optimizado con 11 referencias y panel administrativo `/schedules`. |
 | [06 - Módulo Donaciones UI (`/donaciones` y `/donations`)](04-frontend-web/06-modulo-donaciones-ui.md) | Página pública de donaciones sin imagen superior, canales de transferencia/QR sin cuadros anidados, fondos, FAQ y consola administrativa. |
-| [07 - Módulo Conócenos UI (`/conocenos`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública: hero adaptativo con fachada, Misión y Visión oficial, línea de tiempo SVG interactiva, Pastor con soporte de testimonio modal, Declaración de Fe, ministerios fotográficos balanceados (incluyendo Danza y Teatro) y guía de sesión fotográfica. |
+| [07 - Módulo Conócenos y Gestión de Ministerios UI (`/conocenos` y `/ministries`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública con sección de ministerios conectada a `/api/public/ministries` y panel administrativo `/ministries` con subida automática WebP y reordenamiento. |
 | [08 - Buscador Global UI](04-frontend-web/08-buscador-global-ui.md) | Modal de búsqueda global integrado en `TopNavbarComponent` con resultados locales y remotos. |
 
 ## 05 - Despliegue y Operaciones
@@ -55,3 +56,4 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [02 - Migración a Servidor Compartido](05-despliegue-y-operaciones/02-migracion-servidor-compartido.md) | Guía paso a paso para respaldar, aprovisionar, migrar y convivir con otros proyectos en otro servidor Linux (puertos, vhosts Nginx sin `_`, PostgreSQL compartido, `sudoers` y GitHub Actions). |
 | [03 - Protección de Donaciones con Cloudflare Turnstile y WAF](05-despliegue-y-operaciones/03-proteccion-cloudflare-donaciones.md) | Arquitectura de defensa en profundidad para `/donaciones`, configuración paso a paso en Cloudflare (Turnstile, Bot Fight Mode, Rate Limiting, Transform Rules), hardening de Nginx y procedimiento operativo para canales temporales solo-QR. |
 | [04 - Correo Institucional, Transaccional y Enrutamiento (`ibss-ec.com`)](05-despliegue-y-operaciones/04-correo-institucional-cloudflare-resend.md) | Arquitectura completa de correo con Resend HTTP API (`us-east-1`), Cloudflare Email Routing (`contacto@ibss-ec.com`), Gmail SMTP autenticado, registros DNS (DKIM/SPF/DMARC/MX), integración en `.NET 10` y plan de migración futura. |
+| [05 - Procesamiento de Imágenes WebP con `cwebp`](05-despliegue-y-operaciones/05-procesamiento-imagenes-webp-cwebp.md) | Flujo técnico de `PublicWebpImageStorageService`, comparativa para VPS de 1 GB RAM, instalación de `webp`/`cwebp` en Ubuntu/Debian y Windows, permisos Nginx/`churchapp` y resolución de errores. |

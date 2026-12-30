@@ -57,6 +57,13 @@ public static class Permissions
         public const string CatalogDelete = "donations:catalog:delete";
     }
 
+    public static class Ministries
+    {
+        public const string CatalogRead = "ministries:catalog:read";
+        public const string CatalogManage = "ministries:catalog:manage";
+        public const string CatalogDelete = "ministries:catalog:delete";
+    }
+
     public static IReadOnlyList<(string Code, string Module, string Description)> All() =>
     [
         (Identity.UsersRead, "Identity", "View platform users"),
@@ -91,6 +98,10 @@ public static class Permissions
 
         (Donations.CatalogRead, "Donations", "View donation channels, offering funds and FAQs in the admin panel"),
         (Donations.CatalogManage, "Donations", "Create, edit, reorder, toggle donation channels, funds, FAQs and upload QR images"),
-        (Donations.CatalogDelete, "Donations", "Delete donation channels, offering funds and FAQs")
+        (Donations.CatalogDelete, "Donations", "Delete donation channels, offering funds and FAQs"),
+
+        (Ministries.CatalogRead, "Ministries", "View church ministries and weekly spaces in the admin panel"),
+        (Ministries.CatalogManage, "Ministries", "Create, edit, reorder, toggle and upload WebP covers for church ministries"),
+        (Ministries.CatalogDelete, "Ministries", "Delete church ministries and weekly spaces")
     ];
 }
