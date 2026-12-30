@@ -75,7 +75,18 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddSingleton<IPasswordResetLinkBuilder, PasswordResetLinkBuilder>();
-        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<ResendEmailSender>();
+        services.AddScoped<SmtpEmailSender>();
+        services.AddScoped<IEmailSender>(sp =>
+        {
+            var emailOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<EmailOptions>>().Value;
+            return string.Equals(
+                emailOptions.ResolveEffectiveProvider(),
+                EmailProviders.Smtp,
+                StringComparison.OrdinalIgnoreCase)
+                ? sp.GetRequiredService<SmtpEmailSender>()
+                : sp.GetRequiredService<ResendEmailSender>();
+        });
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
@@ -105,6 +116,19 @@ public static class DependencyInjection
         services.AddSingleton<IPublicImageStorageService, PublicWebpImageStorageService>();
         services.AddSingleton<ITurnstileVerifier, CloudflareTurnstileVerifier>();
         services.AddSingleton<IDonationQrTokenService, DonationQrTokenService>();
+
+        var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
+        _ = emailOptions.ResolveEffectiveProvider();
+        var resendBaseUrl = string.IsNullOrWhiteSpace(emailOptions.ResendBaseUrl)
+            ? "https://api.resend.com/"
+            : emailOptions.ResendBaseUrl.TrimEnd('/') + "/";
+        var emailTimeout = TimeSpan.FromSeconds(Math.Clamp(emailOptions.TimeoutSeconds, 5, 30));
+
+        services.AddHttpClient(ResendEmailSender.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(resendBaseUrl);
+            client.Timeout = emailTimeout;
+        });
 
         var turnstileOptions = configuration.GetSection(CloudflareTurnstileOptions.SectionName).Get<CloudflareTurnstileOptions>()
             ?? new CloudflareTurnstileOptions();

@@ -14,3 +14,7 @@ Decisiones arquitectónicas críticas y restricciones técnicas permanentes para
 - **IP real detrás de Cloudflare:** `ResolveClientIp` valida `CF-Connecting-IP` con `IPAddress.TryParse` antes de usarlo en `RateLimiter` o Turnstile `siteverify`.
 - **Sincronización manual en VPS:** El workflow `deploy-lightsail.yml` no sobrescribe `/etc/nginx/sites-available/church_platform` ni `/etc/church_platform/appsettings.Production.json` (`root:churchapp`, `chmod 640`). Cualquier cambio en `deploy/lightsail/nginx-church_platform.conf` debe aplicarse también en el servidor y validarse con `nginx -t`.
 - **Política de respaldo en VPS:** No dejar archivos `.bak` en `/etc/nginx/sites-available/` ni en `/etc/church_platform/` tras finalizar cambios validados.
+
+## 3. Correo Institucional y Transaccional (`ibss-ec.com`)
+- **Envío (Resend `us-east-1`):** `ResendEmailSender` envía por HTTP API (`POST https://api.resend.com/emails`, `FromAddress: no-reply@ibss-ec.com`, `ReplyToAddress: contacto@ibss-ec.com`) usando los registros delegados `send`, `rsend` y `resend._domainkey`. `SmtpEmailSender` queda como fallback (`Email:Provider = Auto|Resend|Smtp`).
+- **Recepción (Cloudflare Email Routing):** Controla el `MX` raíz de `ibss-ec.com` (`contacto@ibss-ec.com` -> Gmail institucional). Nunca activar **Receiving** en Resend sobre el dominio raíz para evitar colisión de registros `MX`. Runbook completo en `docs/05-despliegue-y-operaciones/04-correo-institucional-cloudflare-resend.md`.

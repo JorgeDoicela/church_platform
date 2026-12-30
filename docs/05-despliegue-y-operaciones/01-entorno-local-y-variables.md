@@ -25,15 +25,20 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `Jwt:Audience` | `string` | `ChurchPlatform.Web` | Sí | Audiencia válida para tokens JWT. |
 | `Jwt:SecretKey` | `string` | — | Sí | Llave simétrica mínima de 32 caracteres para firma HMAC-SHA256. |
 | `Jwt:AccessTokenMinutes` | `int` | `60` | No | Vigencia en minutos del Access Token. |
+| `Email:Provider` | `string` | `Auto` | No | Proveedor de correo saliente: `Resend` (HTTP API recomendada en producción), `Smtp` (fallback) o `Auto` (elige `Resend` si `ResendApiKey` está configurada, de lo contrario `Smtp` si `SmtpHost` está configurado). |
 | `Email:PublicAppBaseUrl` | `string` | `http://localhost:4200` | Sí (prod) | URL pública base usada para construir los enlaces de restablecimiento de contraseña. |
 | `Email:TokenExpirationMinutes` | `int` | `30` | No | Vigencia en minutos de los tokens de restablecimiento de contraseña. |
-| `Email:FromAddress` | `string` | `no-reply@iglesiasoberanosenor.org` | Sí (prod) | Dirección remitente para correos transaccionales SMTP. |
-| `Email:FromName` | `string` | `Iglesia Bautista Soberano Señor` | No | Nombre visible del remitente SMTP. |
-| `Email:SmtpHost` | `string` | `""` | Sí (prod) | Servidor SMTP para envío de correos de recuperación. |
+| `Email:FromAddress` | `string` | `no-reply@ibss-ec.com` | Sí (prod) | Dirección remitente para correos transaccionales (debe pertenecer al dominio verificado en Resend). |
+| `Email:FromName` | `string` | `Iglesia Bautista Soberano Señor` | No | Nombre visible del remitente. |
+| `Email:ReplyToAddress` | `string` | `contacto@ibss-ec.com` | No | Dirección `Reply-To` opcional para respuestas de usuarios (enrutada vía Cloudflare Email Routing). |
+| `Email:ResendApiKey` | `string` | `""` | Sí (si `Resend`) | Clave de API de Resend (`Sending access` acotada a `ibss-ec.com`). |
+| `Email:ResendBaseUrl` | `string` | `https://api.resend.com/` | No | URL base de la API HTTP de Resend. |
+| `Email:TimeoutSeconds` | `int` | `15` | No | Timeout en segundos para envíos HTTP/SMTP (acotado entre `5` y `30`). |
+| `Email:SmtpHost` | `string` | `""` | Sí (si `Smtp`) | Servidor SMTP para envío de correos cuando se usa el proveedor `Smtp`. |
 | `Email:SmtpPort` | `int` | `587` | No | Puerto SMTP. |
 | `Email:EnableSsl` | `bool` | `true` | No | Habilita STARTTLS/SSL en la conexión SMTP. |
-| `Email:Username` | `string` | `""` | Sí (prod) | Usuario de autenticación SMTP. |
-| `Email:Password` | `string` | `""` | Sí (prod) | Contraseña de autenticación SMTP. |
+| `Email:Username` | `string` | `""` | Sí (si `Smtp`) | Usuario de autenticación SMTP. |
+| `Email:Password` | `string` | `""` | Sí (si `Smtp`) | Contraseña de autenticación SMTP. |
 | `WebAuthn:RpId` | `string` | `localhost` | Sí | Dominio Relying Party de WebAuthn (en producción usar el dominio HTTPS, ej. `ibss-ec.com`). |
 | `WebAuthn:RpName` | `string` | `Iglesia Bautista Soberano Señor` | No | Nombre legible mostrado en el prompt biométrico del navegador. |
 | `WebAuthn:Origins` | `string[]` | `["http://localhost:4200"]` | Sí | Orígenes exactos permitidos para registro y login WebAuthn (en producción `https://...`). |
