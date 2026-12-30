@@ -199,6 +199,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             }));
 
+    options.AddPolicy(RateLimitingPolicies.PublicDonationsReveal, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ResolveClientIp(httpContext),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 12,
+                Window = TimeSpan.FromMinutes(5),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
     options.AddPolicy(RateLimitingPolicies.AuthLogin, httpContext =>
         RateLimitPartition.GetSlidingWindowLimiter(
             partitionKey: ResolveClientIp(httpContext),
@@ -285,5 +296,13 @@ app.MapHealthChecks("/health");
 
 app.Run();
 
-static string ResolveClientIp(HttpContext httpContext) =>
-    httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+static string ResolveClientIp(HttpContext httpContext)
+{
+    var cfIp = httpContext.Request.Headers["CF-Connecting-IP"].FirstOrDefault();
+    if (!string.IsNullOrWhiteSpace(cfIp))
+    {
+        return cfIp.Trim();
+    }
+
+    return httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+}

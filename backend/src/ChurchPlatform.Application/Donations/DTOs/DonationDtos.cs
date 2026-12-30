@@ -37,7 +37,16 @@ public sealed record PublicDonationFaqDto(
 public sealed record PublicDonationsOverviewDto(
     IReadOnlyList<PublicDonationChannelDto> Channels,
     IReadOnlyList<PublicDonationFundDto> Funds,
-    IReadOnlyList<PublicDonationFaqDto> Faqs);
+    IReadOnlyList<PublicDonationFaqDto> Faqs,
+    bool HasChannels,
+    bool RequiresVerification,
+    string? TurnstileSiteKey);
+
+public sealed record RevealDonationChannelsRequest(
+    [property: MaxLength(2048)] string? TurnstileToken);
+
+public sealed record RevealedDonationChannelsDto(
+    IReadOnlyList<PublicDonationChannelDto> Channels);
 
 public sealed record DonationChannelDto(
     Guid Id,
@@ -51,6 +60,7 @@ public sealed record DonationChannelDto(
     string AccountHolderDocument,
     string CurrencyCode,
     string? QrImageUrl,
+    string? QrPreviewUrl,
     string? ExternalUrl,
     string Instructions,
     bool IsPrimary,

@@ -58,6 +58,13 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `Groq:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens de salida por respuesta del asistente (acotado entre `64` y `2048`). |
 | `Groq:Temperature` | `double` | `0.3` | No | Temperatura de generación (acotada entre `0.0` y `1.0`). |
 | `Groq:TimeoutSeconds` | `int` | `15` | No | Timeout HTTP en segundos hacia Groq (acotado entre `5` y `45`). |
+| `CloudflareTurnstile:Enabled` | `bool` | `false` | No | Activa la compuerta Turnstile y firma HMAC de códigos QR en `/donaciones`. |
+| `CloudflareTurnstile:SiteKey` | `string` | `""` | Sí (si `Enabled`) | Site Key pública del widget Cloudflare Turnstile entregada al frontend por `GET /api/public/donations`. |
+| `CloudflareTurnstile:SecretKey` | `string` | `""` | Sí (si `Enabled`) | Secret Key privada usada por el backend contra `challenges.cloudflare.com/turnstile/v0/siteverify`. |
+| `CloudflareTurnstile:ExpectedHostname` | `string` | `""` | No | Hostname esperado en la respuesta de `siteverify` (ej. `ibss-ec.com`) para prevenir reutilización de tokens entre dominios. |
+| `CloudflareTurnstile:QrSigningKey` | `string` | `""` | Recomendada | Clave aleatoria (>= 32 caracteres) para firmar con HMAC-SHA256 las URLs efímeras de QR (`/api/public/donations/channels/{id}/qr`). |
+| `CloudflareTurnstile:QrTokenTtlMinutes` | `int` | `10` | No | Vigencia en minutos de las URLs firmadas de QR (acotada entre `1` y `30`). |
+| `CloudflareTurnstile:TimeoutSeconds` | `int` | `8` | No | Timeout HTTP en segundos para la llamada a `siteverify` (acotado entre `3` y `20`). |
 
 ## 3. Verificación Operativa Local y Pruebas
 
@@ -111,9 +118,11 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
   - Redirige HTTP (`80`) a HTTPS (`443`, `http2 on`, TLS 1.2/1.3, `server_tokens off`, `ssl_session_cache shared:SSL:10m`).
   - Habilita compresión `gzip` (`comp_level 5`) para JSON, JS (`text/javascript` y `application/javascript`), CSS y SVG.
   - Sirve el frontend estático desde `/var/www/church_platform` con caché `no-cache` para `index.html`, caché `public, immutable` de 1 año para bundles y assets con hash, caché `public` de 7 días para `location ^~ /assets/maplibre/` (con MIME `text/javascript` para `maplibre-gl-worker.mjs` y estilos `maplibre-gl.css`), y fallback SPA (`/index.html`).
+  - Bloquea el acceso estático directo a `location ^~ /images/uploads/donations/` con `404` para impedir la descarga pública de códigos QR sin pasar por la validación Turnstile y la URL firmada del backend.
   - Sirve `/images/uploads/` directamente desde `/var/lib/church_platform/uploads/` mediante `location ^~ /images/uploads/` con caché inmutable de 30 días preservando las cabeceras de seguridad.
+  - Aplica `X-Robots-Tag: noindex, nofollow` en `location = /donaciones`.
   - Limita el cuerpo de peticiones a `15m` (`client_max_body_size 15m`) y reenvía `location ^~ /api/` y `location = /health` a `http://127.0.0.1:5000` (timeouts de `60s`).
-  - Aplica cabeceras de seguridad en todos los bloques: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `Content-Security-Policy` con allowlist explícita (`worker-src 'self' blob:`, `connect-src` para OpenFreeMap y Overture Maps, e imágenes/iframes para Google Maps, YouTube, Facebook, TikTok y Vimeo).
+  - Aplica cabeceras de seguridad en todos los bloques: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `Content-Security-Policy` con allowlist explícita (`script-src`, `connect-src` y `frame-src` incluyendo `https://challenges.cloudflare.com` para Turnstile, `worker-src 'self' blob:`, `img-src` con `blob:`, OpenFreeMap, Overture Maps, Google Maps, YouTube, Facebook, TikTok y Vimeo).
 
 ### 5.1 Configuración Inicial / Migración en el Servidor Linux
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Meta } from '@angular/platform-browser';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
@@ -20,8 +21,9 @@ import {
 import { DonationChannelCardComponent } from '../components/donation-channel-card.component';
 import { DonationFaqComponent } from '../components/donation-faq.component';
 import { DonationFundsGridComponent } from '../components/donation-funds-grid.component';
+import { DonationVerificationGateComponent } from '../components/donation-verification-gate.component';
 import { DonationsHeroComponent } from '../components/donations-hero.component';
-import { PublicDonationsOverview } from '../models/donations.models';
+import { PublicDonationChannel, PublicDonationsOverview } from '../models/donations.models';
 import { PublicDonationsApiService } from '../services/public-donations-api.service';
 
 @Component({
@@ -35,6 +37,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
     EmptyStateComponent,
     DonationsHeroComponent,
     DonationChannelCardComponent,
+    DonationVerificationGateComponent,
     DonationFundsGridComponent,
     DonationFaqComponent
   ],
@@ -82,13 +85,21 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
                 </button>
               </div>
             </div>
-          } @else if (overview().channels.length === 0) {
+          } @else if (!overview().hasChannels) {
             <app-empty-state
               title="Canales de donación en configuración"
               description="Próximamente publicaremos los datos oficiales de transferencia bancaria y código QR de la iglesia." />
+          } @else if (overview().requiresVerification && visibleChannels().length === 0) {
+            <app-donation-verification-gate
+              [siteKey]="overview().turnstileSiteKey"
+              [theme]="themeService.theme()"
+              [revealing]="revealing()"
+              [errorMessage]="revealError()"
+              [resetNonce]="resetNonce()"
+              (verified)="onRevealChannels($event)" />
           } @else {
             <div class="channels-stack">
-              @for (channel of overview().channels; track channel.id) {
+              @for (channel of visibleChannels(); track channel.id) {
                 <app-donation-channel-card [channel]="channel" />
               }
             </div>
@@ -153,6 +164,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
 export class DonationsPageComponent implements OnInit {
   private readonly api = inject(PublicDonationsApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly meta = inject(Meta);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
@@ -173,13 +185,29 @@ export class DonationsPageComponent implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly revealing = signal(false);
+  protected readonly revealError = signal<string | null>(null);
+  protected readonly resetNonce = signal(0);
+  protected readonly revealedChannels = signal<readonly PublicDonationChannel[]>([]);
   protected readonly overview = signal<PublicDonationsOverview>({
     channels: [],
     funds: [],
-    faqs: []
+    faqs: [],
+    hasChannels: false,
+    requiresVerification: false,
+    turnstileSiteKey: null
   });
 
+  protected readonly visibleChannels = computed(() =>
+    this.revealedChannels().length > 0 ? this.revealedChannels() : this.overview().channels
+  );
+
   ngOnInit(): void {
+    this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    this.destroyRef.onDestroy(() => {
+      this.meta.updateTag({ name: 'robots', content: 'index, follow' });
+    });
+
     this.publicBroadcastActive
       .getActive()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -193,6 +221,8 @@ export class DonationsPageComponent implements OnInit {
   protected loadOverview(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.revealError.set(null);
+    this.revealedChannels.set([]);
 
     this.api.getOverview().subscribe({
       next: (data) => {
@@ -202,6 +232,25 @@ export class DonationsPageComponent implements OnInit {
       error: (err: Error) => {
         this.error.set(err.message || 'No se pudieron cargar los canales oficiales de donación.');
         this.loading.set(false);
+      }
+    });
+  }
+
+  protected onRevealChannels(turnstileToken: string): void {
+    this.revealing.set(true);
+    this.revealError.set(null);
+
+    this.api.revealChannels(turnstileToken).subscribe({
+      next: (data) => {
+        this.revealedChannels.set(data.channels);
+        this.revealing.set(false);
+      },
+      error: (err: Error) => {
+        this.revealError.set(
+          err.message || 'No se pudo completar la verificación de seguridad. Intenta nuevamente.'
+        );
+        this.revealing.set(false);
+        this.resetNonce.update((n) => n + 1);
       }
     });
   }

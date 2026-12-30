@@ -16,4 +16,6 @@ public interface IPublicImageStorageService
         string category,
         string? preferredSlug = null,
         CancellationToken cancellationToken = default);
+
+    string? TryResolveLocalFilePath(string relativeUrl, string expectedCategory);
 }

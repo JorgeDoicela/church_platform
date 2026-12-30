@@ -35,23 +35,47 @@ public sealed class DonationsDomainTests
     }
 
     [Fact]
-    public void CreateChannel_BankTransferWithoutAccountNumber_ThrowsDomainException()
+    public void CreateChannel_BankTransferWithoutAccountNumberAndQr_ThrowsDomainException()
     {
         var ex = Assert.Throws<DomainException>(() => DonationChannel.Create(
             ValidMinistryId,
             DonationChannelType.BankTransfer,
-            "Bancolombia",
-            "Bancolombia",
+            "Banco Pichincha",
+            "Banco Pichincha",
             BankAccountType.Savings,
             "   ",
             "IBSS",
-            "NIT 900",
-            "COP",
+            "RUC 1790000000001",
+            "USD",
             null,
             null,
             string.Empty));
 
-        Assert.Equal("Donations.AccountNumberRequired", ex.Code);
+        Assert.Equal("Donations.AccountOrQrRequired", ex.Code);
+    }
+
+    [Fact]
+    public void CreateChannel_DigitalWalletWithOnlyQrAndNoPersonalData_Succeeds()
+    {
+        var channel = DonationChannel.Create(
+            ValidMinistryId,
+            DonationChannelType.DigitalWallet,
+            "Banco Pichincha — Deuna!",
+            "Banco Pichincha",
+            BankAccountType.DigitalKey,
+            string.Empty,
+            string.Empty,
+            string.Empty,
+            "USD",
+            "/images/uploads/donations/2026/12/deuna-qr.webp",
+            null,
+            "Cuenta temporal autorizada por la tesorería de la iglesia.");
+
+        Assert.Equal(string.Empty, channel.AccountNumber);
+        Assert.Equal(string.Empty, channel.AccountHolderName);
+        Assert.Equal(string.Empty, channel.AccountHolderDocument);
+        Assert.Equal("USD", channel.CurrencyCode);
+        Assert.Equal("/images/uploads/donations/2026/12/deuna-qr.webp", channel.QrImageUrl);
     }
 
     [Fact]

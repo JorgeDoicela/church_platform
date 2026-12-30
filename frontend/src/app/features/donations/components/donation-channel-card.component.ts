@@ -86,19 +86,21 @@ import {
           <p class="channel-instructions">{{ channel().instructions }}</p>
         }
 
-        <div class="channel-actions">
-          @if (channel().accountNumber) {
-            <button type="button" class="btn btn-primary btn-sm" (click)="copyAllDetails()">
-              {{ copiedField() === 'all' ? 'Datos copiados al portapapeles' : 'Copiar todos los datos' }}
-            </button>
-          }
+        @if (channel().accountNumber || channel().externalUrl) {
+          <div class="channel-actions">
+            @if (channel().accountNumber) {
+              <button type="button" class="btn btn-primary btn-sm" (click)="copyAllDetails()">
+                {{ copiedField() === 'all' ? 'Datos copiados al portapapeles' : 'Copiar todos los datos' }}
+              </button>
+            }
 
-          @if (channel().externalUrl) {
-            <a class="btn btn-secondary btn-sm" [href]="channel().externalUrl" target="_blank" rel="noopener noreferrer">
-              Ir al enlace de pago
-            </a>
-          }
-        </div>
+            @if (channel().externalUrl) {
+              <a class="btn btn-secondary btn-sm" [href]="channel().externalUrl" target="_blank" rel="noopener noreferrer">
+                Ir al enlace de pago
+              </a>
+            }
+          </div>
+        }
       </div>
 
       @if (channel().qrImageUrl; as qrUrl) {

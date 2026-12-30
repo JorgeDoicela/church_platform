@@ -32,10 +32,49 @@ public sealed partial class PublicWebpImageStorageService(
         "sermons",
         "series",
         "events",
-        "ministries"
+        "ministries",
+        "donations"
     };
 
     private readonly PublicMediaOptions _options = publicMediaOptions.Value;
+
+    public string? TryResolveLocalFilePath(string relativeUrl, string expectedCategory)
+    {
+        if (string.IsNullOrWhiteSpace(relativeUrl) || string.IsNullOrWhiteSpace(expectedCategory))
+        {
+            return null;
+        }
+
+        var normalizedCategory = expectedCategory.Trim().ToLowerInvariant();
+        if (!AllowedCategories.Contains(normalizedCategory))
+        {
+            return null;
+        }
+
+        var baseUrl = _options.BaseUrlPath.TrimEnd('/');
+        var expectedPrefix = $"{baseUrl}/{normalizedCategory}/";
+        if (!relativeUrl.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var subPath = relativeUrl[baseUrl.Length..].TrimStart('/');
+        if (subPath.Contains("..", StringComparison.Ordinal) || subPath.Contains('\\'))
+        {
+            return null;
+        }
+
+        var rootDir = Path.GetFullPath(_options.RootPath);
+        var categoryDir = Path.GetFullPath(Path.Combine(rootDir, normalizedCategory));
+        var candidatePath = Path.GetFullPath(Path.Combine(rootDir, subPath.Replace('/', Path.DirectorySeparatorChar)));
+
+        if (!candidatePath.StartsWith(categoryDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return File.Exists(candidatePath) ? candidatePath : null;
+    }
 
     public async Task<Result<StoredPublicImage>> SaveAsWebpAsync(
         Stream sourceStream,

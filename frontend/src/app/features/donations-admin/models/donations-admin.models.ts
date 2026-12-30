@@ -13,6 +13,7 @@ export interface DonationChannelAdmin {
   readonly accountHolderDocument: string;
   readonly currencyCode: string;
   readonly qrImageUrl: string | null;
+  readonly qrPreviewUrl?: string | null;
   readonly externalUrl: string | null;
   readonly instructions: string;
   readonly isPrimary: boolean;
@@ -57,6 +58,7 @@ export interface UpsertDonationChannelRequest {
   readonly accountHolderDocument: string;
   readonly currencyCode: string;
   readonly qrImageUrl: string | null;
+  readonly qrPreviewUrl?: string | null;
   readonly externalUrl: string | null;
   readonly instructions: string;
   readonly isPrimary: boolean;

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import {
   ACCOUNT_TYPE_OPTIONS,
@@ -37,7 +38,7 @@ import {
         <div class="field">
           <label for="ch-title">Título visible</label>
           <input id="ch-title" class="input" name="title" required maxlength="160"
-            placeholder="Ej. Bancolombia — Cuenta de Ahorros"
+            placeholder="Ej. Banco Pichincha — Deuna!"
             [ngModel]="title()" (ngModelChange)="title.set($event)" />
         </div>
       </div>
@@ -46,7 +47,7 @@ import {
         <div class="field">
           <label for="ch-bank">Banco o entidad</label>
           <input id="ch-bank" class="input" name="bankName" maxlength="120"
-            placeholder="Ej. Bancolombia"
+            placeholder="Ej. Banco Pichincha"
             [ngModel]="bankName()" (ngModelChange)="bankName.set($event)" />
         </div>
 
@@ -62,30 +63,30 @@ import {
         <div class="field">
           <label for="ch-currency">Moneda (ISO)</label>
           <input id="ch-currency" class="input mono" name="currencyCode" maxlength="3"
-            placeholder="COP"
+            placeholder="USD"
             [ngModel]="currencyCode()" (ngModelChange)="currencyCode.set($event)" />
         </div>
       </div>
 
       <div class="grid-3">
         <div class="field">
-          <label for="ch-number">Número de cuenta / llave</label>
+          <label for="ch-number">Número de cuenta / llave (opcional si subes QR)</label>
           <input id="ch-number" class="input mono" name="accountNumber" maxlength="80"
-            placeholder="Ej. 123-456789-00"
+            placeholder="Dejar vacío para modo solo QR"
             [ngModel]="accountNumber()" (ngModelChange)="accountNumber.set($event)" />
         </div>
 
         <div class="field">
-          <label for="ch-holder">Titular de la cuenta</label>
+          <label for="ch-holder">Titular de la cuenta (opcional)</label>
           <input id="ch-holder" class="input" name="accountHolderName" maxlength="160"
-            placeholder="Iglesia Bautista Soberano Señor"
+            placeholder="Omitir en cuentas temporales de persona natural"
             [ngModel]="accountHolderName()" (ngModelChange)="accountHolderName.set($event)" />
         </div>
 
         <div class="field">
-          <label for="ch-doc">NIT / Documento</label>
+          <label for="ch-doc">RUC / Documento (opcional)</label>
           <input id="ch-doc" class="input mono" name="accountHolderDocument" maxlength="60"
-            placeholder="Ej. NIT 900.000.000-0"
+            placeholder="Publicar solo RUC jurídico"
             [ngModel]="accountHolderDocument()" (ngModelChange)="accountHolderDocument.set($event)" />
         </div>
       </div>
@@ -102,9 +103,9 @@ import {
           </div>
         </div>
 
-        @if (qrImageUrl()) {
+        @if (previewImageSrc()) {
           <div class="qr-preview">
-            <img [src]="qrImageUrl()" alt="Vista previa del código QR" width="128" height="128" />
+            <img [src]="previewImageSrc()" alt="Vista previa del código QR" width="128" height="128" />
           </div>
         }
       </div>
@@ -204,6 +205,8 @@ import {
   `]
 })
 export class DonationChannelFormComponent {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly editing = input<DonationChannelAdmin | null>(null);
   readonly saving = input(false);
   readonly uploadingQr = input(false);
@@ -221,16 +224,44 @@ export class DonationChannelFormComponent {
   protected readonly bankName = signal('');
   protected readonly accountType = signal<BankAccountType>('Savings');
   protected readonly accountNumber = signal('');
-  protected readonly accountHolderName = signal('Iglesia Bautista Soberano Señor');
+  protected readonly accountHolderName = signal('');
   protected readonly accountHolderDocument = signal('');
-  protected readonly currencyCode = signal('COP');
+  protected readonly currencyCode = signal('USD');
   protected readonly qrImageUrl = signal('');
+  protected readonly qrPreviewUrl = signal<string | null>(null);
+  protected readonly localPreviewObjectUrl = signal<string | null>(null);
   protected readonly externalUrl = signal('');
   protected readonly instructions = signal('');
   protected readonly isPrimary = signal(true);
   protected readonly isActive = signal(true);
 
+  protected readonly previewImageSrc = computed(() => {
+    const localUrl = this.localPreviewObjectUrl();
+    if (localUrl) {
+      return localUrl;
+    }
+
+    const signed = this.qrPreviewUrl();
+    if (signed) {
+      return resolveSignedApiUrl(signed);
+    }
+
+    const raw = this.qrImageUrl().trim();
+    if (!raw || raw.startsWith('/images/uploads/donations/')) {
+      return null;
+    }
+
+    return raw;
+  });
+
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      const currentObjUrl = this.localPreviewObjectUrl();
+      if (currentObjUrl) {
+        URL.revokeObjectURL(currentObjUrl);
+      }
+    });
+
     effect(() => {
       const current = this.editing();
       if (current) {
@@ -243,6 +274,7 @@ export class DonationChannelFormComponent {
         this.accountHolderDocument.set(current.accountHolderDocument);
         this.currencyCode.set(current.currencyCode);
         this.qrImageUrl.set(current.qrImageUrl ?? '');
+        this.qrPreviewUrl.set(current.qrPreviewUrl ?? null);
         this.externalUrl.set(current.externalUrl ?? '');
         this.instructions.set(current.instructions);
         this.isPrimary.set(current.isPrimary);
@@ -262,6 +294,11 @@ export class DonationChannelFormComponent {
     const inputEl = event.target as HTMLInputElement | null;
     const file = inputEl?.files?.[0];
     if (file) {
+      const previous = this.localPreviewObjectUrl();
+      if (previous) {
+        URL.revokeObjectURL(previous);
+      }
+      this.localPreviewObjectUrl.set(URL.createObjectURL(file));
       this.qrFileSelected.emit(file);
     }
   }
@@ -275,7 +312,7 @@ export class DonationChannelFormComponent {
       accountNumber: this.accountNumber().trim(),
       accountHolderName: this.accountHolderName().trim(),
       accountHolderDocument: this.accountHolderDocument().trim(),
-      currencyCode: this.currencyCode().trim().toUpperCase() || 'COP',
+      currencyCode: this.currencyCode().trim().toUpperCase() || 'USD',
       qrImageUrl: this.qrImageUrl().trim() || null,
       externalUrl: this.externalUrl().trim() || null,
       instructions: this.instructions().trim(),
@@ -283,5 +320,18 @@ export class DonationChannelFormComponent {
       isActive: this.isActive(),
       displayOrder: this.editing()?.displayOrder ?? null
     });
+  }
+}
+
+function resolveSignedApiUrl(path: string): string {
+  if (!path.startsWith('/api/')) {
+    return path;
+  }
+
+  try {
+    const origin = new URL(environment.apiBaseUrl).origin;
+    return `${origin}${path}`;
+  } catch {
+    return path;
   }
 }

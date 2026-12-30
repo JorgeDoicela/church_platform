@@ -4,23 +4,36 @@ El módulo `Donations` gestiona los canales oficiales de transferencia bancaria 
 
 ## 1. Endpoints Públicos (`/api/public/donations`)
 
-Implementados en [PublicDonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/PublicDonationsController.cs):
+Implementados en [PublicDonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/PublicDonationsController.cs). Todas las respuestas públicas del módulo incluyen la cabecera `X-Robots-Tag: noindex, nofollow`.
 
-| Método | Ruta | Acceso | Descripción | Códigos HTTP |
+| Método | Ruta | Acceso / Políticas | Descripción | Códigos HTTP |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/public/donations` | Anónimo · `OutputCache` (`5 min`, tag `public-donations`, `VaryByHeader("Origin")`) | Devuelve `PublicDonationsOverviewDto` con canales activos, fondos activos y FAQs activas ordenados. Invalidado automáticamente en toda mutación de `DonationsController`. | `200` |
+| `GET` | `/api/public/donations` | Anónimo · `OutputCache` (`5 min`, tag `public-donations`, `VaryByHeader("Origin")`) | Devuelve `PublicDonationsOverviewDto` con `funds`, `faqs`, `hasChannels`, `requiresVerification` y `turnstileSiteKey`. Cuando `CloudflareTurnstile:Enabled = true` y existen canales activos, `channels` se devuelve vacío (`[]`) para evitar exposición pasiva en el `GET` inicial. | `200` |
+| `POST` | `/api/public/donations/channels/reveal` | Anónimo · `RateLimiting` (`public-donations-reveal`: `12 req / 5 min` por IP) · `Cache-Control: no-store` | Recibe `{ "turnstileToken": "..." }`, valida el token contra Cloudflare Turnstile (`siteverify`, acción `donations_reveal`, IP del cliente vía `CF-Connecting-IP` y hostname configurado) y devuelve `RevealedDonationChannelsDto` con URLs de QR firmadas temporalmente. | `200`, `400`, `429` |
+| `GET` | `/api/public/donations/channels/{channelId}/qr` | Anónimo · `RateLimiting` (`public-donations-reveal`) · `Cache-Control: no-store, private` | Recibe `exp` (timestamp Unix) y `sig` (firma HMAC-SHA256). Valida expiración y firma en tiempo constante (`FixedTimeEquals`) mediante [DonationQrTokenService.cs](../../backend/src/ChurchPlatform.Infrastructure/Security/DonationQrTokenService.cs) y sirve el archivo WebP físico validado contra path traversal. | `200`, `403`, `404`, `429` |
 
-## 2. Endpoints Administrativos (`/api/ministries/{ministryId}/donations`)
+## 2. Reglas de Dominio (`DonationChannel`)
+
+Definidas en [DonationChannel.cs](../../backend/src/ChurchPlatform.Domain/Donations/DonationChannel.cs):
+
+- `CurrencyCode`: código ISO de 3 letras (por defecto `USD`).
+- Para canales `BankTransfer` y `DigitalWallet`:
+  - `BankName` es obligatorio.
+  - Se exige al menos uno de `AccountNumber` o `QrImageUrl` (error `Donations.AccountOrQrRequired` si ambos están vacíos), permitiendo publicar canales en modo **solo QR** sin exponer número de cuenta ni celular.
+  - `AccountHolderName` y `AccountHolderDocument` son opcionales para permitir cuentas temporales sin publicar datos personales del titular en texto plano.
+- Para canales `ExternalLink`: `ExternalUrl` (`http`/`https`) es obligatoria.
+
+## 3. Endpoints Administrativos (`/api/ministries/{ministryId}/donations`)
 
 Implementados en [DonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/DonationsController.cs) y orquestados por [DonationService.cs](../../backend/src/ChurchPlatform.Application/Donations/Services/DonationService.cs):
 
 | Recurso | Rutas | Permisos RBAC | Descripción |
 | :--- | :--- | :--- | :--- |
-| Canales y QR | `GET /channels`, `GET /channels/{id}`, `POST /channels`, `PUT /channels/{id}`, `POST /channels/{id}/activate`, `POST /channels/{id}/deactivate`, `PUT /channels/reorder`, `DELETE /channels/{id}`, `POST /channels/qr-image` | `donations:catalog:read`, `donations:catalog:manage`, `donations:catalog:delete` | CRUD completo de canales oficiales, marcado de cuenta principal y carga de imagen QR convertida a WebP (`<= 5 MB`, categoría `donations`). |
+| Canales y QR | `GET /channels`, `GET /channels/{id}`, `POST /channels`, `PUT /channels/{id}`, `POST /channels/{id}/activate`, `POST /channels/{id}/deactivate`, `PUT /channels/reorder`, `DELETE /channels/{id}`, `POST /channels/qr-image` | `donations:catalog:read`, `donations:catalog:manage`, `donations:catalog:delete` | CRUD completo de canales oficiales, marcado de cuenta principal y carga de imagen QR convertida a WebP (`<= 5 MB`, categoría `donations`). `DonationChannelDto` incluye `QrImageUrl` (ruta persistida) y `QrPreviewUrl` (URL firmada temporal de 30 min para previsualización en consola cuando Nginx bloquea `/images/uploads/donations/`). |
 | Fondos | `GET /funds`, `GET /funds/{id}`, `POST /funds`, `PUT /funds/{id}`, `POST /funds/{id}/activate`, `POST /funds/{id}/deactivate`, `PUT /funds/reorder`, `DELETE /funds/{id}` | `donations:catalog:read`, `donations:catalog:manage`, `donations:catalog:delete` | CRUD y ordenamiento de destinos de ofrenda con slug único y concepto sugerido de transferencia. |
 | FAQs | `GET /faqs`, `GET /faqs/{id}`, `POST /faqs`, `PUT /faqs/{id}`, `POST /faqs/{id}/activate`, `POST /faqs/{id}/deactivate`, `PUT /faqs/reorder`, `DELETE /faqs/{id}` | `donations:catalog:read`, `donations:catalog:manage`, `donations:catalog:delete` | CRUD y ordenamiento de preguntas frecuentes sobre transparencia y certificados. |
 
-## 3. Aislamiento RBAC (`treasury`)
+## 4. Aislamiento RBAC (`treasury`)
 
 Sembrado de forma idempotente en [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):
 

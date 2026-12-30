@@ -40,6 +40,13 @@ export interface PublicDonationsOverview {
   readonly channels: readonly PublicDonationChannel[];
   readonly funds: readonly PublicDonationFund[];
   readonly faqs: readonly PublicDonationFaq[];
+  readonly hasChannels: boolean;
+  readonly requiresVerification: boolean;
+  readonly turnstileSiteKey: string | null;
+}
+
+export interface RevealedDonationChannels {
+  readonly channels: readonly PublicDonationChannel[];
 }
 
 export function getAccountTypeLabel(type: BankAccountType): string {

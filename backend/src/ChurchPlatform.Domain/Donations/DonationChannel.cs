@@ -12,7 +12,7 @@ public sealed class DonationChannel : AuditableEntity
     public string AccountNumber { get; private set; } = string.Empty;
     public string AccountHolderName { get; private set; } = string.Empty;
     public string AccountHolderDocument { get; private set; } = string.Empty;
-    public string CurrencyCode { get; private set; } = "COP";
+    public string CurrencyCode { get; private set; } = "USD";
     public string? QrImageUrl { get; private set; }
     public string? ExternalUrl { get; private set; }
     public string Instructions { get; private set; } = string.Empty;
@@ -178,31 +178,13 @@ public sealed class DonationChannel : AuditableEntity
             throw new DomainException("Donations.DocumentTooLong", "El NIT o documento del titular no puede superar los 60 caracteres.");
         }
 
-        if (channelType is DonationChannelType.BankTransfer or DonationChannelType.DigitalWallet)
-        {
-            if (string.IsNullOrWhiteSpace(cleanBankName))
-            {
-                throw new DomainException("Donations.BankNameRequired", "El nombre del banco o entidad es obligatorio.");
-            }
-
-            if (string.IsNullOrWhiteSpace(cleanAccountNumber))
-            {
-                throw new DomainException("Donations.AccountNumberRequired", "El número de cuenta o llave es obligatorio.");
-            }
-
-            if (string.IsNullOrWhiteSpace(cleanHolderName))
-            {
-                throw new DomainException("Donations.AccountHolderRequired", "El nombre del titular es obligatorio.");
-            }
-        }
-
         var cleanCurrency = string.IsNullOrWhiteSpace(currencyCode)
-            ? "COP"
+            ? "USD"
             : currencyCode.Trim().ToUpperInvariant();
 
         if (cleanCurrency.Length != 3 || !cleanCurrency.All(char.IsAsciiLetterUpper))
         {
-            throw new DomainException("Donations.InvalidCurrency", "La moneda debe ser un código ISO de 3 letras (por ejemplo, COP o USD).");
+            throw new DomainException("Donations.InvalidCurrency", "La moneda debe ser un código ISO de 3 letras (por ejemplo, USD o COP).");
         }
 
         string? cleanQrUrl = null;
@@ -224,6 +206,21 @@ public sealed class DonationChannel : AuditableEntity
             }
 
             cleanQrUrl = trimmedQr;
+        }
+
+        if (channelType is DonationChannelType.BankTransfer or DonationChannelType.DigitalWallet)
+        {
+            if (string.IsNullOrWhiteSpace(cleanBankName))
+            {
+                throw new DomainException("Donations.BankNameRequired", "El nombre del banco o entidad es obligatorio.");
+            }
+
+            if (string.IsNullOrWhiteSpace(cleanAccountNumber) && string.IsNullOrWhiteSpace(cleanQrUrl))
+            {
+                throw new DomainException(
+                    "Donations.AccountOrQrRequired",
+                    "Debes indicar un número de cuenta/llave o subir un código QR.");
+            }
         }
 
         string? cleanExternalUrl = null;

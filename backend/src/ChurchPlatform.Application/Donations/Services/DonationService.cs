@@ -8,6 +8,15 @@ namespace ChurchPlatform.Application.Donations.Services;
 public interface IDonationService
 {
     Task<Result<PublicDonationsOverviewDto>> GetPublicOverviewAsync(CancellationToken cancellationToken = default);
+    Task<Result<RevealedDonationChannelsDto>> RevealPublicChannelsAsync(
+        string? turnstileToken,
+        string? remoteIp,
+        CancellationToken cancellationToken = default);
+    Task<Result<string>> ResolvePublicQrFilePathAsync(
+        Guid channelId,
+        long expiresUnix,
+        string signature,
+        CancellationToken cancellationToken = default);
 
     Task<Result<IReadOnlyList<DonationChannelDto>>> ListChannelsAsync(Guid ministryId, bool? isActive, CancellationToken cancellationToken = default);
     Task<Result<DonationChannelDto>> GetChannelByIdAsync(Guid ministryId, Guid channelId, CancellationToken cancellationToken = default);
@@ -46,18 +55,92 @@ public sealed class DonationService(
     IDonationFaqRepository faqRepository,
     IMinistryRepository ministryRepository,
     IPublicImageStorageService imageStorageService,
+    ITurnstileVerifier turnstileVerifier,
+    IDonationQrTokenService qrTokenService,
     IUnitOfWork unitOfWork) : IDonationService
 {
+    private const string TurnstileRevealAction = "donations_reveal";
+    private static readonly TimeSpan PublicQrTokenTtl = TimeSpan.FromMinutes(10);
+
     public async Task<Result<PublicDonationsOverviewDto>> GetPublicOverviewAsync(CancellationToken cancellationToken = default)
     {
         var channels = await channelRepository.ListActivePublicAsync(cancellationToken);
         var funds = await fundRepository.ListActivePublicAsync(cancellationToken);
         var faqs = await faqRepository.ListActivePublicAsync(cancellationToken);
 
+        var hasChannels = channels.Count > 0;
+        var requiresVerification = hasChannels && turnstileVerifier.IsEnabled;
+
+        IReadOnlyList<PublicDonationChannelDto> publicChannels = requiresVerification
+            ? []
+            : channels.Select(c => MapPublicChannel(c, signLocalQr: false)).ToList();
+
         return Result.Success(new PublicDonationsOverviewDto(
-            channels.Select(MapPublicChannel).ToList(),
+            publicChannels,
             funds.Select(MapPublicFund).ToList(),
-            faqs.Select(MapPublicFaq).ToList()));
+            faqs.Select(MapPublicFaq).ToList(),
+            hasChannels,
+            requiresVerification,
+            requiresVerification ? turnstileVerifier.SiteKey : null));
+    }
+
+    public async Task<Result<RevealedDonationChannelsDto>> RevealPublicChannelsAsync(
+        string? turnstileToken,
+        string? remoteIp,
+        CancellationToken cancellationToken = default)
+    {
+        if (turnstileVerifier.IsEnabled)
+        {
+            var verification = await turnstileVerifier.VerifyAsync(
+                turnstileToken ?? string.Empty,
+                remoteIp,
+                TurnstileRevealAction,
+                cancellationToken);
+
+            if (!verification.IsValid)
+            {
+                return Result.Failure<RevealedDonationChannelsDto>(
+                    Error.Validation(
+                        "Donations.TurnstileVerificationFailed",
+                        "No se pudo completar la verificación anti-bots. Recarga la verificación e intenta nuevamente."));
+            }
+        }
+
+        var channels = await channelRepository.ListActivePublicAsync(cancellationToken);
+        var mapped = channels
+            .Select(c => MapPublicChannel(c, signLocalQr: turnstileVerifier.IsEnabled))
+            .ToList();
+
+        return Result.Success(new RevealedDonationChannelsDto(mapped));
+    }
+
+    public async Task<Result<string>> ResolvePublicQrFilePathAsync(
+        Guid channelId,
+        long expiresUnix,
+        string signature,
+        CancellationToken cancellationToken = default)
+    {
+        if (!qrTokenService.ValidateToken(channelId, expiresUnix, signature))
+        {
+            return Result.Failure<string>(
+                Error.Forbidden("Donations.InvalidOrExpiredQrToken", "El enlace del código QR ha expirado. Verifica nuevamente para verlo."));
+        }
+
+        var channel = await channelRepository.GetByIdAsync(channelId, cancellationToken);
+        if (channel is null || !channel.IsActive || string.IsNullOrWhiteSpace(channel.QrImageUrl))
+        {
+            return Result.Failure<string>(
+                Error.NotFound("Donations.QrNotFound", "Código QR no encontrado."));
+        }
+
+        var localPath = imageStorageService.TryResolveLocalFilePath(channel.QrImageUrl, "donations");
+        if (localPath is null)
+        {
+            return Result.Failure<string>(
+                Error.NotFound("Donations.QrFileNotFound", "El archivo del código QR no está disponible."));
+        }
+
+        return Result.Success(localPath);
     }
 
     public async Task<Result<IReadOnlyList<DonationChannelDto>>> ListChannelsAsync(
@@ -580,21 +663,32 @@ public sealed class DonationService(
         }
     }
 
-    private static PublicDonationChannelDto MapPublicChannel(DonationChannel c) => new(
-        c.Id,
-        c.ChannelType,
-        c.Title,
-        c.BankName,
-        c.AccountType,
-        c.AccountNumber,
-        c.AccountHolderName,
-        c.AccountHolderDocument,
-        c.CurrencyCode,
-        c.QrImageUrl,
-        c.ExternalUrl,
-        c.Instructions,
-        c.IsPrimary,
-        c.DisplayOrder);
+    private PublicDonationChannelDto MapPublicChannel(DonationChannel c, bool signLocalQr)
+    {
+        var qrUrl = c.QrImageUrl;
+        if (signLocalQr
+            && !string.IsNullOrWhiteSpace(qrUrl)
+            && qrUrl.StartsWith('/'))
+        {
+            qrUrl = qrTokenService.CreateSignedPath(c.Id, PublicQrTokenTtl);
+        }
+
+        return new(
+            c.Id,
+            c.ChannelType,
+            c.Title,
+            c.BankName,
+            c.AccountType,
+            c.AccountNumber,
+            c.AccountHolderName,
+            c.AccountHolderDocument,
+            c.CurrencyCode,
+            qrUrl,
+            c.ExternalUrl,
+            c.Instructions,
+            c.IsPrimary,
+            c.DisplayOrder);
+    }
 
     private static PublicDonationFundDto MapPublicFund(DonationFund f) => new(
         f.Id,
@@ -611,25 +705,33 @@ public sealed class DonationService(
         q.Answer,
         q.DisplayOrder);
 
-    private static DonationChannelDto MapChannel(DonationChannel c) => new(
-        c.Id,
-        c.MinistryId,
-        c.ChannelType,
-        c.Title,
-        c.BankName,
-        c.AccountType,
-        c.AccountNumber,
-        c.AccountHolderName,
-        c.AccountHolderDocument,
-        c.CurrencyCode,
-        c.QrImageUrl,
-        c.ExternalUrl,
-        c.Instructions,
-        c.IsPrimary,
-        c.IsActive,
-        c.DisplayOrder,
-        c.CreatedAtUtc,
-        c.UpdatedAtUtc);
+    private DonationChannelDto MapChannel(DonationChannel c)
+    {
+        var qrPreviewUrl = !string.IsNullOrWhiteSpace(c.QrImageUrl) && c.QrImageUrl.StartsWith('/')
+            ? qrTokenService.CreateSignedPath(c.Id, TimeSpan.FromMinutes(30))
+            : c.QrImageUrl;
+
+        return new(
+            c.Id,
+            c.MinistryId,
+            c.ChannelType,
+            c.Title,
+            c.BankName,
+            c.AccountType,
+            c.AccountNumber,
+            c.AccountHolderName,
+            c.AccountHolderDocument,
+            c.CurrencyCode,
+            c.QrImageUrl,
+            qrPreviewUrl,
+            c.ExternalUrl,
+            c.Instructions,
+            c.IsPrimary,
+            c.IsActive,
+            c.DisplayOrder,
+            c.CreatedAtUtc,
+            c.UpdatedAtUtc);
+    }
 
     private static DonationFundDto MapFund(DonationFund f) => new(
         f.Id,

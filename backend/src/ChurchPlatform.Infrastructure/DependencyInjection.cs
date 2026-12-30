@@ -6,6 +6,7 @@ using ChurchPlatform.Infrastructure.Broadcasting;
 using ChurchPlatform.Infrastructure.Email;
 using ChurchPlatform.Infrastructure.Persistence;
 using ChurchPlatform.Infrastructure.Persistence.Repositories;
+using ChurchPlatform.Infrastructure.Security;
 using ChurchPlatform.Infrastructure.Sermons;
 using ChurchPlatform.Infrastructure.Storage;
 using Fido2NetLib;
@@ -85,6 +86,7 @@ public static class DependencyInjection
         services.Configure<YouTubeApiOptions>(configuration.GetSection(YouTubeApiOptions.SectionName));
         services.Configure<BroadcastingAnalyticsOptions>(configuration.GetSection(BroadcastingAnalyticsOptions.SectionName));
         services.Configure<GroqOptions>(configuration.GetSection(GroqOptions.SectionName));
+        services.Configure<CloudflareTurnstileOptions>(configuration.GetSection(CloudflareTurnstileOptions.SectionName));
 
         services.AddMemoryCache();
         var webAuthnOptions = configuration.GetSection(WebAuthnOptions.SectionName).Get<WebAuthnOptions>()
@@ -101,6 +103,16 @@ public static class DependencyInjection
         services.AddScoped<IWebAuthnProvider, Fido2WebAuthnProvider>();
 
         services.AddSingleton<IPublicImageStorageService, PublicWebpImageStorageService>();
+        services.AddSingleton<ITurnstileVerifier, CloudflareTurnstileVerifier>();
+        services.AddSingleton<IDonationQrTokenService, DonationQrTokenService>();
+
+        var turnstileOptions = configuration.GetSection(CloudflareTurnstileOptions.SectionName).Get<CloudflareTurnstileOptions>()
+            ?? new CloudflareTurnstileOptions();
+        var turnstileTimeout = TimeSpan.FromSeconds(Math.Clamp(turnstileOptions.TimeoutSeconds, 3, 20));
+        services.AddHttpClient("CloudflareTurnstile", client =>
+        {
+            client.Timeout = turnstileTimeout;
+        });
 
         services.AddHostedService<BroadcastMetricsSyncBackgroundService>();
 
