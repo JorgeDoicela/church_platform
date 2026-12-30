@@ -114,7 +114,7 @@ Basada en [appsettings.Production.example.json](../../deploy/lightsail/appsettin
   "Provider": "Resend",
   "PublicAppBaseUrl": "https://ibss-ec.com",
   "TokenExpirationMinutes": 30,
-  "FromAddress": "no-reply@ibss-ec.com",
+  "FromAddress": "contacto@ibss-ec.com",
   "FromName": "Iglesia Bautista Soberano Señor",
   "ReplyToAddress": "contacto@ibss-ec.com",
   "ResendApiKey": "<CLAVE_CHURCH_PLATFORM_BACKEND>",

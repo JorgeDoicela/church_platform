@@ -14,7 +14,7 @@ public sealed class EmailOptions
     public string Provider { get; init; } = EmailProviders.Auto;
     public string PublicAppBaseUrl { get; init; } = "http://localhost:4200";
     public int TokenExpirationMinutes { get; init; } = 30;
-    public string FromAddress { get; init; } = "no-reply@ibss-ec.com";
+    public string FromAddress { get; init; } = "contacto@ibss-ec.com";
     public string FromName { get; init; } = "Iglesia Bautista Soberano Señor";
     public string? ReplyToAddress { get; init; }
 

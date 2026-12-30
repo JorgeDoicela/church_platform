@@ -28,7 +28,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `Email:Provider` | `string` | `Auto` | No | Proveedor de correo saliente: `Resend` (HTTP API recomendada en producción), `Smtp` (fallback) o `Auto` (elige `Resend` si `ResendApiKey` está configurada, de lo contrario `Smtp` si `SmtpHost` está configurado). |
 | `Email:PublicAppBaseUrl` | `string` | `http://localhost:4200` | Sí (prod) | URL pública base usada para construir los enlaces de restablecimiento de contraseña. |
 | `Email:TokenExpirationMinutes` | `int` | `30` | No | Vigencia en minutos de los tokens de restablecimiento de contraseña. |
-| `Email:FromAddress` | `string` | `no-reply@ibss-ec.com` | Sí (prod) | Dirección remitente para correos transaccionales (debe pertenecer al dominio verificado en Resend). |
+| `Email:FromAddress` | `string` | `contacto@ibss-ec.com` | Sí (prod) | Dirección remitente unificada para correos transaccionales (debe pertenecer al dominio verificado en Resend). |
 | `Email:FromName` | `string` | `Iglesia Bautista Soberano Señor` | No | Nombre visible del remitente. |
 | `Email:ReplyToAddress` | `string` | `contacto@ibss-ec.com` | No | Dirección `Reply-To` opcional para respuestas de usuarios (enrutada vía Cloudflare Email Routing). |
 | `Email:ResendApiKey` | `string` | `""` | Sí (si `Resend`) | Clave de API de Resend (`Sending access` acotada a `ibss-ec.com`). |

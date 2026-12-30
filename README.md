@@ -4,7 +4,7 @@ Plataforma web modular para la gestión operativa de los ministerios de la igles
 
 La plataforma cubre:
 
-- **Identidad, Seguridad y Correo (`Identity`):** autenticación JWT (HMAC-SHA256), Passkeys / WebAuthn (FIDO2) sin contraseña, recuperación de contraseña vía **Resend HTTP API** (`no-reply@ibss-ec.com`, con Cloudflare Email Routing para `@ibss-ec.com`) y RBAC de 27 permisos atómicos acotados por `ministryId`.
+- **Identidad, Seguridad y Correo (`Identity`):** autenticación JWT (HMAC-SHA256), Passkeys / WebAuthn (FIDO2) sin contraseña, recuperación de contraseña vía **Resend HTTP API** (`contacto@ibss-ec.com`, con Cloudflare Email Routing para `@ibss-ec.com`) y RBAC de 27 permisos atómicos acotados por `ministryId`.
 - **Ministerio de Comunicación (`Communications`):** proyectos de coordinación, tablero Kanban de tareas y frases bíblicas destacadas.
 - **Transmisiones en Vivo (`Broadcasting` y `/envivo`):** gestión de cultos multiplataforma (YouTube, Facebook, TikTok, Instagram, Vimeo), canales permanentes, visor público con cuenta regresiva y recordatorios `.ics`, analíticas híbridas (YouTube Data API v3 + telemetría anónima + cierres manuales) y bandeja pastoral de peticiones de oración.
 - **Catálogo de Sermones (`Sermons`, `/sermones` y `/sermons`):** biblioteca pública filtrable por serie bíblica, predicador, libro bíblico y texto, reproductor embebido con notas estructuradas, consola administrativa y carga de portadas con conversión automática a WebP vía `cwebp` (`webp`).
