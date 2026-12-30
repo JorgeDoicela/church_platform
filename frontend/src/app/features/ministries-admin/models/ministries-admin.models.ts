@@ -1,5 +1,11 @@
 export type MinistryStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 
+export interface MinistryGalleryImageItem {
+  readonly imageUrl: string;
+  readonly imageAlt?: string | null;
+  readonly imagePosition?: string | null;
+}
+
 export interface ChurchMinistryAdmin {
   readonly id: string;
   readonly ministryId: string;
@@ -10,6 +16,7 @@ export interface ChurchMinistryAdmin {
   readonly imageUrl: string;
   readonly imageAlt: string;
   readonly imagePosition: string;
+  readonly galleryImages: readonly MinistryGalleryImageItem[];
   readonly isActive: boolean;
   readonly displayOrder: number;
   readonly createdAtUtc: string;
@@ -23,6 +30,7 @@ export interface CreateChurchMinistryRequest {
   readonly imageUrl: string;
   readonly imageAlt?: string | null;
   readonly imagePosition?: string | null;
+  readonly galleryImages?: readonly MinistryGalleryImageItem[];
   readonly isActive?: boolean;
   readonly displayOrder?: number | null;
 }
@@ -34,6 +42,7 @@ export interface UpdateChurchMinistryRequest {
   readonly imageUrl: string;
   readonly imageAlt?: string | null;
   readonly imagePosition?: string | null;
+  readonly galleryImages?: readonly MinistryGalleryImageItem[];
   readonly isActive: boolean;
   readonly displayOrder: number;
 }
@@ -48,6 +57,8 @@ export interface UploadedMinistryImageResponse {
   readonly sizeBytes: number;
   readonly contentType: string;
 }
+
+export const MAX_MINISTRY_GALLERY_IMAGES = 8;
 
 export const MINISTRY_IMAGE_POSITION_OPTIONS: readonly { readonly value: string; readonly label: string }[] = [
   { value: 'center center', label: 'Centro (recomendado)' },

@@ -27,6 +27,18 @@ Implementados en [PublicMinistriesController.cs](../../backend/src/ChurchPlatfor
     "imageUrl": "/images/uploads/ministries/2026/12/cultos-dominicales-1a2b3c4d.webp",
     "imageAlt": "Congregación reunida en adoración dominical",
     "imagePosition": "center center",
+    "galleryImages": [
+      {
+        "imageUrl": "/images/uploads/ministries/2026/12/cultos-dominicales-1a2b3c4d.webp",
+        "imageAlt": "Congregación reunida en adoración dominical",
+        "imagePosition": "center center"
+      },
+      {
+        "imageUrl": "/images/uploads/ministries/2026/12/cultos-dominicales-2b3c4d5e.webp",
+        "imageAlt": "Predicación expositiva dominical",
+        "imagePosition": "center 25%"
+      }
+    ],
     "displayOrder": 1
   }
 ]
@@ -63,4 +75,5 @@ Definidas en [ChurchMinistry.cs](../../backend/src/ChurchPlatform.Domain/Ministr
 - `ImageUrl`: obligatoria, máximo 1000 caracteres; solo admite rutas internas que inicien con `/` (sin `//`) o URLs absolutas `http`/`https`.
 - `ImageAlt`: opcional (máximo 240 caracteres); si se omite, adopta el valor de `Name`.
 - `ImagePosition`: opcional (máximo 40 caracteres); valor por defecto `center center`.
+- `GalleryImages`: lista opcional de 1 hasta 8 imágenes (`MaxGalleryImages = 8`), almacenada en `GalleryImagesJson` (`jsonb`). Si se suministra, la primera imagen sincroniza automáticamente `ImageUrl`, `ImageAlt` e `ImagePosition`.
 - `DisplayOrder`: entero no negativo (`>= 0`).

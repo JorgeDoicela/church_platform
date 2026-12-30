@@ -1,5 +1,10 @@
 namespace ChurchPlatform.Application.Ministries.DTOs;
 
+public sealed record MinistryGalleryImageDto(
+    string ImageUrl,
+    string? ImageAlt = null,
+    string? ImagePosition = null);
+
 public sealed record ChurchMinistryDto(
     Guid Id,
     Guid MinistryId,
@@ -10,6 +15,7 @@ public sealed record ChurchMinistryDto(
     string ImageUrl,
     string ImageAlt,
     string ImagePosition,
+    IReadOnlyList<MinistryGalleryImageDto> GalleryImages,
     bool IsActive,
     int DisplayOrder,
     DateTimeOffset CreatedAtUtc,
@@ -24,6 +30,7 @@ public sealed record PublicChurchMinistryDto(
     string ImageUrl,
     string ImageAlt,
     string ImagePosition,
+    IReadOnlyList<MinistryGalleryImageDto> GalleryImages,
     int DisplayOrder);
 
 public sealed record CreateChurchMinistryRequest(
@@ -34,7 +41,8 @@ public sealed record CreateChurchMinistryRequest(
     string? ImageAlt = null,
     string? ImagePosition = null,
     bool IsActive = true,
-    int? DisplayOrder = null);
+    int? DisplayOrder = null,
+    IReadOnlyList<MinistryGalleryImageDto>? GalleryImages = null);
 
 public sealed record UpdateChurchMinistryRequest(
     string Name,
@@ -44,7 +52,8 @@ public sealed record UpdateChurchMinistryRequest(
     string? ImageAlt,
     string? ImagePosition,
     bool IsActive,
-    int DisplayOrder);
+    int DisplayOrder,
+    IReadOnlyList<MinistryGalleryImageDto>? GalleryImages = null);
 
 public sealed record ReorderChurchMinistriesRequest(
     IReadOnlyList<Guid> OrderedIds);

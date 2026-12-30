@@ -18,6 +18,7 @@ public sealed class ChurchMinistryConfiguration : IEntityTypeConfiguration<Churc
         builder.Property(x => x.ImageUrl).HasMaxLength(ChurchMinistry.MaxImageUrlLength).IsRequired();
         builder.Property(x => x.ImageAlt).HasMaxLength(ChurchMinistry.MaxImageAltLength).IsRequired();
         builder.Property(x => x.ImagePosition).HasMaxLength(ChurchMinistry.MaxImagePositionLength).IsRequired();
+        builder.Property(x => x.GalleryImagesJson).HasColumnType("jsonb").IsRequired().HasDefaultValueSql("'[]'::jsonb");
         builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.DisplayOrder).IsRequired();
 

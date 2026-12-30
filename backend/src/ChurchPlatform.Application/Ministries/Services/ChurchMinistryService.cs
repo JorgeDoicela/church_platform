@@ -118,7 +118,8 @@ public sealed partial class ChurchMinistryService(
             imageAlt: request.ImageAlt,
             imagePosition: request.ImagePosition,
             isActive: request.IsActive,
-            displayOrder: displayOrder);
+            displayOrder: displayOrder,
+            galleryImages: MapGalleryFromRequest(request.GalleryImages));
 
         await churchMinistryRepository.AddAsync(entity, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -152,7 +153,8 @@ public sealed partial class ChurchMinistryService(
             imageAlt: request.ImageAlt,
             imagePosition: request.ImagePosition,
             isActive: request.IsActive,
-            displayOrder: request.DisplayOrder);
+            displayOrder: request.DisplayOrder,
+            galleryImages: MapGalleryFromRequest(request.GalleryImages));
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -336,6 +338,27 @@ public sealed partial class ChurchMinistryService(
         return collapsed.Length > 120 ? collapsed[..120].TrimEnd('-') : collapsed;
     }
 
+    private static IReadOnlyList<MinistryGalleryImage>? MapGalleryFromRequest(
+        IReadOnlyList<MinistryGalleryImageDto>? gallery)
+    {
+        if (gallery is null || gallery.Count == 0)
+        {
+            return null;
+        }
+
+        return gallery
+            .Select(img => new MinistryGalleryImage(
+                img.ImageUrl ?? string.Empty,
+                img.ImageAlt ?? string.Empty,
+                img.ImagePosition ?? string.Empty))
+            .ToList();
+    }
+
+    private static IReadOnlyList<MinistryGalleryImageDto> MapGalleryToDto(ChurchMinistry m) =>
+        m.GetGalleryImages()
+            .Select(img => new MinistryGalleryImageDto(img.ImageUrl, img.ImageAlt, img.ImagePosition))
+            .ToList();
+
     private static ChurchMinistryDto MapToDto(ChurchMinistry m) => new(
         m.Id,
         m.MinistryId,
@@ -346,6 +369,7 @@ public sealed partial class ChurchMinistryService(
         m.ImageUrl,
         m.ImageAlt,
         m.ImagePosition,
+        MapGalleryToDto(m),
         m.IsActive,
         m.DisplayOrder,
         m.CreatedAtUtc,
@@ -360,6 +384,7 @@ public sealed partial class ChurchMinistryService(
         m.ImageUrl,
         m.ImageAlt,
         m.ImagePosition,
+        MapGalleryToDto(m),
         m.DisplayOrder);
 
     [GeneratedRegex(@"[\s_]+", RegexOptions.Compiled)]

@@ -74,6 +74,12 @@ export interface DoctrinalPillar {
   readonly references: readonly string[];
 }
 
+export interface MinistryGalleryImage {
+  readonly imageUrl: string;
+  readonly imageAlt?: string;
+  readonly imagePosition?: string;
+}
+
 export interface MinistryHighlight {
   readonly id: string;
   readonly name: string;
@@ -82,6 +88,7 @@ export interface MinistryHighlight {
   readonly imageUrl?: string;
   readonly imageAlt?: string;
   readonly imagePosition?: string;
+  readonly galleryImages?: readonly MinistryGalleryImage[];
 }
 
 export interface AboutPageContent {

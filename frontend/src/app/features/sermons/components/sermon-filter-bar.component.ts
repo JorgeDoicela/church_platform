@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SelectComponent, toSelectOptions } from '../../../shared/components/select';
 
 @Component({
   selector: 'app-sermon-filter-bar',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="filter-bar" (ngSubmit)="submitted.emit()" role="search" aria-label="Filtrar biblioteca de sermones">
@@ -18,49 +19,53 @@ import { FormsModule } from '@angular/forms';
           <input
             id="sermon-search"
             class="search-input"
-            type="search"
+            type="text"
+            inputmode="search"
+            autocomplete="off"
             name="search"
             placeholder="Buscar por título, pasaje o tema..."
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTermChange.emit($event)" />
+          @if (searchTerm().length > 0) {
+            <button
+              type="button"
+              class="search-clear-btn"
+              aria-label="Limpiar búsqueda"
+              (click)="searchCleared.emit()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+              </svg>
+            </button>
+          }
         </div>
 
         <div class="select-group">
-          <div class="select-wrap">
-            <label for="sermon-speaker" class="sr-only">Predicador</label>
-            <select
-              id="sermon-speaker"
-              class="filter-select"
-              name="speaker"
-              [ngModel]="selectedSpeaker()"
-              (ngModelChange)="speakerChange.emit($event)">
-              <option value="">Todos los predicadores</option>
-              @for (sp of speakers(); track sp) {
-                <option [value]="sp">{{ sp }}</option>
-              }
-            </select>
-          </div>
+          <app-select
+            class="filter-select-control"
+            inputId="sermon-speaker"
+            ariaLabel="Predicador"
+            variant="pill"
+            [options]="speakerOptions()"
+            [value]="selectedSpeaker()"
+            [searchable]="speakers().length > 6"
+            searchPlaceholder="Buscar predicador..."
+            (valueChange)="speakerChange.emit($event)" />
 
-          <div class="select-wrap">
-            <label for="sermon-book" class="sr-only">Libro bíblico</label>
-            <select
-              id="sermon-book"
-              class="filter-select"
-              name="bibleBook"
-              [ngModel]="selectedBibleBook()"
-              (ngModelChange)="bibleBookChange.emit($event)">
-              <option value="">Todos los libros</option>
-              @for (book of bibleBooks(); track book) {
-                <option [value]="book">{{ book }}</option>
-              }
-            </select>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-sm search-btn">Buscar</button>
+          <app-select
+            class="filter-select-control"
+            inputId="sermon-book"
+            ariaLabel="Libro bíblico"
+            variant="pill"
+            align="end"
+            [options]="bibleBookOptions()"
+            [value]="selectedBibleBook()"
+            [searchable]="bibleBooks().length > 6"
+            searchPlaceholder="Buscar libro..."
+            (valueChange)="bibleBookChange.emit($event)" />
 
           @if (hasActiveFilters()) {
             <button type="button" class="clear-link font-heading" (click)="cleared.emit()">
-              Limpiar
+              Limpiar filtros
             </button>
           }
         </div>
@@ -126,14 +131,14 @@ import { FormsModule } from '@angular/forms';
     .search-input {
       width: 100%;
       min-height: 44px;
-      padding: 0.6rem 1rem 0.6rem 2.75rem;
+      padding: 0.6rem 2.5rem 0.6rem 2.75rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
-      background-color: var(--surface-card);
+      background-color: var(--surface-canvas);
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 0.9rem;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
     }
 
     .search-input::placeholder {
@@ -146,8 +151,38 @@ import { FormsModule } from '@angular/forms';
 
     .search-input:focus {
       outline: none;
+      background-color: var(--surface-card);
+      border-color: var(--border-strong);
+    }
+
+    .search-input:focus-visible {
+      outline: none;
       border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.6rem;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .search-clear-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-elevated);
+    }
+
+    .search-clear-btn svg {
+      width: 15px;
+      height: 15px;
     }
 
     .select-group {
@@ -157,36 +192,8 @@ import { FormsModule } from '@angular/forms';
       flex-wrap: wrap;
     }
 
-    .select-wrap {
-      flex: 0 1 auto;
-    }
-
-    .filter-select {
-      min-height: 44px;
-      padding: 0.55rem 2.2rem 0.55rem 1rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-card);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .filter-select:hover {
-      border-color: var(--border-strong);
-    }
-
-    .filter-select:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 12%, transparent);
-    }
-
-    .search-btn {
-      min-height: 44px;
-      padding-inline: 1.35rem;
+    .filter-select-control {
+      min-width: 175px;
     }
 
     .clear-link {
@@ -225,16 +232,9 @@ import { FormsModule } from '@angular/forms';
         width: 100%;
       }
 
-      .select-wrap {
+      .filter-select-control {
         flex: 1 1 160px;
-      }
-
-      .filter-select {
-        width: 100%;
-      }
-
-      .search-btn {
-        flex: 1 1 auto;
+        min-width: 0;
       }
     }
   `]
@@ -249,9 +249,18 @@ export class SermonFilterBarComponent {
   readonly hasActiveFilters = input(false);
 
   readonly searchTermChange = output<string>();
+  readonly searchCleared = output<void>();
   readonly speakerChange = output<string>();
   readonly bibleBookChange = output<string>();
   readonly submitted = output<void>();
   readonly cleared = output<void>();
   readonly tagCleared = output<void>();
+
+  protected readonly speakerOptions = computed(() =>
+    toSelectOptions(this.speakers(), 'Todos los predicadores')
+  );
+
+  protected readonly bibleBookOptions = computed(() =>
+    toSelectOptions(this.bibleBooks(), 'Todos los libros')
+  );
 }

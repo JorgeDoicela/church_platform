@@ -1245,6 +1245,12 @@ namespace ChurchPlatform.Infrastructure.Persistence.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("GalleryImagesJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("ImageAlt")
                         .IsRequired()
                         .HasMaxLength(240)

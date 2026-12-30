@@ -9,7 +9,7 @@
 }
 
 .drawer-panel {
-  width: min(680px, 100vw);
+  width: min(720px, 100vw);
   height: 100vh;
   background-color: var(--surface-card);
   border-left: 1px solid var(--border-subtle);
@@ -74,6 +74,39 @@
   font-size: 0.85rem;
 }
 
+.preview-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  color: var(--brand-white);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.preview-nav-prev {
+  left: var(--space-3);
+}
+
+.preview-nav-next {
+  right: var(--space-3);
+}
+
+.preview-counter {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--brand-white);
+  text-shadow: 0 1px 4px rgba(4, 16, 41, 0.7);
+}
+
 .preview-copy {
   padding: var(--space-4) var(--space-5);
   display: flex;
@@ -115,11 +148,93 @@
   color: var(--text-secondary);
 }
 
+.gallery-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
 .upload-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   flex-wrap: wrap;
+}
+
+.gallery-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.gallery-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gallery-row-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gallery-thumb {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-sidebar);
+  color: var(--text-muted-on-dark);
+  font-size: 0.7rem;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gallery-row.is-selected .gallery-thumb {
+  border-color: var(--accent-primary);
+}
+
+.gallery-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.gallery-row-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.gallery-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.icon-btn {
+  min-width: 32px;
+  padding-inline: 0.5rem;
 }
 
 .file-input-hidden {
@@ -137,7 +252,6 @@
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--text-secondary);
-  margin-left: 4px;
 }
 
 .textarea {

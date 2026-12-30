@@ -1,7 +1,8 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
@@ -87,13 +88,22 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
           <div class="catalog-controls">
             <div class="catalog-title-group">
               <span class="public-eyebrow">CATÁLOGO DE PREDICACIONES</span>
-              <h2 id="catalog-list-heading" class="catalog-heading">
-                @if (hasActiveFilters()) {
-                  Resultados de búsqueda
-                } @else {
-                  Todas las predicaciones
+              <div class="catalog-heading-row">
+                <h2 id="catalog-list-heading" class="catalog-heading">
+                  @if (hasActiveFilters()) {
+                    Resultados de búsqueda
+                  } @else {
+                    Todas las predicaciones
+                  }
+                </h2>
+                @if (hasLoadedOnce() && loading()) {
+                  <app-loader mode="inline" size="xs" tone="brand" label="Buscando..." />
+                } @else if (hasActiveFilters()) {
+                  <span class="catalog-result-count">
+                    {{ totalCount() }} {{ totalCount() === 1 ? 'predicación' : 'predicaciones' }}
+                  </span>
                 }
-              </h2>
+              </div>
             </div>
 
             @if (seriesList().length > 0) {
@@ -104,7 +114,7 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
                   [class.active]="!selectedSeries()"
                   (click)="selectSeries(null)">
                   <span>Todas</span>
-                  <span class="pill-count">{{ totalCount() }}</span>
+                  <span class="pill-count">{{ allSermonsCount() }}</span>
                 </button>
 
                 @for (s of seriesList(); track s.id) {
@@ -128,7 +138,8 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
               [speakers]="speakers()"
               [bibleBooks]="bibleBooks()"
               [hasActiveFilters]="hasActiveFilters()"
-              (searchTermChange)="searchTerm.set($event)"
+              (searchTermChange)="onSearchInput($event)"
+              (searchCleared)="clearSearch()"
               (speakerChange)="onSpeakerChange($event)"
               (bibleBookChange)="onBibleBookChange($event)"
               (submitted)="applyFilters()"
@@ -138,47 +149,49 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
 
           <app-error-banner [message]="error()" />
 
-          @if (loading()) {
-            <app-loader mode="block" size="md" label="Cargando sermones..." />
-          } @else if (sermons().length === 0) {
-            <app-empty-state
-              title="No encontramos sermones con esos criterios"
-              description="Prueba limpiando los filtros o explorando todas las series disponibles.">
-              @if (hasActiveFilters()) {
-                <button type="button" class="btn btn-primary btn-sm" (click)="clearFilters()">
-                  Mostrar todos los sermones
-                </button>
-              }
-            </app-empty-state>
-          } @else {
-            <div class="sermons-grid">
-              @for (sermon of sermons(); track sermon.id) {
-                <app-sermon-card [sermon]="sermon" />
-              }
-            </div>
+          <div class="catalog-results" [attr.aria-busy]="loading()">
+            @if (!hasLoadedOnce() && loading()) {
+              <app-loader mode="block" size="md" label="Cargando sermones..." />
+            } @else if (sermons().length === 0) {
+              <app-empty-state
+                title="No encontramos sermones con esos criterios"
+                description="Prueba limpiando los filtros o explorando todas las series disponibles.">
+                @if (hasActiveFilters()) {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="clearFilters()">
+                    Mostrar todos los sermones
+                  </button>
+                }
+              </app-empty-state>
+            } @else {
+              <div class="sermons-grid">
+                @for (sermon of sermons(); track sermon.id) {
+                  <app-sermon-card [sermon]="sermon" />
+                }
+              </div>
 
-            @if (totalPages() > 1) {
-              <nav class="pagination" aria-label="Paginación de sermones">
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  [disabled]="page() <= 1"
-                  (click)="goToPage(page() - 1)">
-                  Anterior
-                </button>
-                <span class="pagination-info text-muted">
-                  Página {{ page() }} de {{ totalPages() }}
-                </span>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  [disabled]="page() >= totalPages()"
-                  (click)="goToPage(page() + 1)">
-                  Siguiente
-                </button>
-              </nav>
+              @if (totalPages() > 1) {
+                <nav class="pagination" aria-label="Paginación de sermones">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="page() <= 1"
+                    (click)="goToPage(page() - 1)">
+                    Anterior
+                  </button>
+                  <span class="pagination-info text-muted">
+                    Página {{ page() }} de {{ totalPages() }}
+                  </span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="page() >= totalPages()"
+                    (click)="goToPage(page() + 1)">
+                    Siguiente
+                  </button>
+                </nav>
+              }
             }
-          }
+          </div>
         </div>
       </section>
     </main>
@@ -273,6 +286,13 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       gap: var(--space-2);
     }
 
+    .catalog-heading-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
     .catalog-heading {
       margin: 0;
       font-family: var(--font-heading);
@@ -281,6 +301,11 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       line-height: var(--leading-heading);
       letter-spacing: var(--tracking-heading);
       color: var(--text-heading);
+    }
+
+    .catalog-result-count {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
     }
 
     .series-strip {
@@ -321,6 +346,13 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       opacity: 0.72;
     }
 
+    .catalog-results {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
     .sermons-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -340,13 +372,27 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
     }
 
     @media (max-width: 1024px) {
-      .sermons-grid {
+      .catalog-results {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .sermons-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 640px) {
-      .sermons-grid {
+      .catalog-results {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .sermons-grid {
         grid-template-columns: 1fr;
         gap: var(--space-6);
       }
@@ -358,6 +404,7 @@ export class SermonsCatalogPageComponent implements OnInit {
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
@@ -375,6 +422,7 @@ export class SermonsCatalogPageComponent implements OnInit {
   );
 
   protected readonly loading = signal(true);
+  protected readonly hasLoadedOnce = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly sermons = signal<readonly PublicSermonSummary[]>([]);
   protected readonly showcaseSermons = signal<readonly PublicSermonSummary[]>([]);
@@ -382,6 +430,7 @@ export class SermonsCatalogPageComponent implements OnInit {
   protected readonly speakers = signal<readonly string[]>([]);
   protected readonly bibleBooks = signal<readonly string[]>([]);
   protected readonly totalCount = signal(0);
+  protected readonly unfilteredTotalCount = signal<number | null>(null);
   protected readonly page = signal(1);
   protected readonly pageSize = 12;
 
@@ -390,9 +439,11 @@ export class SermonsCatalogPageComponent implements OnInit {
   protected readonly selectedBibleBook = signal('');
   protected readonly selectedTag = signal<string | null>(null);
   protected readonly searchTerm = signal('');
+  protected readonly appliedSearch = signal('');
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly catalogTrigger$ = new Subject<void>();
+  private readonly searchInput$ = new Subject<string>();
 
   protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize)));
   protected readonly hasActiveFilters = computed(
@@ -401,8 +452,9 @@ export class SermonsCatalogPageComponent implements OnInit {
       Boolean(this.selectedSpeaker()) ||
       Boolean(this.selectedBibleBook()) ||
       Boolean(this.selectedTag()) ||
-      Boolean(this.searchTerm().trim())
+      Boolean(this.appliedSearch())
   );
+  protected readonly allSermonsCount = computed(() => this.unfilteredTotalCount() ?? this.totalCount());
 
   ngOnInit(): void {
     this.publicBroadcastActive
@@ -411,6 +463,22 @@ export class SermonsCatalogPageComponent implements OnInit {
       .subscribe({
         next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
         error: () => this.hasLiveNow.set(false)
+      });
+
+    this.searchInput$
+      .pipe(
+        debounceTime(280),
+        map((value) => value.trim()),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((term) => {
+        if (term === this.appliedSearch()) {
+          return;
+        }
+        this.appliedSearch.set(term);
+        this.page.set(1);
+        this.syncQueryAndLoad();
       });
 
     this.catalogTrigger$
@@ -424,7 +492,7 @@ export class SermonsCatalogPageComponent implements OnInit {
               speaker: this.selectedSpeaker() || null,
               bibleBook: this.selectedBibleBook() || null,
               tag: this.selectedTag(),
-              search: this.searchTerm().trim() || null,
+              search: this.appliedSearch() || null,
               page: this.page(),
               pageSize: this.pageSize
             })
@@ -444,9 +512,13 @@ export class SermonsCatalogPageComponent implements OnInit {
         }
         this.sermons.set(res.items);
         this.totalCount.set(res.totalCount);
+        if (!this.hasActiveFilters()) {
+          this.unfilteredTotalCount.set(res.totalCount);
+        }
         this.seriesList.set(res.series);
         this.speakers.set(res.speakers);
         this.bibleBooks.set(res.bibleBooks);
+        this.hasLoadedOnce.set(true);
         this.loading.set(false);
       });
 
@@ -457,7 +529,7 @@ export class SermonsCatalogPageComponent implements OnInit {
         const nextSpeaker = qp.get('speaker') ?? '';
         const nextBibleBook = qp.get('bibleBook') ?? '';
         const nextTag = qp.get('tag');
-        const nextSearch = qp.get('search') ?? '';
+        const nextSearch = (qp.get('search') ?? '').trim();
         const parsedPage = Number(qp.get('page') ?? '1');
         const nextPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
@@ -466,7 +538,7 @@ export class SermonsCatalogPageComponent implements OnInit {
           this.selectedSpeaker() !== nextSpeaker ||
           this.selectedBibleBook() !== nextBibleBook ||
           this.selectedTag() !== nextTag ||
-          this.searchTerm() !== nextSearch ||
+          this.appliedSearch() !== nextSearch ||
           this.page() !== nextPage;
 
         if (!changed && !this.loading()) {
@@ -478,6 +550,7 @@ export class SermonsCatalogPageComponent implements OnInit {
         this.selectedBibleBook.set(nextBibleBook);
         this.selectedTag.set(nextTag);
         this.searchTerm.set(nextSearch);
+        this.appliedSearch.set(nextSearch);
         this.page.set(nextPage);
         this.loadCatalog();
       });
@@ -539,7 +612,24 @@ export class SermonsCatalogPageComponent implements OnInit {
     this.syncQueryAndLoad();
   }
 
+  protected onSearchInput(value: string): void {
+    this.searchTerm.set(value);
+    this.searchInput$.next(value);
+  }
+
+  protected clearSearch(): void {
+    this.searchTerm.set('');
+    this.searchInput$.next('');
+    if (this.appliedSearch()) {
+      this.appliedSearch.set('');
+      this.page.set(1);
+      this.syncQueryAndLoad();
+    }
+  }
+
   protected applyFilters(): void {
+    const nextSearch = this.searchTerm().trim();
+    this.appliedSearch.set(nextSearch);
     this.page.set(1);
     this.syncQueryAndLoad();
   }
@@ -550,6 +640,8 @@ export class SermonsCatalogPageComponent implements OnInit {
     this.selectedBibleBook.set('');
     this.selectedTag.set(null);
     this.searchTerm.set('');
+    this.appliedSearch.set('');
+    this.searchInput$.next('');
     this.page.set(1);
     this.syncQueryAndLoad();
   }
@@ -569,18 +661,18 @@ export class SermonsCatalogPageComponent implements OnInit {
   }
 
   private syncQueryAndLoad(): void {
-    void this.router.navigate([], {
+    const urlTree = this.router.createUrlTree([], {
       relativeTo: this.route,
       queryParams: {
         series: this.selectedSeries() || null,
         speaker: this.selectedSpeaker() || null,
         bibleBook: this.selectedBibleBook() || null,
         tag: this.selectedTag() || null,
-        search: this.searchTerm().trim() || null,
+        search: this.appliedSearch() || null,
         page: this.page() > 1 ? this.page() : null
-      },
-      replaceUrl: true
+      }
     });
+    this.location.replaceState(this.router.serializeUrl(urlTree));
     this.loadCatalog();
   }
 

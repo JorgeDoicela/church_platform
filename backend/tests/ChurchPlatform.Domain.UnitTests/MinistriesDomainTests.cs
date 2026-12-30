@@ -107,4 +107,51 @@ public sealed class MinistriesDomainTests
             imageUrl: "/images/uploads/ministries/test.webp"));
         Assert.Equal("Ministries.ScheduleHintRequired", scheduleEx.Code);
     }
+
+    [Fact]
+    public void Create_WithMultipleGalleryImages_SyncsPrimaryCoverAndPreservesOrder()
+    {
+        MinistryGalleryImage[] gallery =
+        [
+            new("/images/uploads/ministries/2026/12/foto-1.webp", "Primera foto", "center top"),
+            new("/images/uploads/ministries/2026/12/foto-2.webp", "", ""),
+            new("/images/uploads/ministries/2026/12/foto-3.webp", "Tercera foto", "center bottom")
+        ];
+
+        var entity = ChurchMinistry.Create(
+            ministryId: MinistryId,
+            name: "Ministerio de Jóvenes",
+            slug: "ministerio-de-jovenes",
+            scheduleHint: "Sábados · 3:00 PM",
+            description: "Encuentros juveniles.",
+            imageUrl: "/images/ignored.webp",
+            galleryImages: gallery);
+
+        var stored = entity.GetGalleryImages();
+        Assert.Equal(3, stored.Count);
+        Assert.Equal("/images/uploads/ministries/2026/12/foto-1.webp", entity.ImageUrl);
+        Assert.Equal("Primera foto", entity.ImageAlt);
+        Assert.Equal("center top", entity.ImagePosition);
+        Assert.Equal("Ministerio de Jóvenes", stored[1].ImageAlt);
+        Assert.Equal(ChurchMinistry.DefaultImagePosition, stored[1].ImagePosition);
+    }
+
+    [Fact]
+    public void Create_WithMoreThanMaxGalleryImages_ThrowsDomainException()
+    {
+        var tooMany = Enumerable.Range(1, ChurchMinistry.MaxGalleryImages + 1)
+            .Select(i => new MinistryGalleryImage($"/images/uploads/ministries/foto-{i}.webp", $"Foto {i}", "center center"))
+            .ToList();
+
+        var ex = Assert.Throws<DomainException>(() => ChurchMinistry.Create(
+            ministryId: MinistryId,
+            name: "Ministerio",
+            slug: "ministerio",
+            scheduleHint: "Domingos",
+            description: "Descripción.",
+            imageUrl: "/images/uploads/ministries/foto-1.webp",
+            galleryImages: tooMany));
+
+        Assert.Equal("Ministries.TooManyGalleryImages", ex.Code);
+    }
 }

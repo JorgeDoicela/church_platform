@@ -1,6 +1,12 @@
+using System.Text.Json;
 using ChurchPlatform.Domain.Common;
 
 namespace ChurchPlatform.Domain.Ministries;
+
+public sealed record MinistryGalleryImage(
+    string ImageUrl,
+    string ImageAlt,
+    string ImagePosition);
 
 public sealed class ChurchMinistry : AuditableEntity
 {
@@ -11,7 +17,13 @@ public sealed class ChurchMinistry : AuditableEntity
     public const int MaxImageUrlLength = 1000;
     public const int MaxImageAltLength = 240;
     public const int MaxImagePositionLength = 40;
+    public const int MaxGalleryImages = 8;
     public const string DefaultImagePosition = "center center";
+
+    private static readonly JsonSerializerOptions GalleryJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
 
     public Guid MinistryId { get; private set; }
     public string Name { get; private set; } = string.Empty;
@@ -21,6 +33,7 @@ public sealed class ChurchMinistry : AuditableEntity
     public string ImageUrl { get; private set; } = string.Empty;
     public string ImageAlt { get; private set; } = string.Empty;
     public string ImagePosition { get; private set; } = DefaultImagePosition;
+    public string GalleryImagesJson { get; private set; } = "[]";
     public bool IsActive { get; private set; } = true;
     public int DisplayOrder { get; private set; }
 
@@ -36,7 +49,8 @@ public sealed class ChurchMinistry : AuditableEntity
         string? imageAlt = null,
         string? imagePosition = null,
         bool isActive = true,
-        int displayOrder = 0)
+        int displayOrder = 0,
+        IReadOnlyList<MinistryGalleryImage>? galleryImages = null)
     {
         if (ministryId == Guid.Empty)
         {
@@ -57,7 +71,8 @@ public sealed class ChurchMinistry : AuditableEntity
             imageUrl,
             imageAlt,
             imagePosition,
-            displayOrder);
+            displayOrder,
+            galleryImages);
 
         return entity;
     }
@@ -71,7 +86,8 @@ public sealed class ChurchMinistry : AuditableEntity
         string? imageAlt,
         string? imagePosition,
         bool isActive,
-        int displayOrder)
+        int displayOrder,
+        IReadOnlyList<MinistryGalleryImage>? galleryImages = null)
     {
         ApplyDetails(
             name,
@@ -81,7 +97,8 @@ public sealed class ChurchMinistry : AuditableEntity
             imageUrl,
             imageAlt,
             imagePosition,
-            displayOrder);
+            displayOrder,
+            galleryImages);
 
         IsActive = isActive;
     }
@@ -100,6 +117,29 @@ public sealed class ChurchMinistry : AuditableEntity
         DisplayOrder = displayOrder;
     }
 
+    public IReadOnlyList<MinistryGalleryImage> GetGalleryImages()
+    {
+        if (!string.IsNullOrWhiteSpace(GalleryImagesJson) && GalleryImagesJson != "[]")
+        {
+            try
+            {
+                var parsed = JsonSerializer.Deserialize<List<MinistryGalleryImage>>(GalleryImagesJson, GalleryJsonOptions);
+                if (parsed is { Count: > 0 })
+                {
+                    return parsed;
+                }
+            }
+            catch (JsonException)
+            {
+                // Fallback to primary cover image if stored JSON is corrupted
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(ImageUrl)
+            ? []
+            : [new MinistryGalleryImage(ImageUrl, string.IsNullOrWhiteSpace(ImageAlt) ? Name : ImageAlt, ImagePosition)];
+    }
+
     private void ApplyDetails(
         string name,
         string slug,
@@ -108,7 +148,8 @@ public sealed class ChurchMinistry : AuditableEntity
         string imageUrl,
         string? imageAlt,
         string? imagePosition,
-        int displayOrder)
+        int displayOrder,
+        IReadOnlyList<MinistryGalleryImage>? galleryImages)
     {
         var cleanName = (name ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(cleanName))
@@ -154,37 +195,70 @@ public sealed class ChurchMinistry : AuditableEntity
             throw new DomainException("Ministries.DescriptionTooLong", $"La descripción no puede superar los {MaxDescriptionLength} caracteres.");
         }
 
-        var cleanImageUrl = ValidateImageUrl(imageUrl);
-
-        var cleanImageAlt = string.IsNullOrWhiteSpace(imageAlt)
-            ? cleanName
-            : imageAlt.Trim();
-        if (cleanImageAlt.Length > MaxImageAltLength)
-        {
-            throw new DomainException("Ministries.ImageAltTooLong", $"El texto alternativo de la imagen no puede superar los {MaxImageAltLength} caracteres.");
-        }
-
-        var cleanImagePosition = string.IsNullOrWhiteSpace(imagePosition)
-            ? DefaultImagePosition
-            : imagePosition.Trim();
-        if (cleanImagePosition.Length > MaxImagePositionLength)
-        {
-            throw new DomainException("Ministries.ImagePositionTooLong", $"La posición de encuadre no puede superar los {MaxImagePositionLength} caracteres.");
-        }
-
         if (displayOrder < 0)
         {
             throw new DomainException("Ministries.InvalidDisplayOrder", "El orden de visualización no puede ser negativo.");
         }
 
+        List<MinistryGalleryImage> normalizedGallery;
+        if (galleryImages is { Count: > 0 })
+        {
+            if (galleryImages.Count > MaxGalleryImages)
+            {
+                throw new DomainException(
+                    "Ministries.TooManyGalleryImages",
+                    $"Cada ministerio puede tener como máximo {MaxGalleryImages} imágenes.");
+            }
+
+            normalizedGallery = new List<MinistryGalleryImage>(galleryImages.Count);
+            foreach (var item in galleryImages)
+            {
+                normalizedGallery.Add(NormalizeGalleryImage(item.ImageUrl, item.ImageAlt, item.ImagePosition, cleanName));
+            }
+        }
+        else
+        {
+            normalizedGallery = [NormalizeGalleryImage(imageUrl, imageAlt, imagePosition, cleanName)];
+        }
+
+        var primary = normalizedGallery[0];
+
         Name = cleanName;
         Slug = cleanSlug;
         ScheduleHint = cleanScheduleHint;
         Description = cleanDescription;
-        ImageUrl = cleanImageUrl;
-        ImageAlt = cleanImageAlt;
-        ImagePosition = cleanImagePosition;
+        ImageUrl = primary.ImageUrl;
+        ImageAlt = primary.ImageAlt;
+        ImagePosition = primary.ImagePosition;
+        GalleryImagesJson = JsonSerializer.Serialize(normalizedGallery, GalleryJsonOptions);
         DisplayOrder = displayOrder;
+    }
+
+    private static MinistryGalleryImage NormalizeGalleryImage(
+        string? imageUrl,
+        string? imageAlt,
+        string? imagePosition,
+        string fallbackAlt)
+    {
+        var cleanUrl = ValidateImageUrl(imageUrl);
+
+        var cleanAlt = string.IsNullOrWhiteSpace(imageAlt)
+            ? fallbackAlt
+            : imageAlt.Trim();
+        if (cleanAlt.Length > MaxImageAltLength)
+        {
+            throw new DomainException("Ministries.ImageAltTooLong", $"El texto alternativo de la imagen no puede superar los {MaxImageAltLength} caracteres.");
+        }
+
+        var cleanPosition = string.IsNullOrWhiteSpace(imagePosition)
+            ? DefaultImagePosition
+            : imagePosition.Trim();
+        if (cleanPosition.Length > MaxImagePositionLength)
+        {
+            throw new DomainException("Ministries.ImagePositionTooLong", $"La posición de encuadre no puede superar los {MaxImagePositionLength} caracteres.");
+        }
+
+        return new MinistryGalleryImage(cleanUrl, cleanAlt, cleanPosition);
     }
 
     private static string ValidateImageUrl(string? imageUrl)

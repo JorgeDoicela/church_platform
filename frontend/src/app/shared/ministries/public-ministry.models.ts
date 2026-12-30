@@ -1,3 +1,9 @@
+export interface MinistryGalleryImage {
+  readonly imageUrl: string;
+  readonly imageAlt?: string;
+  readonly imagePosition?: string;
+}
+
 export interface PublicChurchMinistry {
   readonly id: string;
   readonly name: string;
@@ -7,5 +13,6 @@ export interface PublicChurchMinistry {
   readonly imageUrl: string;
   readonly imageAlt: string;
   readonly imagePosition: string;
+  readonly galleryImages?: readonly MinistryGalleryImage[];
   readonly displayOrder: number;
 }

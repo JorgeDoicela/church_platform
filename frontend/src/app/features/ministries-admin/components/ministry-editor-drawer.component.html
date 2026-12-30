@@ -24,13 +24,37 @@
       <form class="form-stack" (ngSubmit)="submit()">
         <div class="preview-card" aria-label="Vista previa en Conócenos">
           <div class="preview-poster">
-            @if (imageUrl()) {
-              <img
-                [src]="imageUrl()"
-                [alt]="imageAlt() || name() || 'Portada del ministerio'"
-                [style.object-position]="imagePosition()" />
+            @if (activePreviewImage(); as preview) {
+              @if (preview.imageUrl) {
+                <img
+                  [src]="preview.imageUrl"
+                  [alt]="preview.imageAlt || name() || 'Portada del ministerio'"
+                  [style.object-position]="preview.imagePosition || 'center center'" />
+              } @else {
+                <span class="preview-empty">Sin imagen asignada</span>
+              }
             } @else {
-              <span class="preview-empty">Sin imagen de portada</span>
+              <span class="preview-empty">Sin imágenes en la galería</span>
+            }
+
+            @if (galleryImages().length > 1) {
+              <button
+                type="button"
+                class="preview-nav preview-nav-prev surface-glass-dark"
+                aria-label="Imagen anterior en vista previa"
+                (click)="stepPreview(-1)">
+                &lsaquo;
+              </button>
+              <button
+                type="button"
+                class="preview-nav preview-nav-next surface-glass-dark"
+                aria-label="Siguiente imagen en vista previa"
+                (click)="stepPreview(1)">
+                &rsaquo;
+              </button>
+              <span class="preview-counter font-heading">
+                {{ previewIndex() + 1 }} / {{ galleryImages().length }}
+              </span>
             }
           </div>
           <div class="preview-copy">
@@ -93,70 +117,146 @@
         </div>
 
         <div class="field">
-          <label for="ministry-image-url">Imagen de portada *</label>
+          <div class="gallery-header">
+            <label for="ministry-gallery-add">
+              Galería de imágenes WebP ({{ galleryImages().length }}/{{ maxGalleryImages }}) *
+            </label>
+            <span class="field-hint">La primera imagen es la portada principal</span>
+          </div>
+
           <div class="upload-row">
             <input
-              #coverInput
-              id="ministry-cover-file"
+              #multiCoverInput
+              id="ministry-gallery-add"
               type="file"
               class="file-input-hidden"
               accept="image/png,image/jpeg,image/webp"
-              (change)="onCoverFileSelected($event)" />
+              multiple
+              (change)="onAddFilesSelected($event)" />
             <button
               type="button"
               class="btn btn-secondary btn-sm"
-              [disabled]="uploadingCover() || saving()"
-              (click)="coverInput.click()">
+              [disabled]="uploadingCover() || saving() || !canAddMoreImages()"
+              (click)="multiCoverInput.click()">
               @if (uploadingCover()) {
                 <app-loader mode="inline" size="xs" tone="inherit" />
                 Convirtiendo a WebP...
               } @else {
-                Subir imagen (WebP automático)
+                Subir imagen(es) (WebP automático)
               }
             </button>
-            <span class="field-hint">PNG, JPG o WebP hasta 10 MB</span>
-          </div>
-          <input
-            id="ministry-image-url"
-            name="imageUrl"
-            type="text"
-            class="input"
-            maxlength="1000"
-            required
-            placeholder="/images/uploads/ministries/... o https://..."
-            [ngModel]="imageUrl()"
-            (ngModelChange)="imageUrl.set($event)" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="ministry-image-alt">
-              Texto alternativo (accesibilidad)
-              <span class="field-hint">(opcional)</span>
-            </label>
-            <input
-              id="ministry-image-alt"
-              name="imageAlt"
-              type="text"
-              class="input"
-              maxlength="240"
-              placeholder="Descripción breve de la fotografía"
-              [ngModel]="imageAlt()"
-              (ngModelChange)="imageAlt.set($event)" />
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="uploadingCover() || saving() || !canAddMoreImages()"
+              (click)="addManualImageSlot()">
+              Añadir por URL
+            </button>
+            <span class="field-hint">PNG, JPG o WebP hasta 10 MB c/u</span>
           </div>
 
-          <div class="field">
-            <label for="ministry-image-position">Encuadre de imagen</label>
-            <select
-              id="ministry-image-position"
-              name="imagePosition"
-              class="input"
-              [ngModel]="imagePosition()"
-              (ngModelChange)="imagePosition.set($event)">
-              @for (pos of imagePositionOptions; track pos.value) {
-                <option [value]="pos.value">{{ pos.label }}</option>
-              }
-            </select>
+          <div class="gallery-list">
+            @for (img of galleryImages(); track $index; let idx = $index; let last = $last) {
+              <div class="gallery-row" [class.is-selected]="idx === previewIndex()">
+                <div class="gallery-row-top">
+                  <button
+                    type="button"
+                    class="gallery-thumb"
+                    [attr.aria-label]="'Previsualizar foto ' + (idx + 1)"
+                    (click)="setPreview(idx)">
+                    @if (img.imageUrl) {
+                      <img
+                        [src]="img.imageUrl"
+                        [alt]="img.imageAlt || name() || 'Foto ' + (idx + 1)"
+                        [style.object-position]="img.imagePosition || 'center center'" />
+                    } @else {
+                      <span>Sin foto</span>
+                    }
+                  </button>
+
+                  <div class="gallery-row-meta">
+                    <span class="gallery-row-title font-heading">
+                      {{ idx === 0 ? 'Imagen #1 · Portada' : 'Imagen #' + (idx + 1) }}
+                    </span>
+                    <div class="gallery-row-actions">
+                      <input
+                        #replaceInput
+                        type="file"
+                        class="file-input-hidden"
+                        accept="image/png,image/jpeg,image/webp"
+                        (change)="onReplaceFileSelected(idx, $event)" />
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="uploadingCover() || saving()"
+                        (click)="replaceInput.click()">
+                        Reemplazar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm icon-btn"
+                        [disabled]="idx === 0 || saving()"
+                        aria-label="Subir orden de imagen"
+                        title="Subir"
+                        (click)="moveGalleryItem(idx, 'up')">
+                        &uarr;
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm icon-btn"
+                        [disabled]="last || saving()"
+                        aria-label="Bajar orden de imagen"
+                        title="Bajar"
+                        (click)="moveGalleryItem(idx, 'down')">
+                        &darr;
+                      </button>
+                      @if (galleryImages().length > 1) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger-subtle"
+                          [disabled]="saving()"
+                          (click)="removeGalleryItem(idx)">
+                          Quitar
+                        </button>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <input
+                  type="text"
+                  class="input"
+                  [name]="'galleryUrl-' + idx"
+                  [attr.aria-label]="'URL de imagen ' + (idx + 1)"
+                  maxlength="1000"
+                  placeholder="/images/uploads/ministries/... o https://..."
+                  [ngModel]="img.imageUrl"
+                  (ngModelChange)="updateGalleryItem(idx, { imageUrl: $event })" />
+
+                <div class="grid-2">
+                  <input
+                    type="text"
+                    class="input"
+                    [name]="'galleryAlt-' + idx"
+                    [attr.aria-label]="'Texto alternativo de imagen ' + (idx + 1)"
+                    maxlength="240"
+                    placeholder="Texto alternativo (opcional)"
+                    [ngModel]="img.imageAlt ?? ''"
+                    (ngModelChange)="updateGalleryItem(idx, { imageAlt: $event })" />
+
+                  <select
+                    class="input"
+                    [name]="'galleryPos-' + idx"
+                    [attr.aria-label]="'Encuadre de imagen ' + (idx + 1)"
+                    [ngModel]="img.imagePosition || 'center center'"
+                    (ngModelChange)="updateGalleryItem(idx, { imagePosition: $event })">
+                    @for (pos of imagePositionOptions; track pos.value) {
+                      <option [value]="pos.value">{{ pos.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            }
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ChurchMinistryAdmin } from '../models/ministries-admin.models';
 
 @Component({
@@ -33,6 +33,8 @@ import { ChurchMinistryAdmin } from '../models/ministries-admin.models';
 
           <div class="row-meta">
             <span>Orden #{{ ministry().displayOrder }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ photoCountLabel() }}</span>
             <span aria-hidden="true">&middot;</span>
             <span>Encuadre: {{ ministry().imagePosition }}</span>
           </div>
@@ -248,4 +250,9 @@ export class MinistryAdminRowComponent {
   readonly moveUp = output<ChurchMinistryAdmin>();
   readonly moveDown = output<ChurchMinistryAdmin>();
   readonly deleteRequested = output<ChurchMinistryAdmin>();
+
+  protected readonly photoCountLabel = computed(() => {
+    const count = Math.max(1, this.ministry().galleryImages?.length ?? 0);
+    return count === 1 ? '1 foto' : `${count} fotos`;
+  });
 }

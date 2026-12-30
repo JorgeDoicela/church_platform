@@ -52,3 +52,4 @@ yarn-error.log*
 # Almacenamiento local temporal de medios
 tmp/
 media-temp/
+frontend/public/images/uploads/.tmp/

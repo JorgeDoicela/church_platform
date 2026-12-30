@@ -329,7 +329,7 @@ Configurado en [MinistriesConfigurations.cs](../../backend/src/ChurchPlatform.In
 
 | Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
 | :--- | :--- | :--- | :--- |
-| `ministries.church_ministries` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Catálogo público de ministerios y espacios semanales (`Name`, `ScheduleHint`, `Description`, `ImageUrl` WebP, `ImageAlt`, `ImagePosition`, `IsActive`, `DisplayOrder`, `AuditableEntity`) |
+| `ministries.church_ministries` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Catálogo público de ministerios y espacios semanales (`Name`, `ScheduleHint`, `Description`, `ImageUrl` WebP, `ImageAlt`, `ImagePosition`, `GalleryImagesJson` en `jsonb` hasta 8 imágenes, `IsActive`, `DisplayOrder`, `AuditableEntity`) |
 
 ### 2.8 Schema `donations`
 
@@ -378,6 +378,7 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 18 | `20261229024500_ExpandPublicSearchIndexes` | Expansión de índices de búsqueda global (`unaccent` / `pg_trgm`) sobre eventos y horarios públicos. |
 | 19 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
 | 20 | `20261230194409_AddChurchMinistriesCatalog` | Schema `ministries` con tabla `church_ministries` e índices para consulta pública y administración por ministerio. |
+| 21 | `20261230195917_AddChurchMinistryGalleryImages` | Columna `GalleryImagesJson` (`jsonb`, default `'[]'::jsonb`) en `ministries.church_ministries` para soportar múltiples imágenes WebP (hasta 8) por ministerio. |
 
 ### Comandos de Generación y Aplicación
 
