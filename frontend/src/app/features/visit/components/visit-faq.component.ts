@@ -9,9 +9,9 @@ import { VisitFaqItem } from '../models/visit.models';
     <div class="faq-layout">
       <div class="faq-intro">
         <span class="public-eyebrow">PREGUNTAS FRECUENTES</span>
-        <h2 id="visit-faq-heading" class="public-heading faq-heading">Dudas antes de tu visita</h2>
+        <h2 id="visit-faq-heading" class="public-heading faq-heading">Antes de congregarte con nosotros</h2>
         <p class="faq-subtitle">
-          Respuestas claras para que puedas planificar tu llegada con total tranquilidad.
+          Información práctica sobre nuestras reuniones, la predicación y la vida de la iglesia local.
         </p>
       </div>
 

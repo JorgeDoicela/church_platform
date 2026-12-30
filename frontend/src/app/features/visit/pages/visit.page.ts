@@ -129,10 +129,10 @@ import {
       <section class="public-section public-section-tinted" aria-labelledby="first-visit-heading">
         <div class="public-container stack-lg">
           <div class="public-section-header">
-            <span class="public-eyebrow">TU PRIMERA VISITA</span>
-            <h2 id="first-visit-heading" class="public-heading">Qué esperar al llegar</h2>
+            <span class="public-eyebrow">EL CULTO AL SEÑOR</span>
+            <h2 id="first-visit-heading" class="public-heading">Qué esperar en nuestras reuniones</h2>
             <p class="public-subtitle">
-              Queremos que te sientas en casa desde el primer momento.
+              Nos congregamos con reverencia para adorar a Dios en espíritu y en verdad, y ser edificados por Su Palabra.
             </p>
           </div>
 

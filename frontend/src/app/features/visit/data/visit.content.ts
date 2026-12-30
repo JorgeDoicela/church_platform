@@ -101,50 +101,50 @@ export const VISIT_PAGE_CONTENT: VisitPageContent = {
   ],
   firstVisitHighlights: [
     {
-      id: 'fv-time',
-      icon: 'clock',
-      title: 'Duración aproximada',
-      description: 'Nuestros servicios dominicales duran alrededor de 2 horas, combinando alabanza bíblica, lectura y predicación expositiva.'
+      id: 'fv-bible',
+      icon: 'shield',
+      title: 'Predicación expositiva de las Escrituras',
+      description: 'La Palabra de Dios ocupa el lugar central en cada reunión. Proclamamos el consejo de Dios pasaje por pasaje, llamando a la fe en Cristo y a la obediencia (2 Timoteo 4:2).'
     },
     {
-      id: 'fv-welcome',
-      icon: 'heart',
-      title: 'Ven tal como estás',
-      description: 'No existe un código de vestimenta estricto. Encontrarás personas con ropa casual y formal adorando juntas con sencillez.'
+      id: 'fv-time',
+      icon: 'clock',
+      title: 'Adoración reverente y centrada en Cristo',
+      description: 'Nuestros cultos dominicales duran aproximadamente dos horas e incluyen lectura pública de las Escrituras, oración congregacional, cánticos bíblicos y predicación.'
     },
     {
       id: 'fv-family',
       icon: 'users',
-      title: 'Ambiente para toda la familia',
-      description: 'Las familias, jóvenes y niños son bienvenidos en cada reunión. Nuestro equipo de recepción te ayudará a ubicarte cómodamente.'
+      title: 'Comunión en el Cuerpo de Cristo',
+      description: 'Recibimos con amor fraternal a familias, jóvenes, niños y visitantes, buscando edificarnos mutuamente en la doctrina de los apóstoles y la oración (Hechos 2:42).'
     },
     {
-      id: 'fv-bible',
-      icon: 'shield',
-      title: 'Enseñanza centrada en la Biblia',
-      description: 'Si no tienes una Biblia a mano, puedes seguir la lectura desde tu celular o pedirnos una copia prestada al llegar.'
+      id: 'fv-welcome',
+      icon: 'heart',
+      title: 'Un corazón dispuesto ante Dios',
+      description: 'El Señor mira el corazón y no las apariencias (1 Samuel 16:7). Te animamos a venir con modestia, reverencia y disposición para escuchar Su Palabra; si no tienes Biblia, te facilitaremos una.'
     }
   ],
   faqs: [
     {
       id: 'faq-register',
-      question: '¿Necesito registrarme antes de asistir a una reunión?',
-      answer: 'No necesitas registro previo ni entrada. Puedes llegar directamente a cualquiera de nuestras reuniones presenciales o acompañarnos en las reuniones por Zoom según los horarios semanales publicados arriba.'
+      question: '¿Debo registrarme o cumplir algún requisito para asistir?',
+      answer: 'Ninguno. Todas nuestras reuniones son abiertas para todo aquel que desee escuchar el Evangelio y adorar al Señor. Puedes acompañarnos directamente en cualquiera de los horarios publicados.'
     },
     {
-      id: 'faq-early',
-      question: '¿Con cuánta anticipación recomiendan llegar?',
-      answer: 'Te sugerimos llegar entre 10 y 15 minutos antes del inicio para estacionar o ingresar con tranquilidad y saludar al equipo de bienvenida.'
+      id: 'faq-service',
+      question: '¿Cómo se desarrolla un culto dominical?',
+      answer: 'Nos reunimos con orden y reverencia alrededor de los medios de gracia establecidos en las Escrituras: oración congregacional, lectura bíblica, alabanza centrada en Dios y predicación expositiva.'
+    },
+    {
+      id: 'faq-bible',
+      question: '¿Debo llevar mi propia Biblia?',
+      answer: 'Te animamos a traer tu Biblia para seguir la lectura y examinar cada enseñanza a la luz de las Escrituras. Si aún no tienes una, con gusto te prestaremos un ejemplar al llegar.'
     },
     {
       id: 'faq-online',
-      question: '¿Qué pasa si un domingo no puedo asistir presencialmente?',
-      answer: 'Puedes acompañarnos en directo desde nuestra sección En vivo (/envivo) o escuchar la predicación posteriormente en la Biblioteca de Sermones (/sermones).'
-    },
-    {
-      id: 'faq-diff',
-      question: '¿Cuál es la diferencia entre los dos servicios dominicales?',
-      answer: 'Ambos servicios comparten la misma enseñanza bíblica expositiva y estructura de adoración; ofrecemos dos horarios para que cada familia elija el que mejor se adapte a su domingo.'
+      question: '¿Qué hago si por enfermedad o distancia no puedo asistir presencialmente?',
+      answer: 'Aunque la comunión presencial de la iglesia es irremplazable (Hebreos 10:25), transmitimos nuestros cultos en la sección En vivo y conservamos las predicaciones en la Biblioteca de Sermones para quienes no pueden congregarse.'
     }
   ]
 };
