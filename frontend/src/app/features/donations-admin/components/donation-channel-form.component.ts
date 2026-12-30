@@ -70,7 +70,7 @@ import {
 
       <div class="grid-3">
         <div class="field">
-          <label for="ch-number">Número de cuenta / llave (opcional si subes QR)</label>
+          <label for="ch-number">Número de cuenta (opcional si subes QR)</label>
           <input id="ch-number" class="input mono" name="accountNumber" maxlength="80"
             placeholder="Dejar vacío para modo solo QR"
             [ngModel]="accountNumber()" (ngModelChange)="accountNumber.set($event)" />
@@ -84,7 +84,7 @@ import {
         </div>
 
         <div class="field">
-          <label for="ch-doc">RUC / Documento (opcional)</label>
+          <label for="ch-doc">RUC / Cédula (opcional)</label>
           <input id="ch-doc" class="input mono" name="accountHolderDocument" maxlength="60"
             placeholder="Publicar solo RUC jurídico"
             [ngModel]="accountHolderDocument()" (ngModelChange)="accountHolderDocument.set($event)" />

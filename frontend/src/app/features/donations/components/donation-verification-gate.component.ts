@@ -47,16 +47,7 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
   imports: [LoaderComponent, ErrorBannerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="gate-card" aria-labelledby="gate-heading">
-      <div class="gate-copy">
-        <span class="public-eyebrow">VERIFICACIÓN DE SEGURIDAD</span>
-        <h3 id="gate-heading" class="gate-title">Ver código QR y datos de donación</h3>
-        <p class="gate-description">
-          Para proteger los canales oficiales de la iglesia frente a sistemas automatizados, completa esta breve
-          verificación antes de mostrar el código QR.
-        </p>
-      </div>
-
+    <div class="gate-block" role="region" aria-label="Verificación para mostrar canales de donación">
       @if (!siteKey()) {
         <app-error-banner
           message="La verificación de seguridad aún no está configurada en el servidor. Intenta nuevamente más tarde." />
@@ -86,7 +77,7 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
               <app-loader size="xs" tone="inherit" />
               <span>Verificando...</span>
             } @else {
-              <span>Ver QR de donación</span>
+              <span>Ver datos y código QR</span>
             }
           </button>
 
@@ -97,49 +88,22 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
           }
         </div>
       }
-    </article>
+    </div>
   `,
   styles: [`
     :host {
       display: block;
     }
 
-    .gate-card {
-      max-width: 720px;
+    .gate-block {
       width: 100%;
+      max-width: 560px;
       margin-inline: auto;
-      background-color: var(--surface-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
-      padding: clamp(1.75rem, 3.5vw, 2.75rem);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: var(--space-5);
-    }
-
-    .gate-copy {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      max-width: 540px;
-    }
-
-    .gate-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(1.25rem, 2vw, 1.55rem);
-      font-weight: 700;
-      color: var(--text-heading);
-    }
-
-    .gate-description {
-      margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.65;
-      color: var(--text-secondary);
+      gap: var(--space-4);
     }
 
     .gate-widget-wrap {

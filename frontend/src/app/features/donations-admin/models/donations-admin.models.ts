@@ -92,7 +92,7 @@ export interface UploadedQrImageResponse {
 
 export const CHANNEL_TYPE_OPTIONS: readonly { value: DonationChannelType; label: string }[] = [
   { value: 'BankTransfer', label: 'Transferencia Bancaria' },
-  { value: 'DigitalWallet', label: 'Billetera Digital / Llave' },
+  { value: 'DigitalWallet', label: 'Billetera Digital / QR' },
   { value: 'ExternalLink', label: 'Enlace Externo' },
   { value: 'InPerson', label: 'Presencial en el Templo' }
 ];
@@ -100,6 +100,6 @@ export const CHANNEL_TYPE_OPTIONS: readonly { value: DonationChannelType; label:
 export const ACCOUNT_TYPE_OPTIONS: readonly { value: BankAccountType; label: string }[] = [
   { value: 'Savings', label: 'Cuenta de Ahorros' },
   { value: 'Checking', label: 'Cuenta Corriente' },
-  { value: 'DigitalKey', label: 'Llave / Billetera Digital' },
+  { value: 'DigitalKey', label: 'Billetera Digital' },
   { value: 'Other', label: 'Otro' }
 ];

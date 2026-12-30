@@ -56,7 +56,7 @@ export function getAccountTypeLabel(type: BankAccountType): string {
     case 'Checking':
       return 'Cuenta Corriente';
     case 'DigitalKey':
-      return 'Llave / Billetera Digital';
+      return 'Billetera Digital';
     default:
       return 'Cuenta Oficial';
   }

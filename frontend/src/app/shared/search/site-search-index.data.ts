@@ -219,7 +219,7 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
   {
     id: 'section-donaciones-canales',
     title: 'Canales Oficiales para Ofrendar',
-    subtitle: 'Cuentas bancarias, llaves y medios verificados para diezmos y ofrendas.',
+    subtitle: 'Cuentas bancarias, códigos QR y medios verificados para diezmos y ofrendas.',
     category: 'section',
     categoryLabel: 'Donaciones',
     route: '/donaciones',

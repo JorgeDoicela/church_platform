@@ -19,7 +19,6 @@ import {
   toNavbarUser
 } from '../../../shared/components/top-navbar';
 import { DonationChannelCardComponent } from '../components/donation-channel-card.component';
-import { DonationFaqComponent } from '../components/donation-faq.component';
 import { DonationFundsGridComponent } from '../components/donation-funds-grid.component';
 import { DonationVerificationGateComponent } from '../components/donation-verification-gate.component';
 import { DonationsHeroComponent } from '../components/donations-hero.component';
@@ -38,8 +37,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
     DonationsHeroComponent,
     DonationChannelCardComponent,
     DonationVerificationGateComponent,
-    DonationFundsGridComponent,
-    DonationFaqComponent
+    DonationFundsGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -62,17 +60,9 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
     </app-top-navbar>
 
     <main class="donations-main">
-      <app-donations-hero />
-
-      <section id="canales-oficiales" class="public-section public-section-tinted donations-anchor" aria-labelledby="channels-heading">
+      <section id="canales-oficiales" class="public-section public-section-white donations-anchor donations-primary" aria-labelledby="donations-hero-heading">
         <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <span class="public-eyebrow">CANALES OFICIALES</span>
-            <h2 id="channels-heading" class="public-heading">Transferencia bancaria y código QR</h2>
-            <p class="public-subtitle">
-              Realiza tu diezmo u ofrenda de forma directa y segura a través de nuestras cuentas oficiales.
-            </p>
-          </div>
+          <app-donations-hero />
 
           @if (loading()) {
             <app-loader mode="block" size="md" label="Cargando canales oficiales de donación..." />
@@ -108,25 +98,14 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
       </section>
 
       @if (!loading() && !error() && overview().funds.length > 0) {
-        <section id="destinos-ofrenda" class="public-section public-section-white donations-anchor" aria-labelledby="funds-heading">
+        <section id="destinos-ofrenda" class="public-section public-section-tinted donations-anchor" aria-labelledby="funds-heading">
           <div class="public-container stack-lg">
-            <div class="public-section-header">
+            <div class="public-section-header donations-section-header">
               <span class="public-eyebrow">DESTINOS DE OFRENDA</span>
               <h2 id="funds-heading" class="public-heading">¿En qué se invierte tu generosidad?</h2>
-              <p class="public-subtitle">
-                Puedes indicar el concepto sugerido en la referencia de tu transferencia bancaria para destinar tu aporte.
-              </p>
             </div>
 
             <app-donation-funds-grid [funds]="overview().funds" />
-          </div>
-        </section>
-      }
-
-      @if (!loading() && !error() && overview().faqs.length > 0) {
-        <section id="preguntas-frecuentes" class="public-section public-section-tinted donations-anchor" aria-labelledby="faq-heading">
-          <div class="public-container">
-            <app-donation-faq [faqs]="overview().faqs" />
           </div>
         </section>
       }
@@ -149,15 +128,24 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
 
     .donations-anchor {
       scroll-margin-top: 64px;
+      padding-block: clamp(3rem, 5vw, 4.5rem);
+    }
+
+    .donations-primary {
+      padding-top: clamp(2.25rem, 4.2vw, 3.5rem);
+    }
+
+    .donations-section-header {
+      max-width: 780px;
     }
 
     .channels-stack {
-      max-width: 1120px;
       width: 100%;
+      max-width: 1040px;
       margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-6);
+      gap: clamp(1.75rem, 3vw, 2.5rem);
     }
   `]
 })

@@ -193,10 +193,10 @@ Resultados esperados:
 
 ### 5.1 Alta de cuenta temporal (Deuna! / Banco Pichincha) en `/donations`
 
-- **Tipo de canal:** `Billetera Digital / Llave`
+- **Tipo de canal:** `Billetera Digital / QR`
 - **Título visible:** `Banco Pichincha — Deuna!`
 - **Banco o entidad:** `Banco Pichincha`
-- **Tipo de cuenta:** `Llave / Billetera Digital`
+- **Tipo de cuenta:** `Billetera Digital`
 - **Moneda:** `USD`
 - **Número de cuenta / Titular / RUC:** dejar vacíos.
 - **Código QR:** subir la imagen del QR de Deuna! (se convierte automáticamente a WebP).

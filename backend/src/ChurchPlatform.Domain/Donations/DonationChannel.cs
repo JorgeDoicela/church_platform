@@ -163,7 +163,7 @@ public sealed class DonationChannel : AuditableEntity
         var cleanAccountNumber = (accountNumber ?? string.Empty).Trim();
         if (cleanAccountNumber.Length > 80)
         {
-            throw new DomainException("Donations.AccountNumberTooLong", "El número de cuenta o llave no puede superar los 80 caracteres.");
+            throw new DomainException("Donations.AccountNumberTooLong", "El número de cuenta no puede superar los 80 caracteres.");
         }
 
         var cleanHolderName = (accountHolderName ?? string.Empty).Trim();
@@ -175,7 +175,7 @@ public sealed class DonationChannel : AuditableEntity
         var cleanHolderDoc = (accountHolderDocument ?? string.Empty).Trim();
         if (cleanHolderDoc.Length > 60)
         {
-            throw new DomainException("Donations.DocumentTooLong", "El NIT o documento del titular no puede superar los 60 caracteres.");
+            throw new DomainException("Donations.DocumentTooLong", "El RUC o cédula del titular no puede superar los 60 caracteres.");
         }
 
         var cleanCurrency = string.IsNullOrWhiteSpace(currencyCode)
@@ -184,7 +184,7 @@ public sealed class DonationChannel : AuditableEntity
 
         if (cleanCurrency.Length != 3 || !cleanCurrency.All(char.IsAsciiLetterUpper))
         {
-            throw new DomainException("Donations.InvalidCurrency", "La moneda debe ser un código ISO de 3 letras (por ejemplo, USD o COP).");
+            throw new DomainException("Donations.InvalidCurrency", "La moneda debe ser un código ISO de 3 letras (por ejemplo, USD).");
         }
 
         string? cleanQrUrl = null;
@@ -220,7 +220,7 @@ public sealed class DonationChannel : AuditableEntity
             {
                 throw new DomainException(
                     "Donations.AccountOrQrRequired",
-                    "Debes indicar un número de cuenta/llave o subir un código QR.");
+                    "Debes indicar un número de cuenta o subir un código QR.");
             }
         }
 

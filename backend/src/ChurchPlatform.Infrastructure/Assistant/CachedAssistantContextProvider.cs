@@ -158,17 +158,18 @@ public sealed class CachedAssistantContextProvider(
                 {
                     BankAccountType.Checking => "Cuenta corriente",
                     BankAccountType.Savings => "Cuenta de ahorros",
+                    BankAccountType.DigitalKey => "Billetera digital",
                     _ => "Cuenta"
                 };
                 var parts = new List<string>();
                 if (!string.IsNullOrWhiteSpace(channel.BankName))
                     parts.Add($"{channel.BankName} ({accountType}, {channel.CurrencyCode})");
                 if (!string.IsNullOrWhiteSpace(channel.AccountNumber))
-                    parts.Add($"Cuenta/Llave: {channel.AccountNumber}");
+                    parts.Add($"Cuenta: {channel.AccountNumber}");
                 if (!string.IsNullOrWhiteSpace(channel.AccountHolderName))
                     parts.Add($"Titular: {channel.AccountHolderName}");
                 if (!string.IsNullOrWhiteSpace(channel.AccountHolderDocument))
-                    parts.Add($"Documento: {channel.AccountHolderDocument}");
+                    parts.Add($"RUC/Cédula: {channel.AccountHolderDocument}");
                 if (!string.IsNullOrWhiteSpace(channel.QrImageUrl))
                     parts.Add("Código QR disponible en /donaciones");
                 if (!string.IsNullOrWhiteSpace(channel.ExternalUrl))

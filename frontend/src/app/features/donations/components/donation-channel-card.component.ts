@@ -32,7 +32,7 @@ import {
             @if (channel().accountNumber) {
               <div class="account-row">
                 <div class="account-copy">
-                  <dt>Número de cuenta / llave</dt>
+                  <dt>Número de cuenta</dt>
                   <dd class="mono account-number">{{ channel().accountNumber }}</dd>
                 </div>
                 <button
@@ -66,7 +66,7 @@ import {
             @if (channel().accountHolderDocument) {
               <div class="account-row">
                 <div class="account-copy">
-                  <dt>NIT / Documento</dt>
+                  <dt>RUC / Cédula</dt>
                   <dd class="mono">{{ channel().accountHolderDocument }}</dd>
                 </div>
                 <button
@@ -74,7 +74,7 @@ import {
                   class="copy-inline-btn font-heading"
                   [class.is-copied]="copiedField() === 'doc'"
                   (click)="copyText('doc', channel().accountHolderDocument)"
-                  aria-label="Copiar NIT o documento del titular">
+                  aria-label="Copiar RUC o cédula del titular">
                   {{ copiedField() === 'doc' ? 'Copiado' : 'Copiar' }}
                 </button>
               </div>
@@ -86,26 +86,22 @@ import {
           <p class="channel-instructions">{{ channel().instructions }}</p>
         }
 
-        @if (channel().accountNumber || channel().externalUrl) {
+        @if (channel().externalUrl) {
           <div class="channel-actions">
-            @if (channel().accountNumber) {
-              <button type="button" class="btn btn-primary btn-sm" (click)="copyAllDetails()">
-                {{ copiedField() === 'all' ? 'Datos copiados al portapapeles' : 'Copiar todos los datos' }}
-              </button>
-            }
-
-            @if (channel().externalUrl) {
-              <a class="btn btn-secondary btn-sm" [href]="channel().externalUrl" target="_blank" rel="noopener noreferrer">
-                Ir al enlace de pago
-              </a>
-            }
+            <a class="btn btn-secondary btn-sm" [href]="channel().externalUrl" target="_blank" rel="noopener noreferrer">
+              Ir al enlace de pago
+            </a>
           </div>
         }
       </div>
 
       @if (channel().qrImageUrl; as qrUrl) {
         <div class="qr-column">
-          <div class="qr-frame">
+          <button
+            type="button"
+            class="qr-frame"
+            (click)="qrExpanded.set(true)"
+            [attr.aria-label]="'Ampliar código QR de ' + channel().title">
             <img
               class="qr-image"
               [src]="qrUrl"
@@ -114,16 +110,7 @@ import {
               height="220"
               loading="lazy"
               decoding="async" />
-          </div>
-          <p class="qr-caption">Escanea este código QR desde tu aplicación bancaria</p>
-          <div class="qr-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="qrExpanded.set(true)">
-              Ampliar QR
-            </button>
-            <a class="btn btn-secondary btn-sm" [href]="qrUrl" [attr.download]="'qr-' + channel().id + '.webp'">
-              Descargar QR
-            </a>
-          </div>
+          </button>
         </div>
       }
     </article>
@@ -165,11 +152,7 @@ import {
     :host { display: block; }
 
     .channel-card {
-      background-color: var(--surface-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
-      padding: clamp(1.75rem, 3.2vw, 2.75rem);
+      padding: var(--space-2) 0;
       display: grid;
       grid-template-columns: 1fr;
       gap: clamp(1.75rem, 3.5vw, 3.25rem);
@@ -177,7 +160,7 @@ import {
     }
 
     .channel-card.has-qr {
-      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
     }
 
     .channel-details { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -212,9 +195,9 @@ import {
 
     .account-grid {
       margin: 0;
-      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
+      gap: var(--space-3);
     }
 
     .account-row {
@@ -222,8 +205,7 @@ import {
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
-      padding: 0.85rem 0;
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.25rem 0;
     }
 
     .account-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
@@ -262,8 +244,6 @@ import {
       align-items: center;
       gap: var(--space-3);
       text-align: center;
-      padding-left: clamp(1rem, 2.5vw, 2.25rem);
-      border-left: 1px solid var(--border-subtle);
     }
 
     /* Fondo blanco puro incluso en modo oscuro para garantizar lectura fiable del QR */
@@ -272,14 +252,21 @@ import {
       padding: 0.85rem;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: zoom-in;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .qr-frame:hover,
+    .qr-frame:focus-visible {
+      transform: scale(1.02);
+      box-shadow: var(--shadow-md);
     }
 
     .qr-image { display: block; width: 210px; height: 210px; object-fit: contain; }
-    .qr-caption { margin: 0; max-width: 240px; font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); }
-    .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
     .qr-modal-backdrop {
       position: fixed;
@@ -328,17 +315,10 @@ import {
     .qr-modal-account { margin: 0; font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
 
     @media (max-width: 820px) {
-      .channel-card {
-        border-radius: var(--radius-lg);
-      }
-
       .channel-card.has-qr { grid-template-columns: 1fr; }
 
       .qr-column {
-        padding-left: 0;
-        padding-top: var(--space-5);
-        border-left: 0;
-        border-top: 1px solid var(--border-subtle);
+        padding-top: var(--space-2);
       }
     }
   `]
@@ -398,18 +378,5 @@ export class DonationChannelCardComponent {
       .catch(() => {
         // Clipboard permission denied or unavailable in non-secure context.
       });
-  }
-
-  protected copyAllDetails(): void {
-    const c = this.channel();
-    const lines = [
-      c.title,
-      c.bankName ? `Entidad: ${c.bankName} (${this.accountTypeLabel()} - ${c.currencyCode})` : '',
-      c.accountNumber ? `Cuenta / Llave: ${c.accountNumber}` : '',
-      c.accountHolderName ? `Titular: ${c.accountHolderName}` : '',
-      c.accountHolderDocument ? `NIT / Documento: ${c.accountHolderDocument}` : ''
-    ].filter(Boolean);
-
-    this.copyText('all', lines.join('\n'));
   }
 }
