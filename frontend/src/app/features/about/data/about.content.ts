@@ -11,25 +11,25 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
       'Somos una congregación bautista en el sur de Quito comprometida con la predicación expositiva de las Escrituras, la adoración reverente y el discipulado en comunidad.',
     verseText: '“Porque de él, y por él, y para él, son todas las cosas. A él sea la gloria por los siglos.”',
     verseReference: 'Romanos 11:36',
-    imageUrl: '/images/landing/community/10-comunion-circulo-fachada.webp',
-    imageAlt: 'Miembros de la Iglesia Bautista Soberano Señor compartiendo en comunidad frente al templo'
+    imageUrl: '/images/about/hero-fachada.webp',
+    imageAlt: 'Fachada principal y jardín de la Iglesia Bautista Soberano Señor en Guamaní - Cornejo, Quito'
   },
   missionVision: [
     {
       id: 'mission',
-      eyebrow: 'NUESTRA MISIÓN',
-      title: 'Glorificar a Dios haciendo discípulos fieles',
+      eyebrow: 'MISIÓN I.B.S.S',
+      title: '',
       statement:
-        'Existimos para exaltar la soberanía de Dios mediante la proclamación fiel del Evangelio de Jesucristo, edificando a cada creyente a través de la enseñanza bíblica expositiva, la comunión fraternal y el servicio abnegado a nuestra ciudad.',
-      scriptureReference: 'Mateo 28:18-20 · Colosenses 1:28'
+        'Ser una iglesia que comparta, modele y viva el amor, gracia, misericordia y perdón de Dios a la humanidad por medio del mensaje de salvación de nuestro Soberano Señor Jesucristo sellado en nuestros corazones.',
+      scriptureReference: 'Juan 3:16 · Mateo 28:19-20 · Hechos 4:24'
     },
     {
       id: 'vision',
-      eyebrow: 'NUESTRA VISIÓN',
-      title: 'Una familia saludable que refleja el Evangelio en Quito',
-      statement:
-        'Anhelamos ser una iglesia local bíblicamente saludable, arraigada en la sana doctrina y llena de compasión, donde familias, jóvenes y niños crezcan en madurez espiritual y lleven la esperanza de Cristo a Guamaní, Quito y hasta lo último de la tierra.',
-      scriptureReference: 'Efesios 4:11-16 · Hechos 1:8'
+      eyebrow: 'VISIÓN I.B.S.S',
+      title: 'Trastornar al mundo por la causa de Jesucristo',
+      statement: '',
+      scriptureReference:
+        'Hechos 17:6 · Filipenses 1:6 · 2 Corintios 5:17-20, 13:5-8 · Efesios 4:12-16 · 2 Timoteo 3:7-8'
     }
   ],
   values: [
@@ -82,28 +82,36 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
         period: 'Inicios',
         title: 'Primeras reuniones de oración y estudio bíblico',
         description:
-          'Un grupo de creyentes en el sur de Quito comenzó a reunirse con el propósito firme de estudiar las Escrituras, orar por el sector y plantar una iglesia bíblica.'
+          'Un grupo de creyentes en el sur de Quito comenzó a reunirse con el propósito firme de estudiar las Escrituras, orar por el sector y plantar una iglesia bíblica.',
+        imageUrl: '/images/landing/community/08-auditorio-espaldas-culto.webp',
+        imageAlt: 'Congregación reunida en oración y estudio bíblico'
       },
       {
         id: 'hist-consolidacion',
         period: 'Consolidación',
         title: 'Establecimiento en Guamaní - Cornejo',
         description:
-          'El Señor proveyó un lugar de reunión permanente en el sector de Guamaní, permitiendo organizar los cultos dominicales, la escuela bíblica y los grupos de oración.'
+          'El Señor proveyó un lugar de reunión permanente en el sector de Guamaní, permitiendo organizar los cultos dominicales, la escuela bíblica y los grupos de oración.',
+        imageUrl: '/images/landing/community/11-portada-iglesia-exterior.webp',
+        imageAlt: 'Fachada del templo de la Iglesia Bautista Soberano Señor en Guamaní - Cornejo'
       },
       {
         id: 'hist-crecimiento',
         period: 'Crecimiento ministerial',
         title: 'Formación de ministerios y discipulado familiar',
         description:
-          'Se estructuraron espacios dedicados para varones, mujeres, jóvenes y oración semanal, fortaleciendo la vida comunitaria y el cuidado pastoral.'
+          'Se estructuraron espacios dedicados para varones, mujeres, jóvenes y oración semanal, fortaleciendo la vida comunitaria y el cuidado pastoral.',
+        imageUrl: '/images/landing/community/14-salon-luces-comunion.webp',
+        imageAlt: 'Salón de comunión y discipulado de la iglesia'
       },
       {
         id: 'hist-actualidad',
         period: 'Presente',
         title: 'Alcance local y enseñanza digital',
         description:
-          'Con dos servicios dominicales presenciales, transmisiones en vivo y una biblioteca pública de sermones expositivos, seguimos sirviendo a la iglesia local y a quienes nos escuchan a distancia.'
+          'Con dos servicios dominicales presenciales, transmisiones en vivo y una biblioteca pública de sermones expositivos, seguimos sirviendo a la iglesia local y a quienes nos escuchan a distancia.',
+        imageUrl: '/images/landing/community/07-auditorio-soberano-senor.webp',
+        imageAlt: 'Congregación reunida durante el servicio dominical en IBSS'
       }
     ]
   },
@@ -175,42 +183,54 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
       name: 'Cultos Dominicales y Enseñanza',
       scheduleHint: 'Domingos · 8:00 AM y 11:00 AM',
       description:
-        'Dos reuniones semanales de adoración congregacional, lectura bíblica y predicación expositiva abiertas a toda la familia.'
+        'Dos reuniones semanales de adoración congregacional, lectura bíblica y predicación expositiva abiertas a toda la familia.',
+      imageUrl: '/images/landing/community/03-auditorio-adoracion-amplio.webp',
+      imageAlt: 'Congregación reunida en adoración dominical'
     },
     {
       id: 'min-oracion',
       name: 'Oración Congregacional',
       scheduleHint: 'Lunes (Zoom) · Miércoles (Presencial)',
       description:
-        'Tiempos dedicados a interceder juntos por las familias de la iglesia, las necesidades de la comunidad y la obra misionera.'
+        'Tiempos dedicados a interceder juntos por las familias de la iglesia, las necesidades de la comunidad y la obra misionera.',
+      imageUrl: '/images/landing/community/16-silueta-luz-adoracion.webp',
+      imageAlt: 'Tiempo de oración y adoración en la iglesia'
     },
     {
       id: 'min-mujeres',
       name: 'Ministerio de Mujeres',
       scheduleHint: 'Viernes · 6:30 PM',
       description:
-        'Espacio de estudio bíblico, discipulado y aliento mutuo para mujeres en cada etapa de la vida.'
+        'Espacio de estudio bíblico, discipulado y aliento mutuo para mujeres en cada etapa de la vida.',
+      imageUrl: '/images/landing/community/14-salon-luces-comunion.webp',
+      imageAlt: 'Espacio de comunión y estudio bíblico para mujeres'
     },
     {
       id: 'min-varones',
       name: 'Ministerio de Varones',
       scheduleHint: 'Viernes · 7:00 PM',
       description:
-        'Formación bíblica y compañerismo enfocados en el liderazgo siervo en el hogar, el trabajo y la iglesia local.'
+        'Formación bíblica y compañerismo enfocados en el liderazgo siervo en el hogar, el trabajo y la iglesia local.',
+      imageUrl: '/images/landing/community/15-biblia-pulpito-coliseo.webp',
+      imageAlt: 'Estudio de las Escrituras y formación bíblica'
     },
     {
       id: 'min-jovenes',
       name: 'Ministerio de Jóvenes',
       scheduleHint: 'Sábados · 3:00 PM',
       description:
-        'Encuentros juveniles centrados en las Escrituras, amistades saludables y servicio práctico en la congregación.'
+        'Encuentros juveniles centrados en las Escrituras, amistades saludables y servicio práctico en la congregación.',
+      imageUrl: '/images/landing/community/13-coliseo-adoracion-espaldas.webp',
+      imageAlt: 'Jóvenes participando en adoración y compañerismo'
     },
     {
       id: 'min-comunicaciones',
       name: 'Comunicaciones y Transmisiones',
       scheduleHint: 'Servicio semanal y digital',
       description:
-        'Equipo de voluntarios que hace posible las transmisiones en vivo, el archivo de sermones y los recursos digitales de IBSS.'
+        'Equipo de voluntarios que hace posible las transmisiones en vivo, el archivo de sermones y los recursos digitales de IBSS.',
+      imageUrl: '/images/landing/community/07-auditorio-soberano-senor.webp',
+      imageAlt: 'Auditorio durante transmisión y servicio dominical'
     }
   ]
 };

@@ -37,7 +37,8 @@ import {
                 </div>
                 <button
                   type="button"
-                  class="btn btn-secondary btn-sm copy-btn"
+                  class="copy-inline-btn font-heading"
+                  [class.is-copied]="copiedField() === 'account'"
                   (click)="copyText('account', channel().accountNumber)"
                   [attr.aria-label]="'Copiar número de cuenta ' + channel().accountNumber">
                   {{ copiedField() === 'account' ? 'Copiado' : 'Copiar' }}
@@ -53,7 +54,8 @@ import {
                 </div>
                 <button
                   type="button"
-                  class="btn btn-secondary btn-sm copy-btn"
+                  class="copy-inline-btn font-heading"
+                  [class.is-copied]="copiedField() === 'holder'"
                   (click)="copyText('holder', channel().accountHolderName)"
                   aria-label="Copiar nombre del titular">
                   {{ copiedField() === 'holder' ? 'Copiado' : 'Copiar' }}
@@ -69,7 +71,8 @@ import {
                 </div>
                 <button
                   type="button"
-                  class="btn btn-secondary btn-sm copy-btn"
+                  class="copy-inline-btn font-heading"
+                  [class.is-copied]="copiedField() === 'doc'"
                   (click)="copyText('doc', channel().accountHolderDocument)"
                   aria-label="Copiar NIT o documento del titular">
                   {{ copiedField() === 'doc' ? 'Copiado' : 'Copiar' }}
@@ -133,8 +136,14 @@ import {
         <div class="qr-modal-card" (click)="$event.stopPropagation()">
           <div class="qr-modal-header">
             <h4 class="qr-modal-title">{{ channel().title }}</h4>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="qrExpanded.set(false)">
-              Cerrar
+            <button
+              type="button"
+              class="qr-close-btn"
+              aria-label="Cerrar código QR ampliado"
+              (click)="qrExpanded.set(false)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </div>
           <div class="qr-modal-frame">
@@ -157,10 +166,11 @@ import {
       background-color: var(--surface-card);
       border-radius: var(--radius-xl);
       box-shadow: var(--shadow-sm);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
       padding: clamp(1.75rem, 3.2vw, 2.75rem);
       display: grid;
       grid-template-columns: 1fr;
-      gap: clamp(1.75rem, 3.5vw, 3rem);
+      gap: clamp(1.75rem, 3.5vw, 3.25rem);
       align-items: center;
     }
 
@@ -198,41 +208,74 @@ import {
 
     .channel-bank { margin: 0; font-size: 0.94rem; color: var(--text-secondary); }
 
-    .account-grid { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+    .account-grid {
+      margin: 0;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
 
     .account-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-3);
-      padding: 0.85rem 1.15rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--surface-canvas);
+      gap: var(--space-4);
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .account-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
     .account-copy dt { font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); }
     .account-copy dd { margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--text-primary); word-break: break-word; }
     .account-number { font-size: 1.08rem; letter-spacing: 0.02em; }
-    .copy-btn { flex-shrink: 0; }
+
+    .copy-inline-btn {
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      padding: 0.3rem 0.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-link);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .copy-inline-btn:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .copy-inline-btn.is-copied {
+      color: var(--accent-gold-text);
+    }
 
     .channel-instructions { margin: 0; font-size: 0.92rem; line-height: 1.65; color: var(--text-secondary); }
     .channel-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-1); }
 
-    .qr-column { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+    .qr-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      text-align: center;
+      padding-left: clamp(1rem, 2.5vw, 2.25rem);
+      border-left: 1px solid var(--border-subtle);
+    }
 
     /* Fondo blanco puro incluso en modo oscuro para garantizar lectura fiable del QR */
     .qr-frame {
       background-color: #ffffff;
-      padding: 1rem;
+      padding: 0.85rem;
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-subtle);
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .qr-image { display: block; width: 220px; height: 220px; object-fit: contain; }
+    .qr-image { display: block; width: 210px; height: 210px; object-fit: contain; }
     .qr-caption { margin: 0; max-width: 240px; font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); }
     .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
@@ -261,12 +304,40 @@ import {
 
     .qr-modal-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
     .qr-modal-title { margin: 0; font-size: 1.05rem; color: var(--text-heading); }
+
+    .qr-close-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .qr-close-btn:hover { color: var(--text-primary); }
+    .qr-close-btn svg { width: 18px; height: 18px; }
+
     .qr-modal-frame { background-color: #ffffff; padding: 1.25rem; border-radius: var(--radius-lg); }
     .qr-modal-image { display: block; width: min(300px, 72vw); height: min(300px, 72vw); object-fit: contain; }
     .qr-modal-account { margin: 0; font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
 
     @media (max-width: 820px) {
+      .channel-card {
+        border-radius: var(--radius-lg);
+      }
+
       .channel-card.has-qr { grid-template-columns: 1fr; }
+
+      .qr-column {
+        padding-left: 0;
+        padding-top: var(--space-5);
+        border-left: 0;
+        border-top: 1px solid var(--border-subtle);
+      }
     }
   `]
 })

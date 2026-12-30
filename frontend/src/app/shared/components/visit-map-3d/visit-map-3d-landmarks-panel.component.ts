@@ -12,7 +12,7 @@ export type Map3dOverlayLayout = 'landing' | 'hub';
       pointer-events: none;
       position: absolute;
       inset: 0;
-      z-index: 4;
+      z-index: 6;
     }
 
     .landmarks-dock {
@@ -61,8 +61,7 @@ export type Map3dOverlayLayout = 'landing' | 'hub';
     }
 
     .landmarks-toggle-btn:hover,
-    .landmarks-toggle-btn.is-active,
-    .landmark-row-btn.is-selected {
+    .landmarks-toggle-btn.is-active {
       background: var(--accent-primary);
       border-color: var(--accent-primary);
       color: var(--accent-on-primary);
@@ -114,58 +113,68 @@ export type Map3dOverlayLayout = 'landing' | 'hub';
     }
 
     .icon-close-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
+      width: 32px;
+      height: 32px;
+      border: 0;
+      padding: 0;
       background: transparent;
       color: var(--text-secondary);
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      transition: color var(--transition-fast), opacity var(--transition-fast);
     }
 
     .icon-close-btn:hover {
-      background: var(--surface-elevated);
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
+      color: var(--text-primary);
     }
 
     .icon-close-btn svg {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
     }
 
     .landmarks-grid {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0;
       max-height: 240px;
       overflow-y: auto;
-      padding-right: 2px;
+      padding-right: 4px;
     }
 
     .landmark-row-btn {
       width: 100%;
       text-align: left;
-      padding: 0.55rem 0.75rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background: var(--surface-card);
+      padding: 0.65rem 0.5rem;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      border-radius: 0;
+      background: transparent;
       color: var(--text-primary);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
       cursor: pointer;
-      transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .landmark-row-btn:last-child {
+      border-bottom: 0;
     }
 
     .landmark-row-btn:hover {
-      border-color: var(--accent-primary);
       background: var(--surface-elevated);
+      border-radius: var(--radius-sm);
+    }
+
+    .landmark-row-btn.is-selected {
+      background: var(--accent-primary);
+      color: var(--accent-on-primary);
+      border-bottom-color: transparent;
+      border-radius: var(--radius-sm);
     }
 
     .landmark-row-name,
@@ -214,31 +223,84 @@ export type Map3dOverlayLayout = 'landing' | 'hub';
       color: var(--text-secondary);
     }
 
-    .detail-actions {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .landmarks-dock {
         left: var(--space-3);
-        right: auto;
-        bottom: 62px;
-        max-width: calc(100% - 76px);
+        right: var(--space-3);
+        bottom: var(--space-3);
+        max-width: none;
       }
 
       .landmarks-dock.is-hub {
         top: 66px;
         right: var(--space-3);
         left: var(--space-3);
+        bottom: auto;
         max-width: none;
         align-items: flex-end;
       }
 
+      .landmarks-list-card,
+      .landmark-detail-card {
+        padding: 0.65rem 0.85rem;
+        border-radius: var(--radius-md);
+        gap: 0.45rem;
+      }
+
+      .panel-eyebrow {
+        font-size: 0.6rem;
+      }
+
+      .panel-heading {
+        font-size: 0.8rem;
+      }
+
+      .icon-close-btn {
+        width: 26px;
+        height: 26px;
+      }
+
+      .icon-close-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
       .landmarks-grid {
-        max-height: 175px;
+        max-height: 132px;
+      }
+
+      .landmark-row-btn {
+        padding: 0.42rem 0.3rem;
+        gap: var(--space-2);
+      }
+
+      .landmark-row-name {
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 500;
+      }
+
+      .landmark-row-meta {
+        display: none;
+      }
+
+      .landmark-row-dist {
+        font-family: var(--font-sans);
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
+
+      .landmark-row-btn.is-selected .landmark-row-name {
+        font-weight: 600;
+      }
+
+      .detail-street {
+        font-size: 0.72rem;
+      }
+
+      .detail-tip {
+        font-size: 0.74rem;
+        line-height: 1.4;
       }
     }
   `],
@@ -265,15 +327,6 @@ export type Map3dOverlayLayout = 'landing' | 'hub';
 
           <p class="detail-street">{{ active.streetHint }}</p>
           <p class="detail-tip">{{ active.arrivalTip }}</p>
-
-          <div class="detail-actions">
-            <button type="button" class="btn btn-primary btn-sm" (click)="recenterTemple.emit()">
-              Volver al templo
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="toggleDrawer.emit()">
-              {{ drawerOpen() ? 'Ocultar lista' : 'Ver más referencias' }}
-            </button>
-          </div>
         </section>
       }
 
@@ -342,5 +395,4 @@ export class VisitMap3dLandmarksPanelComponent {
   readonly landmarkSelected = output<MapLandmark>();
   readonly clearSelection = output<void>();
   readonly toggleDrawer = output<void>();
-  readonly recenterTemple = output<void>();
 }

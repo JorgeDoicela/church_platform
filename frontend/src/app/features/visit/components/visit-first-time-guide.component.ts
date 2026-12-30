@@ -50,19 +50,20 @@ import { FirstVisitHighlight } from '../models/visit.models';
     }
 
     .highlights-grid {
+      width: 100%;
+      max-width: 1180px;
+      margin-inline: auto;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-5);
+      gap: clamp(2rem, 3.5vw, 3rem) clamp(2rem, 4.5vw, 4.5rem);
     }
 
     .highlight-item {
       display: flex;
       align-items: flex-start;
-      gap: var(--space-5);
-      padding: clamp(1.65rem, 2.8vw, 2.25rem);
-      border-radius: var(--radius-xl);
-      background-color: var(--surface-card);
-      box-shadow: var(--shadow-sm);
+      gap: var(--space-4);
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .highlight-icon {
@@ -73,21 +74,22 @@ import { FirstVisitHighlight } from '../models/visit.models';
     }
 
     .highlight-icon svg {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
     }
 
     .highlight-copy {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: 0.4rem;
     }
 
     .highlight-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: 1.1rem;
+      font-size: clamp(1.06rem, 1.35vw, 1.18rem);
       font-weight: 700;
+      line-height: 1.28;
       color: var(--text-heading);
     }
 
@@ -101,6 +103,11 @@ import { FirstVisitHighlight } from '../models/visit.models';
     @media (max-width: 820px) {
       .highlights-grid {
         grid-template-columns: 1fr;
+        gap: var(--space-5);
+      }
+
+      .highlight-item {
+        padding-top: var(--space-4);
       }
     }
   `]

@@ -203,6 +203,73 @@ export const SECTOR_LANDMARKS: readonly MapLandmark[] = [
       TEMPLE_COORDS
     ],
     featured: false
+  },
+  {
+    id: 'gimnasio-pionero-anoranza',
+    name: 'Gimnasio Pionero',
+    shortName: 'Gimnasio Pionero',
+    category: 'landmark',
+    categoryLabel: 'Referencia sectorial',
+    buildingKind: 'commercial',
+    orientationDeg: -14,
+    markerOffsetY: -20,
+    coords: [-78.559072, -0.332256],
+    distanceLabel: '660 m · 2 min en auto',
+    streetHint: 'Sector Añoranza · Calle Clodoveo Carrión',
+    arrivalTip:
+      'Referencia al sur del templo entre Añoranza y San Fernando. Sube hacia el norte por la calle Francisco Campos hasta la intersección con Leopoldo Chávez.',
+    routeWaypoints: [
+      [-78.559072, -0.332256],
+      [-78.5608, -0.3294],
+      [-78.5598, -0.3274],
+      TEMPLE_COORDS
+    ],
+    featured: false
+  },
+  {
+    id: 'parque-barrial-sierra-hermosa',
+    name: 'Parque Barrial Sierra Hermosa',
+    shortName: 'Parque Sierra Hermosa',
+    category: 'landmark',
+    categoryLabel: 'Parque barrial',
+    buildingKind: 'school',
+    orientationDeg: -18,
+    markerOffsetY: -20,
+    coords: [-78.567749, -0.331837],
+    distanceLabel: '1.1 km · 4 min en auto',
+    streetHint: 'Sector Sierra Hermosa · Suroeste de Guamaní',
+    arrivalTip:
+      'Referencia principal al suroeste del sector. Desciende hacia el noreste atravesando Pablo Lozada hasta conectar con la calle Francisco Campos hacia el templo.',
+    routeWaypoints: [
+      [-78.567749, -0.331837],
+      [-78.5634, -0.3302],
+      [-78.5608, -0.3294],
+      [-78.5598, -0.3274],
+      TEMPLE_COORDS
+    ],
+    featured: false
+  },
+  {
+    id: 'upc-guamani-2',
+    name: 'UPC Guamaní 2 · Parada 18 de Octubre',
+    shortName: 'UPC Guamaní 2',
+    category: 'police',
+    categoryLabel: 'Retén policial',
+    buildingKind: 'police',
+    orientationDeg: -12,
+    markerOffsetY: -24,
+    coords: [-78.568892, -0.326617],
+    distanceLabel: '1.1 km · 4 min en auto',
+    streetHint: 'Sector Guamaní Alto · Parada 18 de Octubre',
+    arrivalTip:
+      'Punto policial conocido al oeste del templo. Baja hacia el este en dirección a Guamaní - Cornejo hasta conectar con la calle Francisco Campos.',
+    routeWaypoints: [
+      [-78.568892, -0.326617],
+      [-78.5646, -0.3269],
+      [-78.5612, -0.3268],
+      TEMPLE_COORDS
+    ],
+    featured: false
   }
 ];
 

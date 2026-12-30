@@ -3,8 +3,15 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson';
 export const TEMPLE_COORDS: [number, number] = [-78.5592133, -0.3262868];
 
 export const SOUTH_QUITO_BOUNDS: [[number, number], [number, number]] = [
-  [-78.635, -0.395],
-  [-78.485, -0.245]
+  [-78.574, -0.338],
+  [-78.544, -0.314]
+];
+
+export const SECTOR_BUILDINGS_BOUNDS: [number, number, number, number] = [
+  -78.573,
+  -0.337,
+  -78.545,
+  -0.315
 ];
 
 export const INITIAL_MAP_CAMERA = {
@@ -76,7 +83,7 @@ export function getMapThemePalette(mode: 'light' | 'dark'): MapThemePalette {
       templePortico: '#3a598f',
       templeRoof: '#73c6f0',
       routeLine: '#73c6f0',
-      routeCasing: '#071a3f'
+      routeCasing: '#1a5fb4'
     };
   }
 
@@ -97,8 +104,8 @@ export function getMapThemePalette(mode: 'light' | 'dark'): MapThemePalette {
     templeBody: '#f7f1e8',
     templePortico: '#ebe3d6',
     templeRoof: '#d9b158',
-    routeLine: '#071a3f',
-    routeCasing: '#d9b158'
+    routeLine: '#4285f4',
+    routeCasing: '#185abc'
   };
 }
 

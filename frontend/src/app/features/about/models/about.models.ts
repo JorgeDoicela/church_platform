@@ -28,6 +28,8 @@ export interface HistoryMilestone {
   readonly period: string;
   readonly title: string;
   readonly description: string;
+  readonly imageUrl?: string;
+  readonly imageAlt?: string;
 }
 
 export interface AboutHistoryContent {
@@ -67,6 +69,8 @@ export interface MinistryHighlight {
   readonly name: string;
   readonly scheduleHint: string;
   readonly description: string;
+  readonly imageUrl?: string;
+  readonly imageAlt?: string;
 }
 
 export interface AboutPageContent {

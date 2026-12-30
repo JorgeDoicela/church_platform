@@ -6,15 +6,21 @@ import { DoctrinalPillar } from '../models/about.models';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="beliefs-stack">
-      <div class="beliefs-toolbar">
-        <button type="button" class="toggle-all-btn font-heading" (click)="toggleAll()">
-          {{ allExpanded() ? 'Contraer todos los artículos' : 'Expandir todos los artículos' }}
-        </button>
+    <div class="beliefs-layout">
+      <div class="beliefs-intro">
+        <span class="public-eyebrow">{{ eyebrow() }}</span>
+        <h2 id="beliefs-heading" class="public-heading">{{ heading() }}</h2>
+        <p class="beliefs-subtitle">{{ subtitle() }}</p>
+
+        <div class="beliefs-toolbar">
+          <button type="button" class="toggle-all-btn font-heading" (click)="toggleAll()">
+            {{ allExpanded() ? 'Contraer todos los artículos' : 'Expandir todos los artículos' }}
+          </button>
+        </div>
       </div>
 
       <div class="beliefs-list">
-        @for (item of beliefs(); track item.id; let idx = $index) {
+        @for (item of beliefs(); track item.id) {
           <article class="belief-item" [class.is-open]="isOpen(item.id)">
             <button
               type="button"
@@ -22,23 +28,33 @@ import { DoctrinalPillar } from '../models/about.models';
               [attr.aria-expanded]="isOpen(item.id)"
               [attr.aria-controls]="'belief-panel-' + item.id"
               (click)="toggle(item.id)">
-              <span class="belief-heading">
-                <span class="belief-index mono">0{{ idx + 1 }}</span>
-                <span>{{ item.title }}</span>
-              </span>
-              <span class="belief-icon" aria-hidden="true">{{ isOpen(item.id) ? '−' : '+' }}</span>
+              <span class="belief-heading">{{ item.title }}</span>
+              <svg
+                class="belief-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
             </button>
 
-            @if (isOpen(item.id)) {
-              <div [id]="'belief-panel-' + item.id" class="belief-body" role="region">
+            <div
+              [id]="'belief-panel-' + item.id"
+              class="belief-collapse"
+              role="region"
+              [attr.aria-hidden]="!isOpen(item.id)">
+              <div class="belief-body">
                 <p class="belief-summary">{{ item.summary }}</p>
                 <div class="belief-refs" aria-label="Referencias bíblicas">
-                  @for (ref of item.references; track ref) {
-                    <span class="belief-ref">{{ ref }}</span>
+                  @for (ref of item.references; track ref; let last = $last) {
+                    <span class="belief-ref">{{ ref }}</span>@if (!last) {<span class="belief-ref-sep" aria-hidden="true">&middot;</span>}
                   }
                 </div>
               </div>
-            }
+            </div>
           </article>
         }
       </div>
@@ -49,23 +65,42 @@ import { DoctrinalPillar } from '../models/about.models';
       display: block;
     }
 
-    .beliefs-stack {
-      max-width: 860px;
+    .beliefs-layout {
+      width: 100%;
+      max-width: 1200px;
       margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+
+    .beliefs-intro {
+      position: sticky;
+      top: 96px;
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       gap: var(--space-3);
     }
 
+    .beliefs-subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+      max-width: 38ch;
+    }
+
     .beliefs-toolbar {
+      margin-top: var(--space-2);
       display: flex;
-      justify-content: flex-end;
     }
 
     .toggle-all-btn {
       background: none;
       border: 0;
-      padding: var(--space-2) 0;
+      padding: var(--space-1) 0;
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--accent-link);
@@ -76,6 +111,7 @@ import { DoctrinalPillar } from '../models/about.models';
     .toggle-all-btn:hover {
       color: var(--accent-link-hover);
       text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .beliefs-list {
@@ -94,14 +130,14 @@ import { DoctrinalPillar } from '../models/about.models';
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
-      padding: 1.35rem 0;
+      padding: 1.4rem 0;
       background: transparent;
       border: 0;
       text-align: left;
       cursor: pointer;
       color: var(--text-heading);
       font-family: var(--font-heading);
-      font-size: clamp(1rem, 1.4vw, 1.14rem);
+      font-size: clamp(1.02rem, 1.4vw, 1.16rem);
       font-weight: 700;
       transition: color var(--transition-fast);
     }
@@ -111,36 +147,49 @@ import { DoctrinalPillar } from '../models/about.models';
     }
 
     .belief-heading {
-      display: inline-flex;
-      align-items: baseline;
-      gap: var(--space-4);
-    }
-
-    .belief-index {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent-gold-text);
-      min-width: 1.5rem;
+      display: block;
     }
 
     .belief-icon {
-      font-size: 1.35rem;
-      font-weight: 400;
-      line-height: 1;
+      width: 18px;
+      height: 18px;
       color: var(--text-secondary);
       flex-shrink: 0;
+      transition: transform 220ms ease, color var(--transition-fast);
+    }
+
+    .belief-item.is-open .belief-icon {
+      transform: rotate(45deg);
+      color: var(--accent-primary);
+    }
+
+    .belief-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 240ms ease, opacity 200ms ease;
+    }
+
+    .belief-item.is-open .belief-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
     }
 
     .belief-body {
-      padding: 0 0 1.65rem 2.75rem;
+      overflow: hidden;
+      padding: 0;
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
     }
 
+    .belief-item.is-open .belief-body {
+      padding-bottom: 1.5rem;
+    }
+
     .belief-summary {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.75;
       color: var(--text-secondary);
     }
@@ -148,7 +197,8 @@ import { DoctrinalPillar } from '../models/about.models';
     .belief-refs {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-3);
+      align-items: center;
+      gap: var(--space-2);
     }
 
     .belief-ref {
@@ -159,14 +209,46 @@ import { DoctrinalPillar } from '../models/about.models';
       color: var(--accent-gold-text);
     }
 
+    .belief-ref-sep {
+      color: var(--border-strong);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 960px) {
+      .beliefs-layout {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+
+      .beliefs-intro {
+        position: static;
+      }
+
+      .beliefs-subtitle {
+        max-width: 58ch;
+      }
+    }
+
     @media (max-width: 640px) {
       .belief-body {
         padding-left: 0;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .belief-icon,
+      .belief-collapse {
+        transition: none;
+      }
+    }
   `]
 })
 export class AboutBeliefsComponent {
+  readonly eyebrow = input<string>('DECLARACIÓN DE FE');
+  readonly heading = input<string>('Qué creemos');
+  readonly subtitle = input<string>(
+    'Nuestras convicciones doctrinales fundamentales arraigadas en las Sagradas Escrituras y la fe bautista histórica.'
+  );
   readonly beliefs = input.required<readonly DoctrinalPillar[]>();
 
   protected readonly openIds = signal<ReadonlySet<string>>(new Set(['belief-scripture']));

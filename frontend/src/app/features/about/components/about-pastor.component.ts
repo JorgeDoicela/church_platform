@@ -40,12 +40,6 @@ import { PastorProfile } from '../models/about.models';
           </div>
         </div>
       </article>
-
-      <aside class="leadership-note">
-        <span class="public-eyebrow">MODELO DE SERVICIO</span>
-        <h3 class="leadership-title">{{ pastor().leadershipNoteTitle }}</h3>
-        <p class="leadership-copy">{{ pastor().leadershipNote }}</p>
-      </aside>
     </div>
   `,
   styles: [`
@@ -54,15 +48,18 @@ import { PastorProfile } from '../models/about.models';
     }
 
     .pastor-layout {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: clamp(2.5rem, 4.5vw, 3.75rem);
+      gap: clamp(2.75rem, 5vw, 4rem);
     }
 
     .pastor-split {
       display: grid;
       grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
-      gap: clamp(2rem, 4.5vw, 4rem);
+      gap: clamp(2rem, 4.5vw, 4.25rem);
       align-items: center;
     }
 
@@ -87,15 +84,15 @@ import { PastorProfile } from '../models/about.models';
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
-      max-width: 60ch;
+      max-width: 58ch;
     }
 
     .pastor-name {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.7rem, 2.8vw, 2.35rem);
+      font-size: clamp(1.75rem, 2.9vw, 2.4rem);
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.14;
       letter-spacing: var(--tracking-display);
       color: var(--text-heading);
     }
@@ -103,14 +100,14 @@ import { PastorProfile } from '../models/about.models';
     .pastor-role {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--accent-primary);
+      color: var(--accent-gold-text);
     }
 
     .pastor-summary {
       margin: var(--space-2) 0 0;
-      font-size: clamp(1rem, 1.3vw, 1.1rem);
+      font-size: clamp(1rem, 1.28vw, 1.1rem);
       font-weight: 500;
       line-height: 1.65;
       color: var(--text-primary);
@@ -118,60 +115,30 @@ import { PastorProfile } from '../models/about.models';
 
     .pastor-bio {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       line-height: 1.72;
       color: var(--text-secondary);
     }
 
     .pastor-quote {
-      margin: var(--space-3) 0 0;
-      padding: var(--space-5);
-      border-radius: var(--radius-xl);
-      background-color: var(--surface-card);
-      box-shadow: var(--shadow-sm);
+      margin: var(--space-2) 0;
+      padding: 0;
     }
 
     .pastor-quote p {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: clamp(1.02rem, 1.35vw, 1.16rem);
       font-style: italic;
       line-height: 1.65;
-      color: var(--text-primary);
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
     .pastor-actions {
-      margin-top: var(--space-3);
+      margin-top: var(--space-2);
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-3);
-    }
-
-    .leadership-note {
-      max-width: 820px;
-      margin-inline: auto;
-      text-align: center;
-      padding-top: clamp(2rem, 3.5vw, 3rem);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .leadership-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(1.15rem, 1.8vw, 1.4rem);
-      font-weight: 700;
-      color: var(--text-heading);
-    }
-
-    .leadership-copy {
-      margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.72;
-      color: var(--text-secondary);
-      text-wrap: balance;
     }
 
     @media (max-width: 880px) {
@@ -181,6 +148,7 @@ import { PastorProfile } from '../models/about.models';
 
       .pastor-media {
         aspect-ratio: 16 / 10;
+        border-radius: var(--radius-lg);
       }
     }
   `]

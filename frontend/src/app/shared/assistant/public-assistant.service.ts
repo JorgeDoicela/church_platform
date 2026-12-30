@@ -8,7 +8,8 @@ import {
 export const ASSISTANT_QUICK_PROMPTS: readonly string[] = [
   'Horarios de reunión',
   'Cómo llegar a la iglesia',
-  'Primera visita'
+  'Misión, visión y creencias',
+  'Cómo donar u ofrendar'
 ];
 
 interface SseDeltaPayload {

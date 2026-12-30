@@ -2,6 +2,7 @@ import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import {
   NOISY_MAP_LAYERS,
   OVERTURE_BUILDINGS_PMTILES_URL,
+  SECTOR_BUILDINGS_BOUNDS,
   TEMPLE_COORDS,
   buildTempleGeoJson,
   getMapThemePalette
@@ -33,6 +34,7 @@ export function setupMap3dLayers(map: MapLibreMap): void {
     map.addSource('overture-buildings', {
       type: 'vector',
       url: OVERTURE_BUILDINGS_PMTILES_URL,
+      bounds: SECTOR_BUILDINGS_BOUNDS,
       attribution: '© Overture Maps Foundation'
     });
 
@@ -42,7 +44,7 @@ export function setupMap3dLayers(map: MapLibreMap): void {
         source: 'overture-buildings',
         'source-layer': 'building',
         type: 'fill-extrusion',
-        minzoom: 14,
+        minzoom: 14.8,
         paint: {
           'fill-extrusion-color': '#f6e5da',
           'fill-extrusion-height': [
@@ -72,12 +74,12 @@ export function setupMap3dLayers(map: MapLibreMap): void {
         source: LANDMARK_ROUTE_SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#d9b158',
-          'line-width': 7,
-          'line-opacity': 0.35
+          'line-color': '#185abc',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 14, 7, 16, 10, 18, 13],
+          'line-opacity': 0.92
         }
       },
-      'ibss-buildings-3d'
+      firstSymbolLayer
     );
 
     map.addLayer(
@@ -87,13 +89,12 @@ export function setupMap3dLayers(map: MapLibreMap): void {
         source: LANDMARK_ROUTE_SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#071a3f',
-          'line-width': 3.5,
-          'line-dasharray': [2.2, 1.8],
-          'line-opacity': 0.92
+          'line-color': '#4285f4',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 14, 4.5, 16, 6.5, 18, 9],
+          'line-opacity': 1
         }
       },
-      'ibss-buildings-3d'
+      firstSymbolLayer
     );
   }
 
@@ -211,9 +212,9 @@ export function applyMap3dThemePalette(map: MapLibreMap, mode: 'light' | 'dark')
     'sky-color': palette.background,
     'horizon-color': palette.background,
     'fog-color': palette.background,
-    'fog-ground-blend': 0.52,
-    'horizon-fog-blend': 0.85,
-    'sky-horizon-blend': 0.85
+    'fog-ground-blend': 0.62,
+    'horizon-fog-blend': 0.9,
+    'sky-horizon-blend': 0.88
   });
 
   for (const layer of map.getStyle().layers ?? []) {

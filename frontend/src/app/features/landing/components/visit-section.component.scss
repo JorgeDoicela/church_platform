@@ -228,7 +228,7 @@
   .map-frame,
   .map-3d-view,
   .map-3d-placeholder {
-    height: 380px;
+    height: clamp(580px, 78svh, 720px);
   }
 
   .map-mode-switch {

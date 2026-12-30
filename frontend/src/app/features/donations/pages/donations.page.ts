@@ -114,12 +114,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
 
       @if (!loading() && !error() && overview().faqs.length > 0) {
         <section id="preguntas-frecuentes" class="public-section public-section-tinted donations-anchor" aria-labelledby="faq-heading">
-          <div class="public-container stack-lg">
-            <div class="public-section-header">
-              <span class="public-eyebrow">TRANSPARENCIA Y CONSULTAS</span>
-              <h2 id="faq-heading" class="public-heading">Preguntas frecuentes</h2>
-            </div>
-
+          <div class="public-container">
             <app-donation-faq [faqs]="overview().faqs" />
           </div>
         </section>
@@ -146,7 +141,7 @@ import { PublicDonationsApiService } from '../services/public-donations-api.serv
     }
 
     .channels-stack {
-      max-width: 1060px;
+      max-width: 1120px;
       width: 100%;
       margin-inline: auto;
       display: flex;

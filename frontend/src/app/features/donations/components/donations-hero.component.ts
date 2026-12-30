@@ -16,15 +16,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
             Tu generosidad sostiene la predicación fiel de la Palabra, el discipulado, la obra misionera
             y el servicio a las familias de nuestra comunidad.
           </p>
-
-          <div class="hero-actions">
-            <a href="#canales-oficiales" class="btn btn-primary">
-              Ver datos de transferencia y QR
-            </a>
-            <a href="#destinos-ofrenda" class="btn btn-secondary">
-              Conocer destinos de ofrenda
-            </a>
-          </div>
         </header>
 
         <blockquote class="hero-verse">
@@ -43,18 +34,20 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     }
 
     .donations-hero {
-      padding: clamp(3.25rem, 6.5vw, 5.5rem) var(--public-section-x) clamp(3rem, 5.5vw, 4.75rem);
+      padding: clamp(3rem, 6vw, 5rem) var(--public-section-x) clamp(2.5rem, 4.5vw, 3.75rem);
     }
 
     .hero-stack {
+      width: 100%;
+      max-width: 960px;
+      margin-inline: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: clamp(2.25rem, 4.5vw, 3.5rem);
+      gap: clamp(1.75rem, 3.5vw, 2.75rem);
     }
 
     .hero-header {
-      max-width: 820px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -65,56 +58,46 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .hero-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(2.1rem, 4.1vw, 3.45rem);
+      font-size: clamp(2.05rem, 4vw, 3.35rem);
       font-weight: 700;
       line-height: var(--leading-display);
-      letter-spacing: -0.03em;
+      letter-spacing: -0.032em;
       color: var(--text-heading);
       text-wrap: balance;
     }
 
     .hero-subtitle {
       margin: var(--space-1) 0 0;
-      max-width: 58ch;
-      font-size: var(--text-lead);
+      max-width: 62ch;
+      font-size: clamp(0.95rem, 1.15vw, 1.08rem);
       line-height: 1.65;
       color: var(--text-secondary);
       text-wrap: balance;
     }
 
-    .hero-actions {
-      margin-top: var(--space-3);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-3);
-    }
-
     .hero-verse {
       margin: 0;
-      padding-top: clamp(1.75rem, 3vw, 2.5rem);
-      border-top: 1px solid var(--border-subtle);
-      max-width: 720px;
-      width: 100%;
+      max-width: 680px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--space-2);
+      gap: 0.45rem;
     }
 
     .verse-text {
       margin: 0;
-      font-size: clamp(1rem, 1.4vw, 1.18rem);
+      font-size: clamp(0.96rem, 1.25vw, 1.08rem);
       font-style: italic;
-      line-height: 1.65;
-      color: var(--text-secondary);
+      line-height: 1.62;
+      color: var(--text-primary);
+      opacity: 0.86;
       text-wrap: balance;
     }
 
     .verse-ref {
       font-family: var(--font-heading);
-      font-size: var(--text-eyebrow);
+      font-size: var(--text-xs);
       font-weight: 600;
       letter-spacing: var(--tracking-eyebrow);
       text-transform: uppercase;

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
@@ -26,6 +27,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
   selector: 'app-about-page',
   standalone: true,
   imports: [
+    RouterLink,
     TopNavbarComponent,
     PublicFooterComponent,
     AboutHeroComponent,
@@ -58,19 +60,9 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
     <main class="about-main">
       <app-about-hero [hero]="content.hero" />
 
-      <section id="mision-vision" class="public-section public-section-tinted about-anchor" aria-labelledby="mv-heading">
-        <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <span class="public-eyebrow">PROPÓSITO Y CONVICCIONES</span>
-            <h2 id="mv-heading" class="public-heading">Misión, Visión y Valores</h2>
-            <p class="public-subtitle">
-              Todo lo que hacemos como iglesia local responde al llamado de amar a Dios, guardar Su Palabra
-              y servir a nuestro prójimo.
-            </p>
-          </div>
-          <app-about-mission-vision
-            [missionVision]="content.missionVision"
-            [values]="content.values" />
+      <section id="mision-vision" class="public-section public-section-tinted about-anchor" aria-label="Misión y Visión">
+        <div class="public-container">
+          <app-about-mission-vision [missionVision]="content.missionVision" />
         </div>
       </section>
 
@@ -87,14 +79,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
       </section>
 
       <section id="que-creemos" class="public-section public-section-white about-anchor" aria-labelledby="beliefs-heading">
-        <div class="public-container stack-lg">
-          <div class="public-section-header">
-            <span class="public-eyebrow">DECLARACIÓN DE FE</span>
-            <h2 id="beliefs-heading" class="public-heading">Qué creemos</h2>
-            <p class="public-subtitle">
-              Nuestras convicciones doctrinales fundamentales arraigadas en las Sagradas Escrituras y la fe bautista histórica.
-            </p>
-          </div>
+        <div class="public-container">
           <app-about-beliefs [beliefs]="content.beliefs" />
         </div>
       </section>
@@ -109,6 +94,24 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
             </p>
           </div>
           <app-about-ministries [ministries]="content.ministries" />
+        </div>
+      </section>
+
+      <section class="public-section public-section-white about-closing" aria-labelledby="about-cta-heading">
+        <div class="public-container closing-inner">
+          <div class="closing-copy">
+            <span class="public-eyebrow">TE ESPERAMOS ESTE DOMINGO</span>
+            <h2 id="about-cta-heading" class="closing-title">Ven y conoce a nuestra familia en Cristo</h2>
+            <p class="closing-subtitle">
+              Nuestras puertas están abiertas cada semana en Guamaní - Cornejo, Quito. Acompáñanos presencialmente
+              o explora nuestras predicaciones.
+            </p>
+          </div>
+
+          <div class="closing-actions">
+            <a routerLink="/visitanos" class="btn btn-primary">Planificar mi visita</a>
+            <a routerLink="/sermones" class="btn btn-secondary">Explorar sermones</a>
+          </div>
         </div>
       </section>
     </main>
@@ -134,6 +137,62 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
 
     .about-anchor {
       scroll-margin-top: 64px;
+    }
+
+    .closing-inner {
+      width: 100%;
+      max-width: 1340px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .closing-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .closing-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: var(--tracking-display);
+      color: var(--text-heading);
+    }
+
+    .closing-subtitle {
+      margin: 0;
+      max-width: 68ch;
+      font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .closing-actions {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    @media (max-width: 860px) {
+      .closing-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .closing-actions {
+        width: 100%;
+      }
     }
   `]
 })

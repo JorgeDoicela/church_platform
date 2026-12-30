@@ -25,6 +25,8 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [05 - Módulo Horarios (API Pública y Administrativa)](02-backend-servicios/05-modulo-horarios-api.md) | Endpoints públicos y administrativos RBAC para gestión, activación y reordenamiento de horarios semanales de reuniones y cultos. |
 | [06 - Módulo Donaciones (API Pública y Administrativa)](02-backend-servicios/06-modulo-donaciones-api.md) | Endpoints públicos y administrativos RBAC para canales de donación, fondos, preguntas frecuentes y carga de códigos QR. |
 | [07 - Módulo Actividades (API Pública y Administrativa)](02-backend-servicios/07-modulo-actividades-api.md) | Endpoints públicos y administrativos RBAC para gestión de próximas actividades con fecha específica, publicación, cancelación, reordenamiento y subida de portadas WebP. |
+| [08 - Buscador Público (API)](02-backend-servicios/08-buscador-publico-api.md) | Endpoint público de búsqueda global unificada en sermones, eventos, horarios y contenido institucional. |
+| [09 - Asistente Virtual (API, Contexto y Widget)](02-backend-servicios/09-asistente-virtual-api.md) | Endpoints SSE del chatbot público, proveedor de contexto en caché (`v2`) con datos en tiempo real de PostgreSQL y widget conversacional. |
 
 ## 03 - Base de Datos
 
@@ -40,7 +42,10 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [02 - Landing Pública, Auth y Seguridad UI](04-frontend-web/02-landing-y-seguridad-ui.md) | Portada pública (`/`), `TopNavbarComponent`, flujo de acceso y recuperación de contraseña (`/auth/*`) y gestión de Passkeys (`/security`). |
 | [03 - Módulo Broadcasting y Visor En Vivo UI](04-frontend-web/03-modulo-broadcasting-y-live-ui.md) | Visor público `/envivo` (YouTube/Facebook/TikTok, oraciones), consola `/broadcasting` y dashboard SVG de analíticas. |
 | [04 - Módulo Sermones UI (Catálogo Público y Panel)](04-frontend-web/04-modulo-sermones-ui.md) | Biblioteca pública `/sermones`, reproductor y notas en `/sermones/:slug`, consola administrativa `/sermons` e integración con portada. |
-| [05 - Módulo Visítanos y Gestión de Horarios UI (`/visitanos` y `/schedules`)](04-frontend-web/05-modulo-visitanos-ui.md) | Página pública `/visitanos` conectada a `/api/public/schedules`, integración dinámica con portada y panel administrativo `/schedules` con reordenamiento y vista previa en vivo. |
+| [05 - Módulo Visítanos y Gestión de Horarios UI (`/visitanos` y `/schedules`)](04-frontend-web/05-modulo-visitanos-ui.md) | Página pública `/visitanos` conectada a `/api/public/schedules`, Mapa 3D optimizado con 11 referencias y panel administrativo `/schedules`. |
+| [06 - Módulo Donaciones UI (`/donaciones` y `/donations`)](04-frontend-web/06-modulo-donaciones-ui.md) | Página pública de donaciones sin imagen superior, canales de transferencia/QR sin cuadros anidados, fondos, FAQ y consola administrativa. |
+| [07 - Módulo Conócenos UI (`/conocenos`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública: hero adaptativo con fachada, Misión y Visión oficial, línea de tiempo SVG interactiva, Pastor, Declaración de Fe y ministerios fotográficos. |
+| [08 - Buscador Global UI](04-frontend-web/08-buscador-global-ui.md) | Modal de búsqueda global integrado en `TopNavbarComponent` con resultados locales y remotos. |
 
 ## 05 - Despliegue y Operaciones
 

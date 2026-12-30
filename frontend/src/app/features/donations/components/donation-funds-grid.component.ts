@@ -9,10 +9,10 @@ import { PublicDonationFund } from '../models/donations.models';
   template: `
     <div class="funds-grid">
       @for (fund of funds(); track fund.id) {
-        <article class="fund-card">
+        <article class="fund-item">
           <div class="fund-body">
             @if (fund.scriptureReference) {
-              <span class="public-eyebrow">{{ fund.scriptureReference }}</span>
+              <span class="fund-scripture">{{ fund.scriptureReference }}</span>
             }
             <h3 class="fund-title">{{ fund.name }}</h3>
             <p class="fund-description">{{ fund.description }}</p>
@@ -26,7 +26,8 @@ import { PublicDonationFund } from '../models/donations.models';
               </div>
               <button
                 type="button"
-                class="btn btn-secondary btn-sm"
+                class="copy-inline-btn font-heading"
+                [class.is-copied]="copiedId() === fund.id"
                 (click)="copyConcept(fund.id, fund.suggestedConcept)">
                 {{ copiedId() === fund.id ? 'Copiado' : 'Copiar' }}
               </button>
@@ -42,45 +43,56 @@ import { PublicDonationFund } from '../models/donations.models';
     }
 
     .funds-grid {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-5);
+      gap: clamp(2rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3.25rem);
     }
 
-    .fund-card {
-      background-color: var(--surface-canvas);
-      border-radius: var(--radius-xl);
-      padding: clamp(1.6rem, 2.8vw, 2.25rem);
+    .fund-item {
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: var(--space-5);
+      gap: var(--space-4);
     }
 
     .fund-body {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: 0.4rem;
+    }
+
+    .fund-scripture {
+      font-family: var(--font-heading);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
     }
 
     .fund-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: 1.15rem;
+      font-size: clamp(1.06rem, 1.35vw, 1.18rem);
       font-weight: 700;
+      line-height: 1.28;
       color: var(--text-heading);
     }
 
     .fund-description {
       margin: 0;
-      font-size: 0.93rem;
-      line-height: 1.65;
+      font-size: 0.94rem;
+      line-height: 1.66;
       color: var(--text-secondary);
     }
 
     .fund-footer {
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--space-3);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -98,7 +110,7 @@ import { PublicDonationFund } from '../models/donations.models';
       font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-secondary);
     }
 
@@ -106,6 +118,28 @@ import { PublicDonationFund } from '../models/donations.models';
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-primary);
+    }
+
+    .copy-inline-btn {
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      padding: 0.3rem 0.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-link);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .copy-inline-btn:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .copy-inline-btn.is-copied {
+      color: var(--accent-gold-text);
     }
 
     @media (max-width: 1024px) {
@@ -117,6 +151,11 @@ import { PublicDonationFund } from '../models/donations.models';
     @media (max-width: 640px) {
       .funds-grid {
         grid-template-columns: 1fr;
+        gap: var(--space-5);
+      }
+
+      .fund-item {
+        padding-top: var(--space-4);
       }
     }
   `]

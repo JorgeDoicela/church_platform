@@ -1,37 +1,32 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { MinistryHighlight } from '../models/about.models';
 
 @Component({
   selector: 'app-about-ministries',
   standalone: true,
-  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ministries-stack">
-      <div class="ministries-grid">
-        @for (ministry of ministries(); track ministry.id) {
-          <article class="ministry-card">
+    <div class="ministries-grid grid-3">
+      @for (ministry of ministries(); track ministry.id) {
+        <article class="ministry-item">
+          @if (ministry.imageUrl) {
+            <div class="ministry-poster">
+              <img
+                class="ministry-image"
+                [src]="ministry.imageUrl"
+                [alt]="ministry.imageAlt ?? ministry.name"
+                loading="lazy"
+                decoding="async" />
+            </div>
+          }
+
+          <div class="ministry-copy">
             <span class="ministry-schedule">{{ ministry.scheduleHint }}</span>
             <h3 class="ministry-name">{{ ministry.name }}</h3>
             <p class="ministry-description">{{ ministry.description }}</p>
-          </article>
-        }
-      </div>
-
-      <section class="closing-cta" aria-labelledby="about-cta-heading">
-        <span class="public-eyebrow">TE ESPERAMOS ESTE DOMINGO</span>
-        <h2 id="about-cta-heading" class="closing-title">Ven y conoce a nuestra familia en Cristo</h2>
-        <p class="closing-subtitle">
-          Nuestras puertas están abiertas cada semana en Guamaní - Cornejo, Quito. Acompáñanos presencialmente
-          o explora nuestras predicaciones.
-        </p>
-
-        <div class="closing-actions">
-          <a routerLink="/visitanos" class="btn btn-primary">Planificar mi visita</a>
-          <a routerLink="/sermones" class="btn btn-secondary">Explorar sermones</a>
-        </div>
-      </section>
+          </div>
+        </article>
+      }
     </div>
   `,
   styles: [`
@@ -39,101 +34,110 @@ import { MinistryHighlight } from '../models/about.models';
       display: block;
     }
 
-    .ministries-stack {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(3rem, 5.5vw, 4.5rem);
-    }
-
     .ministries-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-5);
+      width: 100%;
+      max-width: 1340px;
+      margin-inline: auto;
+      gap: clamp(1.5rem, 2.5vw, 2.25rem);
     }
 
-    .ministry-card {
-      background-color: var(--surface-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      padding: clamp(1.5rem, 2.5vw, 2.25rem);
+    .ministry-item {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: var(--space-4);
+    }
+
+    .ministry-poster {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: var(--surface-sidebar);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      transition: box-shadow 260ms ease;
+    }
+
+    .ministry-item:hover .ministry-poster {
+      box-shadow: var(--shadow-md);
+    }
+
+    .ministry-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ministry-item:hover .ministry-image {
+      transform: scale(1.035);
+    }
+
+    .ministry-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-inline: var(--space-1);
     }
 
     .ministry-schedule {
       font-family: var(--font-heading);
       font-size: var(--text-xs);
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
       color: var(--accent-gold-text);
     }
 
     .ministry-name {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: 1.12rem;
+      font-size: clamp(1.08rem, 1.35vw, 1.26rem);
       font-weight: 700;
-      line-height: 1.28;
+      line-height: 1.26;
+      letter-spacing: var(--tracking-sub);
       color: var(--text-heading);
     }
 
     .ministry-description {
-      margin: 0;
-      font-size: 0.93rem;
-      line-height: 1.65;
+      margin: 0.1rem 0 0;
+      font-size: var(--text-sm);
+      line-height: 1.62;
       color: var(--text-secondary);
-    }
-
-    .closing-cta {
-      background-color: var(--surface-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-3);
-    }
-
-    .closing-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: var(--tracking-display);
-      color: var(--text-heading);
-      text-wrap: balance;
-    }
-
-    .closing-subtitle {
-      margin: 0;
-      max-width: 54ch;
-      font-size: var(--text-lead);
-      line-height: 1.65;
-      color: var(--text-secondary);
-      text-wrap: balance;
-    }
-
-    .closing-actions {
-      margin-top: var(--space-3);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-3);
-    }
-
-    @media (max-width: 1024px) {
-      .ministries-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
     }
 
     @media (max-width: 640px) {
       .ministries-grid {
-        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+
+      .ministry-item {
+        gap: var(--space-3);
+      }
+
+      .ministry-poster {
+        border-radius: var(--radius-lg);
+      }
+
+      .ministry-name {
+        font-size: 1.04rem;
+      }
+
+      .ministry-description {
+        font-size: 0.86rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ministry-poster,
+      .ministry-image {
+        transition: none;
+      }
+
+      .ministry-item:hover .ministry-image {
+        transform: none;
       }
     }
   `]

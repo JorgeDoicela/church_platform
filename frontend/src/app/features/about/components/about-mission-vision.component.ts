@@ -1,40 +1,28 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ChurchValueItem, MissionVisionItem } from '../models/about.models';
+import { MissionVisionItem } from '../models/about.models';
 
 @Component({
   selector: 'app-about-mission-vision',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mv-layout">
-      <div class="mv-grid">
-        @for (item of missionVision(); track item.id) {
-          <article class="mv-panel">
-            <span class="public-eyebrow">{{ item.eyebrow }}</span>
-            <h3 class="mv-title">{{ item.title }}</h3>
-            <p class="mv-statement">{{ item.statement }}</p>
-            <span class="mv-scripture">{{ item.scriptureReference }}</span>
-          </article>
-        }
-      </div>
-
-      <div class="values-block">
-        <div class="values-header">
-          <span class="public-eyebrow">PILARES DE NUESTRA CONGREGACIÓN</span>
-          <h3 class="values-heading">Valores que guían nuestra vida como iglesia</h3>
-        </div>
-
-        <ol class="values-grid" aria-label="Valores de la iglesia">
-          @for (val of values(); track val.id; let idx = $index) {
-            <li class="value-item">
-              <span class="value-index mono">0{{ idx + 1 }}</span>
-              <h4 class="value-title">{{ val.title }}</h4>
-              <p class="value-description">{{ val.description }}</p>
-              <span class="value-scripture">{{ val.scriptureReference }}</span>
-            </li>
+    <div class="mv-flow">
+      @for (item of missionVision(); track item.id) {
+        <article class="mv-block" [class.mv-block-vision]="item.id === 'vision'">
+          <span class="mv-eyebrow">{{ item.eyebrow }}</span>
+          @if (item.title) {
+            <h3 class="mv-vision-statement">{{ item.title }}</h3>
           }
-        </ol>
-      </div>
+          @if (item.statement) {
+            <p class="mv-mission-statement">{{ item.statement }}</p>
+          }
+          <p class="mv-refs" aria-label="Concordancia Bíblica">
+            @for (ref of splitRefs(item.scriptureReference); track ref; let last = $last) {
+              <span class="mv-ref">{{ ref }}</span>@if (!last) {<span class="mv-ref-sep" aria-hidden="true">&middot;</span>}
+            }
+          </p>
+        </article>
+      }
     </div>
   `,
   styles: [`
@@ -42,147 +30,107 @@ import { ChurchValueItem, MissionVisionItem } from '../models/about.models';
       display: block;
     }
 
-    .mv-layout {
+    .mv-flow {
+      width: 100%;
+      max-width: 820px;
+      margin-inline: auto;
       display: flex;
       flex-direction: column;
-      gap: clamp(3rem, 5.5vw, 4.5rem);
+      align-items: center;
+      gap: clamp(3rem, 6vw, 4.75rem);
+      text-align: center;
     }
 
-    .mv-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-6);
-    }
-
-    .mv-panel {
-      background-color: var(--surface-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      padding: clamp(2rem, 3.5vw, 3rem);
+    .mv-block {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      align-items: center;
+      gap: var(--space-4);
     }
 
-    .mv-title {
-      margin: 0;
+    .mv-block + .mv-block {
+      padding-top: clamp(2.75rem, 5.5vw, 4.25rem);
+      border-top: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
+    }
+
+    .mv-eyebrow {
       font-family: var(--font-heading);
-      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-size: var(--text-eyebrow);
       font-weight: 700;
-      line-height: 1.22;
-      letter-spacing: var(--tracking-heading);
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
+    }
+
+    .mv-mission-statement {
+      margin: 0;
+      max-width: 38ch;
+      font-family: var(--font-heading);
+      font-size: clamp(1.22rem, 2.05vw, 1.65rem);
+      font-weight: 600;
+      line-height: 1.48;
+      letter-spacing: -0.02em;
       color: var(--text-heading);
       text-wrap: balance;
     }
 
-    .mv-statement {
+    .mv-vision-statement {
       margin: 0;
-      font-size: 0.98rem;
-      line-height: 1.72;
-      color: var(--text-secondary);
-      flex: 1;
-    }
-
-    .mv-scripture {
-      padding-top: var(--space-3);
+      max-width: 24ch;
       font-family: var(--font-heading);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--accent-gold-text);
+      font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
-    .values-block {
+    .mv-refs {
+      margin: var(--space-1) 0 0;
       display: flex;
-      flex-direction: column;
-      gap: clamp(1.75rem, 3vw, 2.5rem);
-    }
-
-    .values-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: var(--space-2);
-    }
-
-    .values-heading {
-      margin: 0;
+      gap: 0.35rem 0.55rem;
       font-family: var(--font-heading);
-      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-      font-weight: 700;
-      letter-spacing: var(--tracking-heading);
-      color: var(--text-heading);
-    }
-
-    .values-grid {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-6);
-    }
-
-    .value-item {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .value-index {
       font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent-gold-text);
-    }
-
-    .value-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: 1.08rem;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--text-heading);
-    }
-
-    .value-description {
-      margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.65;
+      font-weight: 500;
       color: var(--text-secondary);
-      flex: 1;
     }
 
-    .value-scripture {
-      padding-top: var(--space-2);
-      font-family: var(--font-heading);
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--accent-primary);
+    .mv-ref {
+      white-space: nowrap;
     }
 
-    @media (max-width: 1080px) {
-      .values-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .mv-ref-sep {
+      color: var(--border-strong);
+    }
+
+    @media (max-width: 640px) {
+      .mv-mission-statement {
+        font-size: 1.12rem;
+        line-height: 1.55;
       }
-    }
 
-    @media (max-width: 820px) {
-      .mv-grid {
-        grid-template-columns: 1fr;
+      .mv-vision-statement {
+        font-size: 1.6rem;
       }
-    }
 
-    @media (max-width: 600px) {
-      .values-grid {
-        grid-template-columns: 1fr;
+      .mv-refs {
+        font-size: 0.74rem;
       }
     }
   `]
 })
 export class AboutMissionVisionComponent {
   readonly missionVision = input.required<readonly MissionVisionItem[]>();
-  readonly values = input.required<readonly ChurchValueItem[]>();
+
+  protected splitRefs(raw: string): readonly string[] {
+    return raw
+      .split('·')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+  }
 }

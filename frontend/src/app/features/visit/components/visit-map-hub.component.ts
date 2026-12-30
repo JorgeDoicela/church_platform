@@ -12,7 +12,7 @@ type MapViewMode = 'google' | '3d';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="hub-grid">
-      <div class="map-panel card-elevated">
+      <div class="map-panel">
         <div class="map-mode-switch surface-glass-card" role="tablist" aria-label="Tipo de mapa">
           <button
             type="button"
@@ -40,7 +40,7 @@ type MapViewMode = 'google' | '3d';
               class="map-3d-view"
               [theme]="theme()"
               [label]="content().churchFullName"
-              overlayLayout="hub" />
+              overlayLayout="landing" />
           } @placeholder {
             <div class="map-placeholder" aria-hidden="true"></div>
           }
@@ -53,20 +53,13 @@ type MapViewMode = 'google' | '3d';
             referrerpolicy="no-referrer-when-downgrade"
             allowfullscreen></iframe>
         }
-
-        <div class="map-pin-card surface-glass-card">
-          <p class="pin-address">{{ content().addressFull }}</p>
-
-          <button type="button" class="btn btn-secondary btn-sm" (click)="copyCoordsRequested.emit()">
-            {{ coordsCopied() ? 'GPS copiado' : 'Copiar GPS' }}
-          </button>
-        </div>
       </div>
 
       <aside class="guide-panel" aria-label="Guía paso a paso de cómo llegar">
         <div class="guide-top">
           <span class="public-eyebrow">GUÍA DE LLEGADA</span>
           <h3 class="guide-heading">Cómo encontrarnos</h3>
+          <p class="guide-address">{{ content().addressFull }}</p>
         </div>
 
         <div class="mode-tabs" role="tablist" aria-label="Medio de transporte">
@@ -85,13 +78,10 @@ type MapViewMode = 'google' | '3d';
 
         @if (selectedGuide(); as guide) {
           <ol class="steps-list">
-            @for (step of guide.steps; track step.title; let i = $index) {
+            @for (step of guide.steps; track step.title) {
               <li class="step-item">
-                <span class="step-num font-heading" aria-hidden="true">0{{ i + 1 }}</span>
-                <div class="step-body">
-                  <strong class="step-title">{{ step.title }}</strong>
-                  <p class="step-detail text-muted">{{ step.detail }}</p>
-                </div>
+                <strong class="step-title">{{ step.title }}</strong>
+                <p class="step-detail">{{ step.detail }}</p>
               </li>
             }
           </ol>
@@ -115,24 +105,31 @@ type MapViewMode = 'google' | '3d';
             rel="noopener noreferrer">
             Abrir en Waze
           </a>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="copyCoordsRequested.emit()">
+            {{ coordsCopied() ? 'GPS copiado' : 'Copiar GPS' }}
+          </button>
         </div>
       </aside>
     </div>
   `,
   styles: [`
     .hub-grid {
+      width: 100%;
+      max-width: 1340px;
+      margin-inline: auto;
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: clamp(1.5rem, 3vw, 2.5rem);
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: clamp(1.75rem, 3.5vw, 3rem);
       align-items: stretch;
     }
 
     .map-panel {
       position: relative;
       border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-elevated);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
       overflow: hidden;
-      min-height: 540px;
+      min-height: clamp(560px, 66vh, 680px);
       background-color: var(--surface-canvas);
     }
 
@@ -148,26 +145,35 @@ type MapViewMode = 'google' | '3d';
 
     .map-mode-switch {
       position: absolute;
-      top: var(--space-5);
-      left: var(--space-5);
-      z-index: 3;
-      padding: 4px;
+      top: var(--space-4);
+      right: var(--space-4);
+      z-index: 5;
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0;
+      overflow: hidden;
       border-radius: var(--radius-pill);
-      display: inline-flex;
-      gap: 4px;
     }
 
     .map-mode-btn {
+      width: 100%;
       border: 0;
       background: transparent;
       color: var(--text-secondary);
-      padding: 0.45rem 1rem;
+      padding: 0.52rem 1rem;
       border-radius: var(--radius-pill);
       font-family: var(--font-heading);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
       cursor: pointer;
       transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .map-mode-btn:hover:not(.is-active) {
+      color: var(--text-primary);
+      background: var(--surface-elevated);
     }
 
     .map-mode-btn.is-active {
@@ -175,54 +181,43 @@ type MapViewMode = 'google' | '3d';
       color: var(--accent-on-primary);
     }
 
-    .map-pin-card {
-      position: absolute;
-      left: var(--space-5);
-      right: var(--space-5);
-      bottom: var(--space-5);
-      z-index: 3;
-      padding: var(--space-4) var(--space-5);
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .pin-address {
-      margin: 0;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      line-height: 1.45;
-      flex: 1;
-      min-width: 0;
+    :host-context([data-theme='dark']) .map-frame {
+      filter: invert(92%) hue-rotate(180deg) brightness(94%) contrast(92%) saturate(85%);
     }
 
     .guide-panel {
-      padding: clamp(1.75rem, 3vw, 2.5rem);
-      border-radius: var(--radius-xl);
-      background-color: var(--surface-canvas);
+      padding: var(--space-2) 0;
       display: flex;
       flex-direction: column;
-      gap: var(--space-6);
+      gap: var(--space-5);
+    }
+
+    .guide-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
     .guide-heading {
-      margin: var(--space-1) 0 0;
+      margin: 0;
       font-family: var(--font-heading);
-      font-size: 1.4rem;
+      font-size: clamp(1.35rem, 2vw, 1.65rem);
       font-weight: 700;
+      letter-spacing: var(--tracking-heading);
       color: var(--text-heading);
+    }
+
+    .guide-address {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
     }
 
     .mode-tabs {
       display: flex;
       gap: var(--space-2);
       flex-wrap: wrap;
-      padding-bottom: var(--space-4);
-      border-bottom: 1px solid var(--border-subtle);
     }
 
     .mode-tab {
@@ -238,7 +233,7 @@ type MapViewMode = 'google' | '3d';
       transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
     }
 
-    .mode-tab:hover {
+    .mode-tab:hover:not(.is-active) {
       border-color: var(--accent-primary);
       color: var(--text-primary);
     }
@@ -253,48 +248,44 @@ type MapViewMode = 'google' | '3d';
       list-style: none;
       margin: 0;
       padding: 0;
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
       flex: 1;
     }
 
     .step-item {
-      display: grid;
-      grid-template-columns: 32px 1fr;
-      gap: var(--space-3);
-      align-items: start;
-    }
-
-    .step-num {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-gold-text);
-      padding-top: 2px;
-    }
-
-    .step-body {
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 0.3rem;
     }
 
     .step-title {
+      font-family: var(--font-heading);
       font-size: 0.94rem;
-      color: var(--text-primary);
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .step-detail {
-      font-size: 0.875rem;
+      margin: 0;
+      font-size: 0.9rem;
       line-height: 1.65;
+      color: var(--text-secondary);
     }
 
     .guide-footer {
       display: flex;
-      gap: var(--space-3);
+      gap: var(--space-2);
       flex-wrap: wrap;
-      padding-top: var(--space-5);
-      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--space-2);
+    }
+
+    .btn-arrow {
+      width: 15px;
+      height: 15px;
     }
 
     @media (max-width: 1024px) {
@@ -303,7 +294,7 @@ type MapViewMode = 'google' | '3d';
       }
 
       .map-panel {
-        min-height: 440px;
+        min-height: clamp(500px, 64svh, 620px);
       }
     }
 
@@ -311,8 +302,6 @@ type MapViewMode = 'google' | '3d';
       .map-panel {
         min-height: 0;
         border-radius: var(--radius-lg);
-        display: flex;
-        flex-direction: column;
       }
 
       .map-frame,
@@ -320,12 +309,12 @@ type MapViewMode = 'google' | '3d';
       .map-placeholder {
         position: relative;
         inset: auto;
-        height: 340px;
+        height: clamp(540px, 74svh, 680px);
       }
 
       .map-mode-switch {
         top: var(--space-3);
-        left: var(--space-3);
+        right: var(--space-3);
       }
 
       .map-mode-btn {
@@ -333,28 +322,8 @@ type MapViewMode = 'google' | '3d';
         font-size: 0.72rem;
       }
 
-      .map-pin-card {
-        position: static;
-        border-radius: 0;
-        border: 0;
-        border-top: 1px solid var(--border-subtle);
-        box-shadow: none;
-        padding: var(--space-3) var(--space-4);
-        gap: var(--space-3);
-      }
-
-      .pin-address {
-        font-size: 0.82rem;
-      }
-
       .guide-panel {
-        padding: var(--space-5);
-        border-radius: var(--radius-lg);
         gap: var(--space-4);
-      }
-
-      .guide-heading {
-        font-size: 1.2rem;
       }
     }
   `]

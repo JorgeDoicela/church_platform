@@ -68,8 +68,7 @@ let pmtilesProtocolRegistered = false;
         [overlayLayout]="overlayLayout()"
         (landmarkSelected)="selectLandmark($event)"
         (clearSelection)="clearSelectedLandmark()"
-        (toggleDrawer)="toggleDrawer()"
-        (recenterTemple)="recenter()" />
+        (toggleDrawer)="toggleDrawer()" />
 
       <div class="map3d-controls" [class.is-hub]="overlayLayout() === 'hub'" aria-label="Controles del mapa 3D">
         <button type="button" class="map3d-ctrl-btn" title="Acercar" aria-label="Acercar mapa" (click)="zoomIn()">
@@ -194,11 +193,22 @@ export class VisitMap3dComponent implements AfterViewInit, OnDestroy {
         zoom: INITIAL_MAP_CAMERA.zoom,
         pitch: INITIAL_MAP_CAMERA.pitch,
         bearing: INITIAL_MAP_CAMERA.bearing,
-        minZoom: 13.5,
-        maxZoom: 19,
+        minZoom: 14.6,
+        maxZoom: 18.5,
+        maxPitch: 60,
         maxBounds: SOUTH_QUITO_BOUNDS,
-        attributionControl: { compact: true }
+        maxTileCacheSize: 32,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        attributionControl: false
       });
+
+      map.addControl(
+        new maplibregl.AttributionControl({ compact: true }),
+        this.overlayLayout() === 'hub' ? 'bottom-right' : 'top-left'
+      );
+      this.mapContainer()
+        .nativeElement.querySelector('.maplibregl-ctrl-attrib')
+        ?.classList.remove('maplibregl-compact-show');
 
       this.map = map;
 

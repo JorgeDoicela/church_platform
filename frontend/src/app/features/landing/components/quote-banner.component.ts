@@ -99,11 +99,12 @@ export class QuoteBannerComponent {
       const updateProgress = (): void => {
         rafId = null;
         const rect = track.getBoundingClientRect();
-        const scrollableDistance = Math.max(1, track.offsetHeight - window.innerHeight);
+        const stageHeight = stage.offsetHeight || window.innerHeight;
+        const scrollableDistance = Math.max(1, track.offsetHeight - stageHeight);
         const raw = -rect.top / scrollableDistance;
         const p = Math.min(1, Math.max(0, raw));
-        const headP = Math.min(1, Math.max(0, (p - 0.08) / 0.26));
-        const copyP = Math.min(1, Math.max(0, (p - 0.34) / 0.44));
+        const headP = Math.min(1, Math.max(0, (p - 0.2) / 0.28));
+        const copyP = Math.min(1, Math.max(0, (p - 0.46) / 0.36));
 
         stage.style.setProperty('--p', p.toFixed(4));
         stage.style.setProperty('--head-p', headP.toFixed(4));
