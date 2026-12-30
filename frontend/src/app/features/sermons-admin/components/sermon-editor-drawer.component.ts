@@ -37,7 +37,7 @@ export class SermonEditorDrawerComponent implements OnInit {
   protected readonly enableSermonStudyNotes = MEDIA_FEATURE_FLAGS.enableSermonStudyNotes;
 
   protected readonly knownSpeakers: readonly { readonly name: string; readonly role: string }[] = [
-    { name: 'Pastor Adrián Muñoz', role: 'Pastor' },
+    { name: 'Adrián Muñoz', role: 'Pastor' },
     { name: 'Alex Rodrigo', role: 'Predicador' }
   ];
 

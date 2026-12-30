@@ -74,14 +74,16 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
 
       <div class="broadcast-actions">
         @if (canManage()) {
-          @if (broadcast().status === 'Draft' || broadcast().status === 'Scheduled') {
+          @if (broadcast().status === 'Draft' || broadcast().status === 'Scheduled' || broadcast().status === 'Ended') {
             <button
               type="button"
-              class="btn btn-gold btn-sm"
+              class="btn btn-sm"
+              [class.btn-gold]="broadcast().status !== 'Ended'"
+              [class.btn-secondary]="broadcast().status === 'Ended'"
               [disabled]="busy() || broadcast().platformLinks.length === 0"
               [title]="broadcast().platformLinks.length === 0 ? 'Agrega al menos un enlace de plataforma para iniciar' : 'Iniciar transmisión en vivo'"
               (click)="goLive.emit(broadcast().id)">
-              Iniciar En Vivo
+              {{ broadcast().status === 'Ended' ? 'Volver a En Vivo' : 'Iniciar En Vivo' }}
             </button>
           }
 
@@ -96,6 +98,16 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
           }
 
           @if (broadcast().status === 'Ended') {
+            @if (broadcast().scheduledStartUtc; as scheduledUtc) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="busy()"
+                (click)="reschedule.emit({ broadcastId: broadcast().id, scheduledStartUtc: scheduledUtc })">
+                Volver a programada
+              </button>
+            }
+
             <button
               type="button"
               class="btn btn-secondary btn-sm"
@@ -275,6 +287,7 @@ export class LiveControlBarComponent {
 
   readonly edit = output<LiveBroadcast>();
   readonly goLive = output<string>();
+  readonly reschedule = output<{ broadcastId: string; scheduledStartUtc: string }>();
   readonly end = output<string>();
   readonly archive = output<string>();
   readonly delete = output<string>();

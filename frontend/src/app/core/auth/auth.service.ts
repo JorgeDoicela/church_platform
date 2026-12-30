@@ -24,9 +24,11 @@ export class AuthService {
   private readonly _accessToken = signal<string | null>(localStorage.getItem(ACCESS_TOKEN_KEY));
   private readonly _user = signal<UserProfile | null>(this.readStoredProfile());
   private readonly _justLoggedInWithPassword = signal(false);
+  private readonly _logoutConfirmOpen = signal(false);
 
   readonly accessToken = this._accessToken.asReadonly();
   readonly user = this._user.asReadonly();
+  readonly logoutConfirmOpen = this._logoutConfirmOpen.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this._accessToken() && this._user()));
   readonly permissions = computed(() => this._user()?.permissions ?? []);
 
@@ -69,7 +71,24 @@ export class AuthService {
     );
   }
 
+  requestLogoutConfirmation(): void {
+    if (!this.isAuthenticated()) {
+      return;
+    }
+    this._logoutConfirmOpen.set(true);
+  }
+
+  cancelLogoutConfirmation(): void {
+    this._logoutConfirmOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this._logoutConfirmOpen.set(false);
+    this.logout();
+  }
+
   logout(): void {
+    this._logoutConfirmOpen.set(false);
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(USER_PROFILE_KEY);
     this._accessToken.set(null);

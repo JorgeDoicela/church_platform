@@ -20,27 +20,11 @@ export const IBSS_NAVBAR_BRAND: NavbarBrand = {
 
 export const PUBLIC_USER_MENU_ITEMS: readonly NavbarUserMenuItem[] = [
   {
-    id: 'communications',
+    id: 'portal',
     kind: 'route',
-    label: 'Portal Ministerios',
-    description: 'Comunicaciones y recursos',
+    label: 'Portal ministerial',
     icon: 'grid',
     route: '/communications'
-  },
-  {
-    id: 'broadcasting',
-    kind: 'route',
-    label: 'Transmisiones en Vivo',
-    description: 'Gestión de lives y analítica',
-    icon: 'live',
-    route: '/broadcasting'
-  },
-  {
-    id: 'security',
-    kind: 'route',
-    label: 'Seguridad y acceso',
-    icon: 'shield',
-    route: '/security'
   },
   {
     id: 'logout',

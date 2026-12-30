@@ -162,9 +162,9 @@ import {
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-4);
-      border-radius: var(--radius-lg);
-      background-color: var(--surface-canvas);
-      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
     }
 
     .quote-row.is-active {

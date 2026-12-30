@@ -91,6 +91,8 @@ import { MetricPlatform, RecordManualMetricsRequest } from '../models/broadcasti
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      background-color: var(--surface-card);
+      box-shadow: var(--shadow-md);
     }
 
     .modal-header {

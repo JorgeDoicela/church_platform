@@ -65,6 +65,12 @@ export class BroadcastingApiService {
     return this.http.delete<LiveBroadcast>(`${this.baseUrl(ministryId)}/${broadcastId}/links/${platform}`);
   }
 
+  schedule(ministryId: string, broadcastId: string, scheduledStartUtc: string): Observable<LiveBroadcast> {
+    return this.http.post<LiveBroadcast>(`${this.baseUrl(ministryId)}/${broadcastId}/schedule`, {
+      scheduledStartUtc
+    });
+  }
+
   goLive(ministryId: string, broadcastId: string): Observable<LiveBroadcast> {
     return this.http.post<LiveBroadcast>(`${this.baseUrl(ministryId)}/${broadcastId}/go-live`, {});
   }

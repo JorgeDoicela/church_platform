@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
@@ -92,11 +93,36 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
                   @if (current.status === 'Live') {
                     <span class="live-label">EN VIVO</span>
                   } @else if (current.status === 'Scheduled') {
-                    <span class="status-tag">Programada</span>
+                    @if (scheduledDateLabel(); as label) {
+                      <span class="schedule-date">{{ label }}</span>
+                    } @else {
+                      <span class="status-tag">Próxima transmisión</span>
+                    }
                   } @else {
                     <span class="status-tag">Replay</span>
                   }
                 </div>
+
+                @if (scheduledCountdown(); as cd) {
+                  <div class="countdown-grid" aria-label="Cuenta regresiva para el inicio de la transmisión">
+                    <div class="timer-cell">
+                      <span class="timer-num">{{ cd.days }}</span>
+                      <span class="timer-unit">Días</span>
+                    </div>
+                    <div class="timer-cell">
+                      <span class="timer-num">{{ cd.hours }}</span>
+                      <span class="timer-unit">Horas</span>
+                    </div>
+                    <div class="timer-cell">
+                      <span class="timer-num">{{ cd.minutes }}</span>
+                      <span class="timer-unit">Min</span>
+                    </div>
+                    <div class="timer-cell">
+                      <span class="timer-num">{{ cd.seconds }}</span>
+                      <span class="timer-unit">Seg</span>
+                    </div>
+                  </div>
+                }
 
                 <h1 id="live-broadcast-title" class="theater-title">{{ current.title }}</h1>
               </header>
@@ -215,6 +241,8 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
 
     .live-label { color: var(--status-live); }
     .status-tag { color: var(--accent-gold-text); }
+    .kicker-sep { color: var(--border-strong); }
+    .schedule-date { color: var(--accent-gold-text); }
 
     .theater-title {
       margin: 0;
@@ -222,6 +250,46 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
       letter-spacing: -0.028em;
       color: var(--text-heading);
       text-wrap: balance;
+    }
+
+    .countdown-grid {
+      width: 100%;
+      max-width: 500px;
+      margin-top: var(--space-3);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-block: var(--space-1);
+    }
+
+    .timer-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-inline: var(--space-2);
+    }
+
+    .timer-cell + .timer-cell {
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .timer-num {
+      font-family: var(--font-heading);
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-unit {
+      font-family: var(--font-heading);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
     }
 
     .engagement-section {
@@ -239,12 +307,14 @@ import { PublicBroadcastApiService } from '../services/public-broadcast-api.serv
 })
 export class LiveWatchPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly api = inject(PublicBroadcastApiService);
   private readonly telemetry = inject(LiveTelemetryService);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
 
+  private readonly nowMs = signal(Date.now());
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly selectedBroadcast = signal<PublicBroadcast | null>(null);
@@ -259,6 +329,54 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
   protected readonly featuredBroadcast = computed<PublicBroadcast | null>(() =>
     this.selectedBroadcast() ?? this.activeLive() ?? this.nextScheduled()
   );
+
+  protected readonly scheduledDateLabel = computed<string | null>(() => {
+    const current = this.featuredBroadcast();
+    if (!current || current.status !== 'Scheduled' || !current.scheduledStartUtc) {
+      return null;
+    }
+
+    const d = new Date(current.scheduledStartUtc);
+    if (Number.isNaN(d.getTime())) {
+      return null;
+    }
+
+    const weekday = d.toLocaleDateString('es-EC', { weekday: 'long' }).toUpperCase();
+    const day = d.getDate();
+    const month = d.toLocaleDateString('es-EC', { month: 'short' }).replace('.', '').toUpperCase();
+    const rawHours = d.getHours();
+    const period = rawHours >= 12 ? 'PM' : 'AM';
+    const hour12 = rawHours % 12 || 12;
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+
+    return `${weekday} ${day} ${month} · ${hour12}:${minutes} ${period}`;
+  });
+
+  protected readonly scheduledCountdown = computed(() => {
+    const current = this.featuredBroadcast();
+    if (!current || current.status !== 'Scheduled' || !current.scheduledStartUtc) {
+      return null;
+    }
+
+    const targetMs = new Date(current.scheduledStartUtc).getTime();
+    if (Number.isNaN(targetMs)) {
+      return null;
+    }
+
+    const totalSeconds = Math.max(0, Math.floor((targetMs - this.nowMs()) / 1000));
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    return {
+      days: pad(days),
+      hours: pad(hours),
+      minutes: pad(minutes),
+      seconds: pad(seconds)
+    };
+  });
 
   protected readonly resolvedChannels = computed<readonly LiveChannelCardItem[]>(() => {
     const base = this.channels();
@@ -310,11 +428,16 @@ export class LiveWatchPageComponent implements OnInit, OnDestroy {
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {
     if (item.id === 'logout') {
-      this.authService.logout();
+      this.authService.requestLogoutConfirmation();
     }
   }
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const timerId = setInterval(() => this.nowMs.set(Date.now()), 1000);
+      this.destroyRef.onDestroy(() => clearInterval(timerId));
+    }
+
     this.publicBroadcastActive
       .getActive<{ readonly hasLiveNow: boolean; readonly activeLive?: { readonly id: string } | null }>()
       .pipe(takeUntilDestroyed(this.destroyRef))

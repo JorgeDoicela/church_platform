@@ -173,6 +173,8 @@ import { SermonsAdminApiService } from '../services/sermons-admin-api.service';
       flex-direction: column;
       padding: 0;
       overflow: hidden;
+      background-color: var(--surface-card);
+      box-shadow: var(--shadow-md);
     }
 
     .drawer-header {

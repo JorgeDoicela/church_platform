@@ -35,20 +35,15 @@ interface DraftPlatformLink {
     <div class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       <div class="drawer-panel card">
         <header class="drawer-header">
-          <div>
-            <span class="eyebrow">{{ editing() ? 'EDITAR TRANSMISIÓN' : 'NUEVA TRANSMISIÓN' }}</span>
-            <h2 id="drawer-title" class="drawer-title">
-              {{ editing() ? editing()!.title : 'Configurar transmisión en vivo' }}
-            </h2>
-          </div>
+          <h2 id="drawer-title" class="drawer-title">
+            {{ editing() ? 'Editar transmisión' : 'Nueva transmisión' }}
+          </h2>
           <button type="button" class="btn btn-secondary btn-sm" (click)="closed.emit()">Cerrar</button>
         </header>
 
         <div class="drawer-body stack">
           <section class="resolver-box">
-            <label for="quick-url" class="field-label">
-              Pegar enlace de YouTube, Facebook, TikTok, Instagram o Vimeo
-            </label>
+            <label for="quick-url" class="field-label">Enlace del en vivo</label>
             <div class="resolver-row">
               <input
                 id="quick-url"
@@ -56,7 +51,8 @@ interface DraftPlatformLink {
                 class="input"
                 [value]="quickUrl()"
                 (input)="onQuickUrlInput($event)"
-                placeholder="https://www.youtube.com/watch?v=... o https://www.tiktok.com/@iglesia/live" />
+                (keydown.enter)="$event.preventDefault(); onResolveClick()"
+                placeholder="https://youtube.com/live/..." />
               <button
                 type="button"
                 class="btn btn-primary btn-sm"
@@ -65,134 +61,166 @@ interface DraftPlatformLink {
                 @if (resolvingUrl()) {
                   <app-loader mode="inline" size="xs" tone="inherit" />
                 } @else {
-                  Validar y agregar
+                  Agregar
                 }
               </button>
             </div>
-            <p class="resolver-hint">
-              Al validar un enlace de YouTube se autocompletan título y miniatura. Puedes sumar varias plataformas al mismo culto.
-            </p>
           </section>
 
-          <section class="stack-sm">
-            <h3 class="section-subtitle">Enlaces de plataformas ({{ activeLinks().length }})</h3>
-            @for (link of activeLinks(); track link.platform) {
-              <div class="list-row link-row">
-                <div class="link-copy">
-                  <div class="link-badges">
-                    <app-status-badge [label]="link.platform" [tone]="link.isPrimary ? 'info' : 'neutral'" />
-                    @if (link.isPrimary) {
-                      <app-status-badge label="Principal" tone="gold" />
-                    }
-                    @if (!link.supportsEmbed) {
-                      <app-status-badge label="Tarjeta QR / Enlace" tone="neutral" />
-                    }
+          @if (activeLinks().length > 0) {
+            <section class="stack-sm">
+              @for (link of activeLinks(); track link.platform) {
+                <div class="list-row link-row">
+                  <div class="link-copy">
+                    <div class="link-badges">
+                      <app-status-badge [label]="link.platform" [tone]="link.isPrimary ? 'info' : 'neutral'" />
+                      @if (link.isPrimary) {
+                        <app-status-badge label="Principal" tone="gold" />
+                      }
+                    </div>
+                    <span class="mono link-url">{{ link.url }}</span>
                   </div>
-                  <span class="mono link-url">{{ link.url }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="saving()"
+                    (click)="onRemoveLink(link.platform)">
+                    Quitar
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  [disabled]="saving()"
-                  (click)="onRemoveLink(link.platform)">
-                  Quitar
-                </button>
-              </div>
-            } @empty {
-              <p class="text-muted empty-hint">Aún no hay enlaces agregados. Pega al menos uno arriba para habilitar "Iniciar En Vivo".</p>
-            }
-          </section>
+              }
+            </section>
+          }
 
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-stack">
             <div class="field">
-              <label for="bc-title">Título de la transmisión</label>
-              <input id="bc-title" type="text" class="input" formControlName="title" placeholder="Ej. Culto Dominical — La Soberanía de Dios" />
+              <label for="bc-title">Título</label>
+              <input id="bc-title" type="text" class="input" formControlName="title" placeholder="Ej. Culto Dominical" />
             </div>
 
-            <div class="grid-2">
-              <div class="field">
-                <label for="bc-speaker">Predicador</label>
-                <input
-                  id="bc-speaker"
-                  type="text"
-                  class="input"
-                  list="broadcast-speakers-list"
-                  formControlName="speakerName"
-                  placeholder="Ej. Pastor Adrián Muñoz o Alex Rodrigo" />
-                <datalist id="broadcast-speakers-list">
-                  <option value="Pastor Adrián Muñoz"></option>
-                  <option value="Alex Rodrigo"></option>
-                </datalist>
-              </div>
-              <div class="field">
-                <label for="bc-series">Serie bíblica</label>
-                <input id="bc-series" type="text" class="input" formControlName="seriesName" placeholder="Ej. Epístola a los Romanos" />
-              </div>
-            </div>
+            <button
+              type="button"
+              class="optional-toggle"
+              [attr.aria-expanded]="showOptionalDetails()"
+              (click)="showOptionalDetails.set(!showOptionalDetails())">
+              <span>Más opciones</span>
+              <svg
+                class="optional-chevron"
+                [class.is-open]="showOptionalDetails()"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+                <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
 
-            <div class="grid-2">
-              <div class="field">
-                <label for="bc-scripture">Pasaje bíblico</label>
-                <input id="bc-scripture" type="text" class="input" formControlName="scriptureReference" placeholder="Ej. Romanos 8:28-39" />
-              </div>
-              <div class="field">
-                <label for="bc-scheduled">Fecha y hora programada (local)</label>
-                <input id="bc-scheduled" type="datetime-local" class="input" formControlName="scheduledStartLocal" />
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="bc-thumb">URL de miniatura (opcional)</label>
-              <input id="bc-thumb" type="url" class="input" formControlName="thumbnailUrl" placeholder="https://i.ytimg.com/vi/.../hqdefault.jpg" />
-            </div>
-
-            <div class="field">
-              <label for="bc-desc">Descripción</label>
-              <textarea id="bc-desc" rows="3" class="input" formControlName="description" placeholder="Resumen del culto o enseñanza..."></textarea>
-            </div>
-
-            @if (editing() && enableBroadcastNotesAndChapters) {
-              <div class="field">
-                <label for="bc-notes">Notas del sermón (opcional)</label>
-                <textarea id="bc-notes" rows="3" class="input" formControlName="sermonNotesMarkdown" placeholder="Bosquejo, puntos clave o versículos..."></textarea>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="bc-chapters">Capítulos (uno por línea: mm:ss Título)</label>
-                  <textarea id="bc-chapters" rows="3" class="input mono" formControlName="chaptersText" placeholder="00:00 Alabanza&#10;32:15 Prédica"></textarea>
+            @if (showOptionalDetails()) {
+              <div class="optional-fields form-stack">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="bc-speaker">Predicador</label>
+                    <input
+                      id="bc-speaker"
+                      type="text"
+                      class="input"
+                      list="broadcast-speakers-list"
+                      formControlName="speakerName"
+                      placeholder="Pastor Adrián Muñoz" />
+                    <datalist id="broadcast-speakers-list">
+                      <option value="Pastor Adrián Muñoz"></option>
+                      <option value="Alex Rodrigo"></option>
+                    </datalist>
+                  </div>
+                  <div class="field">
+                    <label for="bc-series">Serie</label>
+                    <input id="bc-series" type="text" class="input" formControlName="seriesName" placeholder="Romanos" />
+                  </div>
                 </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="bc-scripture">Pasaje</label>
+                    <input id="bc-scripture" type="text" class="input" formControlName="scriptureReference" placeholder="Romanos 8:28" />
+                  </div>
+                  <div class="field">
+                    <label for="bc-scheduled">Fecha y hora</label>
+                    <input id="bc-scheduled" type="datetime-local" class="input" formControlName="scheduledStartLocal" />
+                  </div>
+                </div>
+
                 <div class="field">
-                  <label for="bc-ctas">Botones CTA (Etiqueta | https://...)</label>
-                  <textarea id="bc-ctas" rows="3" class="input mono" formControlName="ctasText" placeholder="Soy nuevo | https://ibss-ec.com"></textarea>
+                  <label for="bc-thumb">Miniatura</label>
+                  <input id="bc-thumb" type="url" class="input" formControlName="thumbnailUrl" placeholder="https://..." />
+                </div>
+
+                <div class="field">
+                  <label for="bc-desc">Descripción</label>
+                  <textarea id="bc-desc" rows="3" class="input" formControlName="description"></textarea>
+                </div>
+
+                @if (editing() && enableBroadcastNotesAndChapters) {
+                  <div class="field">
+                    <label for="bc-notes">Notas</label>
+                    <textarea id="bc-notes" rows="3" class="input" formControlName="sermonNotesMarkdown"></textarea>
+                  </div>
+
+                  <div class="grid-2">
+                    <div class="field">
+                      <label for="bc-chapters">Capítulos</label>
+                      <textarea id="bc-chapters" rows="3" class="input mono" formControlName="chaptersText" placeholder="00:00 Alabanza"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="bc-ctas">Enlaces</label>
+                      <textarea id="bc-ctas" rows="3" class="input mono" formControlName="ctasText" placeholder="Etiqueta | https://..."></textarea>
+                    </div>
+                  </div>
+                }
+
+                <div class="checks-row">
+                  @if (enableLivePrayerRequests) {
+                    <label class="checkbox-row">
+                      <input type="checkbox" formControlName="prayerRequestsEnabled" />
+                      <span>Peticiones de oración</span>
+                    </label>
+                  }
+                  @if (editing()) {
+                    <label class="checkbox-row">
+                      <input type="checkbox" formControlName="isFeatured" />
+                      <span>Destacar en portada</span>
+                    </label>
+                  }
                 </div>
               </div>
             }
 
-            <div class="checks-row">
-              @if (enableLivePrayerRequests) {
-                <label class="checkbox-row">
-                  <input type="checkbox" formControlName="prayerRequestsEnabled" />
-                  <span>Habilitar peticiones de oración en vivo</span>
-                </label>
-              }
-              @if (editing()) {
-                <label class="checkbox-row">
-                  <input type="checkbox" formControlName="isFeatured" />
-                  <span>Destacar en portada</span>
-                </label>
-              }
-            </div>
-
             <footer class="drawer-footer">
               <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancelar</button>
-              <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
-                @if (saving()) {
-                  <app-loader mode="inline" size="xs" tone="inherit" />
-                } @else {
-                  {{ editing() ? 'Guardar cambios' : 'Crear transmisión' }}
-                }
-              </button>
+              @if (editing()) {
+                <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+                  @if (saving()) {
+                    <app-loader mode="inline" size="xs" tone="inherit" />
+                  } @else {
+                    Guardar
+                  }
+                </button>
+              } @else {
+                <button type="submit" class="btn btn-secondary" [disabled]="form.invalid || saving()">
+                  Guardar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-gold"
+                  [disabled]="form.invalid || saving() || activeLinks().length === 0"
+                  (click)="onSubmitAndGoLive()">
+                  @if (saving()) {
+                    <app-loader mode="inline" size="xs" tone="inherit" />
+                  } @else {
+                    Iniciar en vivo
+                  }
+                </button>
+              }
             </footer>
           </form>
         </div>
@@ -218,6 +246,8 @@ interface DraftPlatformLink {
       padding: 0;
       overflow: hidden;
       margin: auto 0;
+      background-color: var(--surface-card);
+      box-shadow: var(--shadow-md);
     }
 
     .drawer-header {
@@ -317,8 +347,48 @@ interface DraftPlatformLink {
       display: flex;
       justify-content: flex-end;
       gap: var(--space-3);
+      flex-wrap: wrap;
       padding-top: var(--space-4);
       border-top: 1px solid var(--border-subtle);
+    }
+
+    .optional-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-canvas);
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .optional-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--text-heading);
+    }
+
+    .optional-chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
+    }
+
+    .optional-chevron.is-open {
+      transform: rotate(180deg);
+    }
+
+    .optional-fields {
+      padding-top: var(--space-1);
     }
   `]
 })
@@ -332,6 +402,7 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
   readonly closed = output<void>();
   readonly resolveRequested = output<string>();
   readonly createSubmitted = output<CreateBroadcastRequest>();
+  readonly createAndGoLiveSubmitted = output<CreateBroadcastRequest>();
   readonly updateSubmitted = output<{ broadcastId: string; request: UpdateBroadcastRequest }>();
   readonly linkUpsertRequested = output<{ broadcastId: string; request: UpsertPlatformLinkRequest }>();
   readonly linkRemoveRequested = output<{ broadcastId: string; platform: LivePlatform }>();
@@ -340,6 +411,7 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
   protected readonly enableLivePrayerRequests = MEDIA_FEATURE_FLAGS.enableLivePrayerRequests;
   protected readonly quickUrl = signal('');
   protected readonly draftLinks = signal<DraftPlatformLink[]>([]);
+  protected readonly showOptionalDetails = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -375,6 +447,7 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
           isFeatured: current.isFeatured
         });
         this.draftLinks.set([]);
+        this.showOptionalDetails.set(true);
       } else {
         this.form.reset({
           title: '',
@@ -391,6 +464,7 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
           isFeatured: false
         });
         this.draftLinks.set([]);
+        this.showOptionalDetails.set(false);
       }
       this.quickUrl.set('');
     }
@@ -501,7 +575,23 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
       return;
     }
 
-    this.createSubmitted.emit({
+    this.createSubmitted.emit(this.buildCreateRequest());
+  }
+
+  protected onSubmitAndGoLive(): void {
+    if (this.form.invalid || this.editing() || this.draftLinks().length === 0) {
+      return;
+    }
+    this.createAndGoLiveSubmitted.emit(this.buildCreateRequest());
+  }
+
+  private buildCreateRequest(): CreateBroadcastRequest {
+    const raw = this.form.getRawValue();
+    const scheduledStartUtc = raw.scheduledStartLocal
+      ? new Date(raw.scheduledStartLocal).toISOString()
+      : null;
+
+    return {
       title: raw.title.trim(),
       description: raw.description.trim() || null,
       speakerName: raw.speakerName.trim() || null,
@@ -517,7 +607,7 @@ export class BroadcastEditorDrawerComponent implements OnChanges {
         chatEnabled: l.chatEnabled,
         displayOrder: idx
       }))
-    });
+    };
   }
 
   private toLocalDateTimeInput(isoUtc: string): string {

@@ -3,7 +3,8 @@ import {
   formatSermonDuration,
   getSpeakerInitials,
   isAllowedSermonEmbedUrl,
-  parseSermonNotes
+  parseSermonNotes,
+  shouldDisplaySpeakerRole
 } from './sermon-format.util';
 
 describe('sermon-format.util', () => {
@@ -30,6 +31,16 @@ describe('sermon-format.util', () => {
     expect(getSpeakerInitials('Juan Pérez')).toBe('JP');
     expect(getSpeakerInitials('Pastor')).toBe('PA');
     expect(getSpeakerInitials('   ')).toBe('IB');
+  });
+
+  it('hides speakerRole when already included in speakerName', () => {
+    expect(shouldDisplaySpeakerRole('Pastor Adrián Muñoz', 'Pastor')).toBe(false);
+    expect(shouldDisplaySpeakerRole('Pastor Adrián Muñoz', 'pastor')).toBe(false);
+    expect(shouldDisplaySpeakerRole('Adrián Muñoz', 'Pastor')).toBe(true);
+    expect(shouldDisplaySpeakerRole('Pastor Adrián Muñoz', 'Pastor Principal')).toBe(true);
+    expect(shouldDisplaySpeakerRole('Alex Rodrigo', 'Predicador')).toBe(true);
+    expect(shouldDisplaySpeakerRole('Alex Rodrigo', '')).toBe(false);
+    expect(shouldDisplaySpeakerRole('Alex Rodrigo', null)).toBe(false);
   });
 
   it('formats YYYY-MM-DD dates consistently', () => {

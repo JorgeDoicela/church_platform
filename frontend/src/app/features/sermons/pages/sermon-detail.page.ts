@@ -31,7 +31,8 @@ import { PublicSermonDetail } from '../models/sermons.models';
 import { PublicSermonsApiService } from '../services/public-sermons-api.service';
 import {
   formatSermonDate,
-  formatSermonDuration
+  formatSermonDuration,
+  shouldDisplaySpeakerRole
 } from '../utils/sermon-format.util';
 
 @Component({
@@ -97,13 +98,60 @@ import {
         <section class="theater-stage" aria-labelledby="sermon-detail-title">
           <div class="public-container theater-stack">
             <nav class="breadcrumb" aria-label="Ruta de navegación">
-              <a routerLink="/sermones">Sermones</a>
-              @if (item.seriesSlug && item.seriesTitle) {
-                <span aria-hidden="true">/</span>
-                <a [routerLink]="['/sermones']" [queryParams]="{ series: item.seriesSlug }">
-                  {{ item.seriesTitle }}
-                </a>
-              }
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item">
+                  <a class="breadcrumb-link breadcrumb-back" routerLink="/sermones">
+                    <svg
+                      class="breadcrumb-back-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true">
+                      <path d="M19 12H5" />
+                      <path d="M12 19l-7-7 7-7" />
+                    </svg>
+                    <span>Sermones</span>
+                  </a>
+                </li>
+                @if (item.seriesSlug && item.seriesTitle) {
+                  <li class="breadcrumb-sep" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </li>
+                  <li class="breadcrumb-item">
+                    <a
+                      class="breadcrumb-link"
+                      [routerLink]="['/sermones']"
+                      [queryParams]="{ series: item.seriesSlug }">
+                      {{ item.seriesTitle }}
+                    </a>
+                  </li>
+                }
+                <li class="breadcrumb-sep" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </li>
+                <li class="breadcrumb-item breadcrumb-current" aria-current="page">
+                  <span class="breadcrumb-current-text" [title]="item.title">{{ item.title }}</span>
+                </li>
+              </ol>
             </nav>
 
             <app-sermon-player [sermon]="item" />
@@ -137,7 +185,7 @@ import {
 
                 <p class="theater-meta">
                   <strong class="meta-speaker">{{ item.speakerName }}</strong>
-                  @if (item.speakerRole) {
+                  @if (shouldShowSpeakerRole(item.speakerName, item.speakerRole)) {
                     <span aria-hidden="true">&middot;</span>
                     <span>{{ item.speakerRole }}</span>
                   }
@@ -169,7 +217,7 @@ import {
         </section>
 
         @if (item.summary || item.tags.length > 0 || (enableSermonStudyNotes && (item.keyQuote || item.notesMarkdown || item.studyGuideUrl))) {
-          <section class="public-section public-section-white">
+          <section class="study-section">
             <div class="public-container study-stack">
               @if (item.summary || item.tags.length > 0) {
                 <div class="summary-block">
@@ -268,23 +316,92 @@ import {
     }
 
     .breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-family: var(--font-heading);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+      width: 100%;
     }
 
-    .breadcrumb a {
-      color: var(--text-primary);
+    .breadcrumb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .breadcrumb-item {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .breadcrumb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 36px;
+      padding-block: var(--space-1);
+      color: var(--accent-link);
+      font-weight: 600;
       text-decoration: none;
+      border-radius: var(--radius-sm);
       transition: color var(--transition-fast);
     }
 
-    .breadcrumb a:hover {
-      color: var(--accent-link);
+    .breadcrumb-link:hover {
+      color: var(--accent-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .breadcrumb-back-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
+    }
+
+    .breadcrumb-back:hover .breadcrumb-back-icon {
+      transform: translateX(-2px);
+    }
+
+    .breadcrumb-sep {
+      display: inline-flex;
+      align-items: center;
+      color: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .breadcrumb-sep svg {
+      width: 1.05rem;
+      height: 1.05rem;
+    }
+
+    .breadcrumb-current {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .breadcrumb-current-text {
+      display: block;
+      color: var(--text-secondary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .breadcrumb-back-icon {
+        transition: none;
+      }
+
+      .breadcrumb-back:hover .breadcrumb-back-icon {
+        transform: none;
+      }
     }
 
     .theater-header {
@@ -368,16 +485,22 @@ import {
       flex-wrap: wrap;
     }
 
+    .study-section {
+      background-color: var(--surface-card);
+      padding: 0 var(--public-section-x) clamp(2.5rem, 4.5vw, 3.75rem);
+    }
+
     .study-stack {
+      max-width: 1060px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: clamp(1.5rem, 3vw, 2.25rem);
       display: flex;
       flex-direction: column;
-      gap: clamp(2.5rem, 4.5vw, 3.75rem);
+      gap: clamp(2rem, 3.5vw, 3rem);
     }
 
     .summary-block {
-      max-width: 820px;
       width: 100%;
-      margin-inline: auto;
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
@@ -463,6 +586,7 @@ export class SermonDetailPageComponent implements OnInit {
 
   protected readonly formatDate = formatSermonDate;
   protected readonly formatDuration = formatSermonDuration;
+  protected readonly shouldShowSpeakerRole = shouldDisplaySpeakerRole;
 
   ngOnInit(): void {
     this.publicBroadcastActive
@@ -524,7 +648,7 @@ export class SermonDetailPageComponent implements OnInit {
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {
     if (item.id === 'logout') {
-      this.authService.logout();
+      this.authService.requestLogoutConfirmation();
     }
   }
 }

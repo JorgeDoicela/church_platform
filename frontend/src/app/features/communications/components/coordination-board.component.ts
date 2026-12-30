@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { SelectComponent, SelectOption } from '../../../shared/components/select';
 import {
   CoordinationTask,
   CoordinationTaskStatus,
@@ -14,10 +15,22 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
   { status: 'Done', label: 'Completadas' }
 ];
 
+const PRIORITY_OPTIONS: readonly SelectOption<TaskPriority>[] = [
+  { value: 'Low', label: 'Prioridad baja' },
+  { value: 'Medium', label: 'Prioridad media' },
+  { value: 'High', label: 'Prioridad alta' },
+  { value: 'Urgent', label: 'Urgente' }
+];
+
+const STATUS_OPTIONS: readonly SelectOption<CoordinationTaskStatus>[] = COLUMNS.map((col) => ({
+  value: col.status,
+  label: col.label
+}));
+
 @Component({
   selector: 'app-coordination-board',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="board-stack" aria-labelledby="board-heading">
@@ -34,12 +47,12 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
             formControlName="title"
             placeholder="Ej. Recortar resumen del domingo y subir portada"
             aria-label="Título de la tarea" />
-          <select class="input" formControlName="priority" aria-label="Prioridad de la tarea">
-            <option value="Low">Prioridad baja</option>
-            <option value="Medium">Prioridad media</option>
-            <option value="High">Prioridad alta</option>
-            <option value="Urgent">Urgente</option>
-          </select>
+          <app-select
+            formControlName="priority"
+            [options]="priorityOptions"
+            variant="pill"
+            size="md"
+            ariaLabel="Prioridad de la tarea" />
           <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Agregar tarea</button>
         </form>
       </div>
@@ -67,15 +80,14 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
                     @if (task.description) {
                       <p class="task-desc">{{ task.description }}</p>
                     }
-                    <select
-                      class="input task-select"
+                    <app-select
+                      class="task-select"
+                      [options]="statusOptions"
                       [value]="task.status"
-                      aria-label="Cambiar estado de la tarea"
-                      (change)="onStatusChange(task.id, $event)">
-                      @for (target of columns; track target.status) {
-                        <option [value]="target.status">{{ target.label }}</option>
-                      }
-                    </select>
+                      variant="field"
+                      size="sm"
+                      ariaLabel="Cambiar estado de la tarea"
+                      (valueChange)="onStatusChange(task.id, $event)" />
                   </article>
                 }
               }
@@ -104,21 +116,20 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
 
     .board-create-form {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 170px auto;
+      grid-template-columns: minmax(0, 1fr) 186px auto;
       gap: var(--space-3);
       align-items: center;
     }
 
     .board-create-form .input {
       border-radius: var(--radius-pill);
-      padding-inline: 1rem;
+      padding-inline: 1.05rem;
     }
 
     .board-column {
-      background-color: var(--surface-card);
-      border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
+      background-color: var(--surface-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
       padding: var(--space-4);
       display: flex;
       flex-direction: column;
@@ -167,8 +178,9 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
 
     .task-card {
       padding: var(--space-4);
-      border-radius: var(--radius-lg);
-      background-color: var(--surface-canvas);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
@@ -218,9 +230,7 @@ const COLUMNS: readonly { status: CoordinationTaskStatus; label: string }[] = [
 
     .task-select {
       margin-top: var(--space-1);
-      min-height: 34px;
-      padding: 0.35rem 0.65rem;
-      font-size: 0.8rem;
+      display: block;
     }
 
     @media (max-width: 720px) {
@@ -239,6 +249,8 @@ export class CoordinationBoardComponent {
   readonly moveTask = output<{ taskId: string; status: CoordinationTaskStatus }>();
 
   protected readonly columns = COLUMNS;
+  protected readonly priorityOptions = PRIORITY_OPTIONS;
+  protected readonly statusOptions = STATUS_OPTIONS;
 
   protected readonly groupedTasks = computed<Record<CoordinationTaskStatus, CoordinationTask[]>>(() => {
     const groups: Record<CoordinationTaskStatus, CoordinationTask[]> = {
@@ -276,8 +288,7 @@ export class CoordinationBoardComponent {
     this.form.reset({ title: '', priority: 'Medium' });
   }
 
-  protected onStatusChange(taskId: string, event: Event): void {
-    const status = (event.target as HTMLSelectElement).value as CoordinationTaskStatus;
+  protected onStatusChange(taskId: string, status: CoordinationTaskStatus): void {
     this.moveTask.emit({ taskId, status });
   }
 

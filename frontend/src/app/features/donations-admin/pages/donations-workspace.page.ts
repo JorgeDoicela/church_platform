@@ -109,7 +109,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
             } @else {
               <div class="stack-sm">
                 @for (ch of channels(); track ch.id) {
-                  <article class="card item-row">
+                  <article class="list-row item-row">
                     <div class="item-info">
                       <div class="item-kicker font-heading">
                         <span class="status-text" [class.is-active]="ch.isActive">{{ ch.isActive ? 'Activo' : 'Oculto' }}</span>
@@ -169,7 +169,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
             } @else {
               <div class="stack-sm">
                 @for (fund of funds(); track fund.id) {
-                  <article class="card item-row">
+                  <article class="list-row item-row">
                     <div class="item-info">
                       <div class="item-kicker font-heading">
                         <span class="status-text" [class.is-active]="fund.isActive">{{ fund.isActive ? 'Activo' : 'Oculto' }}</span>
@@ -225,7 +225,7 @@ type WorkspaceTab = 'channels' | 'funds' | 'faqs';
             } @else {
               <div class="stack-sm">
                 @for (faq of faqs(); track faq.id) {
-                  <article class="card item-row">
+                  <article class="list-row item-row">
                     <div class="item-info">
                       <div class="item-kicker font-heading">
                         <span class="status-text" [class.is-active]="faq.isActive">{{ faq.isActive ? 'Activa' : 'Oculta' }}</span>

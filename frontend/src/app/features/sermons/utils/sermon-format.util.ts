@@ -77,6 +77,37 @@ export function getSpeakerInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
+function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function shouldDisplaySpeakerRole(
+  speakerName: string | null | undefined,
+  speakerRole: string | null | undefined
+): boolean {
+  const normalizedRole = normalizeText(speakerRole ?? '');
+  if (!normalizedRole) {
+    return false;
+  }
+
+  const normalizedName = normalizeText(speakerName ?? '');
+  if (!normalizedName) {
+    return true;
+  }
+
+  const pattern = new RegExp(`(^|\\s)${escapeRegExp(normalizedRole)}($|\\s)`);
+  return !pattern.test(normalizedName);
+}
+
 export interface SermonNoteBlock {
   readonly kind: 'heading' | 'subheading' | 'bullet' | 'quote' | 'paragraph';
   readonly text: string;

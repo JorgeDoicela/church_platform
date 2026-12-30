@@ -229,7 +229,7 @@ export class VisitPageComponent implements OnInit {
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {
     if (item.id === 'logout') {
-      this.authService.logout();
+      this.authService.requestLogoutConfirmation();
     }
   }
 

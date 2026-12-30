@@ -18,34 +18,40 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
     .user-trigger {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-2);
-      height: 38px;
-      padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--nb-bd);
+      border: 0;
       background: transparent;
       color: var(--nb-fg);
       cursor: pointer;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+      transition: transform var(--transition-fast);
     }
 
-    .user-trigger:hover,
-    .user-trigger.is-open {
-      background: var(--nb-hov);
-      border-color: var(--nb-div);
+    .user-trigger:active {
+      transform: scale(0.95);
     }
 
     .user-avatar {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: var(--radius-pill);
       background: var(--accent-primary);
       color: var(--accent-on-primary);
-      font: 700 0.72rem/1 var(--font-heading);
+      font: 700 0.68rem/1 var(--font-heading);
+      letter-spacing: 0.02em;
       display: grid;
       place-items: center;
       overflow: hidden;
       flex-shrink: 0;
+      transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .user-trigger:hover .user-avatar,
+    .user-trigger.is-open .user-avatar {
+      background: var(--accent-primary-hover);
     }
 
     .user-avatar img {
@@ -55,95 +61,115 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
       display: block;
     }
 
-    .user-name {
-      font: 600 0.78rem/1 var(--font-heading);
-      max-width: 130px;
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 14px);
+      right: 0;
+      width: min(268px, calc(100vw - 2rem));
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--surface-card) 96%, transparent);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 14px 36px rgba(var(--scrim-rgb), 0.12),
+        0 2px 8px rgba(var(--scrim-rgb), 0.06);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: top right;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -6px, 0) scale(0.97);
+      transition:
+        opacity 150ms ease,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 200ms;
+    }
+
+    .user-dropdown.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 160ms ease,
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+
+    .user-summary {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: color-mix(in srgb, var(--surface-canvas) 55%, var(--surface-card));
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .user-summary-name {
+      font: 700 0.84rem/1.3 var(--font-heading);
+      letter-spacing: -0.01em;
+      color: var(--text-heading);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .user-chevron {
-      font-size: 0.85rem;
-      color: var(--nb-mut);
-      transition: transform var(--transition-fast);
-    }
-
-    .user-chevron.is-rotated {
-      transform: rotate(180deg);
-    }
-
-    .user-dropdown {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      min-width: 248px;
-      padding: var(--space-2);
-      border-radius: var(--radius-lg);
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-md);
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .user-summary {
-      padding: var(--space-2) var(--space-3) var(--space-3);
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: var(--space-1);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .user-summary-name {
-      font: 700 0.86rem/1.3 var(--font-heading);
-      color: var(--text-primary);
-    }
-
     .user-summary-sub {
-      font: 400 0.76rem/1.35 var(--font-sans);
+      font: 400 0.74rem/1.35 var(--font-sans);
       color: var(--text-secondary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .menu-list {
+      padding: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .user-divider {
       height: 1px;
       background: var(--border-subtle);
-      margin: var(--space-1) 0;
+      margin: 0.35rem -0.4rem;
     }
 
     .menu-item {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: 0.7rem;
       width: 100%;
-      padding: 0.6rem var(--space-3);
-      border-radius: var(--radius-md);
+      padding: 0.55rem 0.65rem;
+      border-radius: 10px;
       border: 0;
       background: transparent;
       color: var(--text-primary);
       text-decoration: none;
       text-align: left;
       cursor: pointer;
-      font: 500 0.84rem/1.25 var(--font-sans);
+      font: 500 0.82rem/1.25 var(--font-heading);
+      letter-spacing: -0.01em;
       transition: background-color var(--transition-fast), color var(--transition-fast);
     }
 
-    .menu-item:hover:not(:disabled) {
-      background: var(--surface-elevated);
+    .menu-item:hover:not(:disabled),
+    .menu-item:focus-visible:not(:disabled) {
+      background: var(--surface-canvas);
       color: var(--accent-primary);
+      outline: none;
     }
 
     .menu-item.is-danger {
       color: var(--status-danger-text);
     }
 
-    .menu-item.is-danger:hover:not(:disabled) {
+    .menu-item.is-danger:hover:not(:disabled),
+    .menu-item.is-danger:focus-visible:not(:disabled) {
       background: var(--status-danger-bg);
       color: var(--status-danger-text);
     }
@@ -155,29 +181,43 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
 
     .menu-item-icon {
       font-size: 0.95rem;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+
+    .menu-item:hover:not(:disabled) .menu-item-icon,
+    .menu-item:focus-visible:not(:disabled) .menu-item-icon {
+      color: var(--accent-primary);
+    }
+
+    .menu-item.is-danger .menu-item-icon {
       color: inherit;
     }
 
     .menu-item-copy {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 0.1rem;
       min-width: 0;
     }
 
+    .menu-item-label {
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
     .menu-item-desc {
-      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 400;
+      line-height: 1.3;
       color: var(--text-secondary);
     }
 
-    @media (max-width: 640px) {
-      .user-name,
-      .user-chevron {
-        display: none;
-      }
-
-      .user-trigger {
-        padding: 0.2rem;
+    @media (prefers-reduced-motion: reduce) {
+      .user-trigger,
+      .user-dropdown {
+        transition: none;
       }
     }
   `],
@@ -193,24 +233,28 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
       (click)="toggle.emit()">
       <span class="user-avatar" aria-hidden="true">
         @if (user().avatarUrl; as avatar) {
-          <img [src]="avatar" [alt]="user().name" width="30" height="30" decoding="async" />
+          <img [src]="avatar" [alt]="user().name" width="28" height="28" decoding="async" />
         } @else {
           {{ computedInitials() }}
         }
       </span>
-      <span class="user-name">{{ firstName() }}</span>
-      <app-top-navbar-icon class="user-chevron" [class.is-rotated]="open()" name="chevron-down" />
     </button>
 
-    @if (open()) {
-      <div id="top-navbar-user-menu" class="user-dropdown" role="menu">
-        <div class="user-summary">
-          <span class="user-summary-name">{{ user().name }}</span>
-          @if (user().subtitle) {
-            <span class="user-summary-sub">{{ user().subtitle }}</span>
-          }
-        </div>
+    <div
+      id="top-navbar-user-menu"
+      class="user-dropdown"
+      [class.is-open]="open()"
+      role="menu"
+      [attr.aria-hidden]="!open()"
+      [attr.inert]="open() ? null : ''">
+      <div class="user-summary">
+        <span class="user-summary-name">{{ user().name }}</span>
+        @if (user().subtitle) {
+          <span class="user-summary-sub">{{ user().subtitle }}</span>
+        }
+      </div>
 
+      <div class="menu-list">
         @for (item of items(); track item.id) {
           @if (item.dividerBefore) {
             <div class="user-divider" role="separator"></div>
@@ -227,7 +271,7 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
                 <app-top-navbar-icon class="menu-item-icon" [name]="item.icon" />
               }
               <span class="menu-item-copy">
-                <span>{{ item.label }}</span>
+                <span class="menu-item-label">{{ item.label }}</span>
                 @if (item.description) {
                   <span class="menu-item-desc">{{ item.description }}</span>
                 }
@@ -245,7 +289,7 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
                 <app-top-navbar-icon class="menu-item-icon" [name]="item.icon" />
               }
               <span class="menu-item-copy">
-                <span>{{ item.label }}</span>
+                <span class="menu-item-label">{{ item.label }}</span>
                 @if (item.description) {
                   <span class="menu-item-desc">{{ item.description }}</span>
                 }
@@ -254,7 +298,7 @@ import { NavbarUser, NavbarUserMenuItem } from './top-navbar.models';
           }
         }
       </div>
-    }
+    </div>
   `
 })
 export class TopNavbarUserMenuComponent {
@@ -264,11 +308,6 @@ export class TopNavbarUserMenuComponent {
 
   readonly toggle = output<void>();
   readonly itemSelected = output<NavbarUserMenuItem>();
-
-  protected readonly firstName = computed(() => {
-    const trimmed = this.user().name.trim();
-    return trimmed.split(/\s+/)[0] || trimmed;
-  });
 
   protected readonly computedInitials = computed(() => {
     const explicit = this.user().initials?.trim();

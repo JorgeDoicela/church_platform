@@ -134,6 +134,7 @@ type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
               [busy]="state.saving()"
               (edit)="openEdit($event)"
               (goLive)="state.goLive($event)"
+              (reschedule)="state.reschedule($event.broadcastId, $event.scheduledStartUtc)"
               (end)="state.end($event)"
               (archive)="state.archive($event)"
               (delete)="onDelete($event)"
@@ -178,6 +179,7 @@ type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
         (closed)="closeDrawer()"
         (resolveRequested)="onResolveUrl($event)"
         (createSubmitted)="onCreate($event)"
+        (createAndGoLiveSubmitted)="onCreateAndGoLive($event)"
         (updateSubmitted)="onUpdate($event)"
         (linkUpsertRequested)="onUpsertLink($event)"
         (linkRemoveRequested)="onRemoveLink($event)" />
@@ -193,43 +195,11 @@ type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
       margin-right: var(--space-2);
     }
 
-    .notice-banner {
-      padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-lg);
-      background-color: var(--accent-soft);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      margin-bottom: var(--space-4);
-    }
-
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
       margin-bottom: var(--space-5);
-    }
-
-    .filter-pill {
-      padding: 0.42rem 0.95rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-card);
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-    }
-
-    .filter-pill:hover {
-      border-color: var(--accent-primary);
-      color: var(--text-primary);
-    }
-
-    .filter-pill.active {
-      background-color: var(--accent-primary);
-      border-color: var(--accent-primary);
-      color: var(--accent-on-primary);
     }
   `]
 })
@@ -327,6 +297,10 @@ export class BroadcastingWorkspacePageComponent implements OnInit {
 
   protected onCreate(request: CreateBroadcastRequest): void {
     this.state.create(request, () => this.closeDrawer());
+  }
+
+  protected onCreateAndGoLive(request: CreateBroadcastRequest): void {
+    this.state.createAndGoLive(request, () => this.closeDrawer());
   }
 
   protected onUpdate(payload: { broadcastId: string; request: UpdateBroadcastRequest }): void {

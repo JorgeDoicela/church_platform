@@ -135,6 +135,40 @@ export class BroadcastingStateService {
     });
   }
 
+  createAndGoLive(request: CreateBroadcastRequest, onSuccess?: (live: LiveBroadcast) => void): void {
+    const ministryId = this._ministryId();
+    if (!ministryId) return;
+
+    this._saving.set(true);
+    this._error.set(null);
+    this._notice.set(null);
+
+    this.api.create(ministryId, request).subscribe({
+      next: (created) => {
+        this._broadcasts.update((list) => [created, ...list]);
+        this.api.goLive(ministryId, created.id).subscribe({
+          next: (live) => {
+            this.replaceInList(live);
+            this._saving.set(false);
+            this._notice.set('¡Transmisión creada y en vivo ahora!');
+            onSuccess?.(live);
+          },
+          error: (err: ProblemDetailsError) => {
+            this._saving.set(false);
+            this._error.set(
+              err.detail || 'La transmisión se creó como borrador, pero no se pudo iniciar en vivo.'
+            );
+            onSuccess?.(created);
+          }
+        });
+      },
+      error: (err: ProblemDetailsError) => {
+        this._saving.set(false);
+        this._error.set(err.detail || 'No se pudo crear la transmisión.');
+      }
+    });
+  }
+
   update(broadcastId: string, request: UpdateBroadcastRequest, onSuccess?: (updated: LiveBroadcast) => void): void {
     const ministryId = this._ministryId();
     if (!ministryId) return;
@@ -193,6 +227,26 @@ export class BroadcastingStateService {
       error: (err: ProblemDetailsError) => {
         this._saving.set(false);
         this._error.set(err.detail || 'No se pudo eliminar el enlace de plataforma.');
+      }
+    });
+  }
+
+  reschedule(broadcastId: string, scheduledStartUtc: string): void {
+    const ministryId = this._ministryId();
+    if (!ministryId) return;
+
+    this._saving.set(true);
+    this._error.set(null);
+
+    this.api.schedule(ministryId, broadcastId, scheduledStartUtc).subscribe({
+      next: (updated) => {
+        this.replaceInList(updated);
+        this._saving.set(false);
+        this._notice.set('Transmisión devuelta a estado Programada.');
+      },
+      error: (err: ProblemDetailsError) => {
+        this._saving.set(false);
+        this._error.set(err.detail || 'No se pudo devolver la transmisión a Programada.');
       }
     });
   }

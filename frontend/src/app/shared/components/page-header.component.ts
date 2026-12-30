@@ -25,9 +25,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-5);
       margin-bottom: var(--space-6);
-      padding-bottom: var(--space-5);
+      padding-bottom: var(--space-6);
       border-bottom: 1px solid var(--border-subtle);
       flex-wrap: wrap;
     }
@@ -35,26 +35,26 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .header-copy {
       display: flex;
       flex-direction: column;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
 
     .title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-size: clamp(1.75rem, 2.8vw, 2.45rem);
       font-weight: 700;
       line-height: var(--leading-heading);
-      letter-spacing: -0.025em;
+      letter-spacing: var(--tracking-display);
       color: var(--text-heading);
       text-wrap: balance;
     }
 
     .subtitle {
-      margin: var(--space-1) 0 0;
+      margin: 0;
       color: var(--text-secondary);
-      font-size: 0.94rem;
-      line-height: 1.58;
-      max-width: 66ch;
+      font-size: clamp(0.95rem, 1.1vw, 1.04rem);
+      line-height: var(--leading-body);
+      max-width: 64ch;
     }
 
     .actions {
@@ -62,6 +62,17 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       gap: var(--space-2);
       align-items: center;
       flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .page-header {
+        margin-bottom: var(--space-5);
+        padding-bottom: var(--space-5);
+      }
+
+      .title {
+        font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+      }
     }
   `]
 })

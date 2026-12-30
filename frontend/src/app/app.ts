@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { LogoutConfirmModalComponent } from './core/auth/logout-confirm-modal.component';
 import { ThemeService } from './core/services/theme.service';
 import { AssistantWidgetComponent } from './shared/components/assistant-widget/assistant-widget.component';
 import { GlobalSearchModalComponent } from './shared/components/global-search/global-search-modal.component';
@@ -30,10 +31,11 @@ export function isPublicSiteRoute(url: string): boolean {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AssistantWidgetComponent, GlobalSearchModalComponent],
+  imports: [RouterOutlet, AssistantWidgetComponent, GlobalSearchModalComponent, LogoutConfirmModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <router-outlet />
+    <app-logout-confirm-modal />
     @if (isPublicPage()) {
       <app-global-search-modal />
       @defer (on idle) {
