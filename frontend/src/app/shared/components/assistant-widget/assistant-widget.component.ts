@@ -13,10 +13,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ThemeService } from '../../../core/services/theme.service';
-import {
-  ASSISTANT_QUICK_PROMPTS,
-  PublicAssistantService
-} from '../../assistant/public-assistant.service';
+import { PublicAssistantService } from '../../assistant/public-assistant.service';
 import { LoaderComponent } from '../loader/loader.component';
 import { MarkdownContentComponent } from '../markdown-content/markdown-content.component';
 
@@ -33,7 +30,6 @@ export class AssistantWidgetComponent {
   private readonly router = inject(Router);
   private readonly theme = inject(ThemeService);
 
-  protected readonly quickPrompts = ASSISTANT_QUICK_PROMPTS;
   protected readonly maxInputLength = 600;
   protected readonly isOpen = signal(false);
   protected readonly draft = signal('');
@@ -128,14 +124,6 @@ export class AssistantWidgetComponent {
   protected navigateFromFallback(path: string): void {
     this.isOpen.set(false);
     void this.router.navigateByUrl(path);
-  }
-
-  protected async sendQuickPrompt(prompt: string): Promise<void> {
-    if (this.assistant.isSending() || this.assistant.hasReachedLimit()) {
-      return;
-    }
-
-    await this.assistant.sendMessage(prompt, this.router.url);
   }
 
   protected onKeyDown(event: KeyboardEvent): void {

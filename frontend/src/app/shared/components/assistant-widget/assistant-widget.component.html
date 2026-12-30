@@ -64,19 +64,6 @@
                 Pregúntanos sobre horarios, ubicación o tu primera visita.
               </p>
             </div>
-
-            <div class="assistant-prompts" role="group" aria-label="Preguntas frecuentes">
-              @for (prompt of quickPrompts; track prompt) {
-                <button
-                  type="button"
-                  class="assistant-prompt-btn"
-                  (click)="sendQuickPrompt(prompt)"
-                  [disabled]="assistant.isSending()"
-                >
-                  {{ prompt }}
-                </button>
-              }
-            </div>
           </div>
         } @else {
           <div class="assistant-thread">

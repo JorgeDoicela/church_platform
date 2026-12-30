@@ -151,38 +151,6 @@
   gap: var(--space-2);
 }
 
-.assistant-prompts {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.assistant-prompt-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 0.42rem 0.9rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--accent-link);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-
-  &:hover:not(:disabled) {
-    color: var(--accent-link-hover);
-    background-color: color-mix(in srgb, var(--surface-elevated) 55%, transparent);
-  }
-
-  &:disabled { opacity: 0.45; cursor: not-allowed; }
-}
-
 .assistant-bubble {
   max-width: 88%;
   padding: var(--space-2) var(--space-3);

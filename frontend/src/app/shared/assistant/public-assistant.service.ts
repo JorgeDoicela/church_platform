@@ -6,13 +6,6 @@ import {
   SendAssistantMessageRequest
 } from './public-assistant.models';
 
-export const ASSISTANT_QUICK_PROMPTS: readonly string[] = [
-  'Horarios de reunión',
-  'Cómo llegar a la iglesia',
-  'Misión, visión y creencias',
-  'Cómo donar u ofrendar'
-];
-
 interface SseDeltaPayload {
   readonly text?: string;
 }

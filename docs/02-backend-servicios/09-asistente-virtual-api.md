@@ -16,7 +16,7 @@ sequenceDiagram
     participant DB as PostgreSQL 17
     participant LLM as GroqChatClient
 
-    U->>W: Envía pregunta o prompt rápido
+    U->>W: Envía pregunta
     W->>API: POST /api/public/assistant/chat/stream (SSE)
     API->>SVC: PrepareStreamAsync(request, fingerprint)
     SVC->>CTX: GetContextAsync()
@@ -65,6 +65,6 @@ Implementado en [CachedAssistantContextProvider.cs](../../backend/src/ChurchPlat
 
 | Archivo | Responsabilidad |
 | :--- | :--- |
-| [public-assistant.service.ts](../../frontend/src/app/shared/assistant/public-assistant.service.ts) | Cliente SSE con Signals (`messages`, `isSending`, `isAwaitingFirstToken`, `feedback`, `remainingMessages`), clasificación tipada de fallbacks (`rate_limited`, `service_busy`, `network`, `validation`), reintento (`retryLastMessage`) y sugerencias rápidas (`ASSISTANT_QUICK_PROMPTS`). |
+| [public-assistant.service.ts](../../frontend/src/app/shared/assistant/public-assistant.service.ts) | Cliente SSE con Signals (`messages`, `isSending`, `isAwaitingFirstToken`, `feedback`, `remainingMessages`), clasificación tipada de fallbacks (`rate_limited`, `service_busy`, `network`, `validation`) y reintento (`retryLastMessage`). |
 | [assistant-widget.component.ts](../../frontend/src/app/shared/components/assistant-widget/assistant-widget.component.ts) | Botón flotante y panel conversacional global con renderizado Markdown, manejo de teclado (`Enter`/`Escape`), tarjeta de fallback amable con accesos directos (`/visitanos`, `/sermones`, `/donaciones`, `contacto@ibss-ec.com`) y botón de reintento. |
 | [public-assistant.service.spec.ts](../../frontend/src/app/shared/assistant/public-assistant.service.spec.ts) | Pruebas unitarias Vitest del cliente SSE, rollback ante errores, clasificación de `429`/`service_busy` y reintento automático. |
