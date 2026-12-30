@@ -43,7 +43,7 @@ public sealed record PublicDonationsOverviewDto(
     string? TurnstileSiteKey);
 
 public sealed record RevealDonationChannelsRequest(
-    [property: MaxLength(2048)] string? TurnstileToken);
+    [MaxLength(2048)] string? TurnstileToken);
 
 public sealed record RevealedDonationChannelsDto(
     IReadOnlyList<PublicDonationChannelDto> Channels);
@@ -94,37 +94,37 @@ public sealed record DonationFaqDto(
 
 public sealed record UpsertDonationChannelRequest(
     DonationChannelType ChannelType,
-    [property: Required, MaxLength(160)] string Title,
-    [property: MaxLength(120)] string BankName,
+    [Required, MaxLength(160)] string Title,
+    [MaxLength(120)] string BankName,
     BankAccountType AccountType,
-    [property: MaxLength(80)] string AccountNumber,
-    [property: MaxLength(160)] string AccountHolderName,
-    [property: MaxLength(60)] string AccountHolderDocument,
-    [property: MaxLength(3)] string CurrencyCode,
-    [property: MaxLength(1000)] string? QrImageUrl,
-    [property: MaxLength(1000)] string? ExternalUrl,
-    [property: MaxLength(1000)] string Instructions,
+    [MaxLength(80)] string AccountNumber,
+    [MaxLength(160)] string AccountHolderName,
+    [MaxLength(60)] string AccountHolderDocument,
+    [MaxLength(3)] string CurrencyCode,
+    [MaxLength(1000)] string? QrImageUrl,
+    [MaxLength(1000)] string? ExternalUrl,
+    [MaxLength(1000)] string Instructions,
     bool IsPrimary = false,
     bool IsActive = true,
     int? DisplayOrder = null);
 
 public sealed record UpsertDonationFundRequest(
-    [property: Required, MaxLength(140)] string Name,
-    [property: MaxLength(100)] string? Slug,
-    [property: Required, MaxLength(1000)] string Description,
-    [property: MaxLength(120)] string ScriptureReference,
-    [property: MaxLength(80)] string SuggestedConcept,
+    [Required, MaxLength(140)] string Name,
+    [MaxLength(100)] string? Slug,
+    [Required, MaxLength(1000)] string Description,
+    [MaxLength(120)] string ScriptureReference,
+    [MaxLength(80)] string SuggestedConcept,
     bool IsActive = true,
     int? DisplayOrder = null);
 
 public sealed record UpsertDonationFaqRequest(
-    [property: Required, MaxLength(240)] string Question,
-    [property: Required, MaxLength(2000)] string Answer,
+    [Required, MaxLength(240)] string Question,
+    [Required, MaxLength(2000)] string Answer,
     bool IsActive = true,
     int? DisplayOrder = null);
 
 public sealed record ReorderDonationsRequest(
-    [property: Required] IReadOnlyList<Guid> OrderedIds);
+    [Required] IReadOnlyList<Guid> OrderedIds);
 
 public sealed record UploadedQrImageDto(
     string Url,
