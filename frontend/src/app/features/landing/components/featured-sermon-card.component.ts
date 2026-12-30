@@ -31,17 +31,6 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
               allowfullscreen
               referrerpolicy="strict-origin-when-cross-origin">
             </iframe>
-
-            <div class="playing-toolbar">
-              @if (sermon().slug) {
-                <a class="btn btn-secondary btn-sm" [routerLink]="['/sermones', sermon().slug]">
-                  <span>Ver sermón</span>
-                </a>
-              }
-              <button type="button" class="btn btn-secondary btn-sm" (click)="playing.set(false)">
-                Cerrar
-              </button>
-            </div>
           </div>
         } @else {
           <img
@@ -256,15 +245,6 @@ const ALLOWED_EMBED_HOSTS = new Set<string>([
       width: 100%;
       height: 100%;
       border: 0;
-    }
-
-    .playing-toolbar {
-      position: absolute;
-      top: var(--space-4);
-      right: var(--space-4);
-      z-index: 2;
-      display: flex;
-      gap: var(--space-2);
     }
 
     @media (max-width: 768px) {
