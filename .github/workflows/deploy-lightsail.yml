@@ -38,8 +38,7 @@ jobs:
           dotnet test backend/tests/ChurchPlatform.Domain.UnitTests/ChurchPlatform.Domain.UnitTests.csproj -c Release
           dotnet publish backend/src/ChurchPlatform.Api/ChurchPlatform.Api.csproj \
             -c Release \
-            -r linux-x64 \
-            --no-self-contained \
+            -p:UseAppHost=false \
             -o publish/backend
 
       - name: Build Frontend (Angular 21)

@@ -113,7 +113,7 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
 
 - **Integración Continua ([ci.yml](../../.github/workflows/ci.yml)):** En cada `push` o `pull_request` a `main`, compila `backend/ChurchPlatform.sln` en `Release`, ejecuta las pruebas unitarias de dominio (`ChurchPlatform.Domain.UnitTests`), compila el bundle de producción de Angular (`npm run build`) y ejecuta las pruebas unitarias de frontend (`npx ng test --watch=false`).
 - **Despliegue ([deploy-lightsail.yml](../../.github/workflows/deploy-lightsail.yml)):** Se ejecuta en `push` a `main` o manualmente (`workflow_dispatch`) con control de concurrencia (`deploy-lightsail-production`). Requiere los secretos de GitHub Actions `LIGHTSAIL_HOST`, `LIGHTSAIL_USER` y `LIGHTSAIL_SSH_KEY`:
-  - Publica `ChurchPlatform.Api` (`linux-x64`, `--no-self-contained`) y compila el frontend en configuración `production`.
+  - Publica `ChurchPlatform.Api` en modo framework-dependent portable (`-p:UseAppHost=false`, compatible tanto con `linux-x64` como con `linux-arm64` / Oracle Ampere A1) y compila el frontend en configuración `production`.
   - Sincroniza artefactos vía `rsync` con verificación de host SSH (`StrictHostKeyChecking=yes`).
   - Copia imágenes semilla de `/images/uploads/` hacia `/var/lib/church_platform/uploads/` con `--ignore-existing` (sin `--delete`) para preservar las subidas existentes de producción, y aplica `chown -R churchapp:www-data`, `chmod -R g+rX` y `chmod g+s` para heredar permisos de lectura para Nginx.
   - Reinicia `church_platform_api`, valida `nginx -t`, recarga `nginx` y verifica `GET /health`, `/api/public/sermons/featured?recentCount=3` y `/api/public/broadcasts/active`.

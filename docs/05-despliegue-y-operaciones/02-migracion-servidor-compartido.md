@@ -136,10 +136,11 @@ Al copiar [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platf
   ```
 - Si otro sitio en Nginx ya controla `worker_processes` en `/etc/nginx/nginx.conf`, respeta la configuración global del nuevo servidor (`auto` o el número acorde a la cantidad de vCPU).
 
-### 4.3 PostgreSQL compartido
+### 4.3 PostgreSQL compartido y pool acotado
 
 - El perfil de bajo consumo documentado en [Entorno Local, Variables y Despliegue](01-entorno-local-y-variables.md) (`shared_buffers = 64MB`, `max_connections = 35`) está dimensionado para un VPS de 1 GB dedicado.
 - En un servidor compartido con más proyectos sobre la misma instancia de PostgreSQL, ajusta `max_connections` (por ejemplo `60` a `100`) y `shared_buffers` (~25% de la RAM del nuevo VPS), manteniendo siempre un usuario y una base de datos aislados por proyecto.
+- La cadena `ConnectionStrings:DefaultConnection` incluye `Maximum Pool Size=15;Minimum Pool Size=0;Connection Idle Lifetime=60` (ver [appsettings.Production.example.json](../../deploy/lightsail/appsettings.Production.example.json)) para que `church_platform` nunca acapare conexiones del PostgreSQL compartido y libere conexiones inactivas al minuto.
 
 ### 4.4 Cuotas de systemd para la API `.NET 10`
 
@@ -150,12 +151,13 @@ La unidad [church_platform_api.service](../../deploy/lightsail/church_platform_a
 
 ### 4.5 Consideraciones para Servidores ARM64 / `aarch64` (ej. Oracle Cloud Always Free Ampere A1)
 
-Si el servidor destino utiliza arquitectura **ARM64 (`aarch64`)** (por ejemplo, una instancia Oracle Cloud Ampere A1 de 4 vCPU y 24 GB RAM):
+Si el servidor destino utiliza arquitectura **ARM64 (`aarch64`)** (por ejemplo, una instancia Oracle Cloud Ampere A1 de 4 vCPU, 24 GB RAM y 100 GB de almacenamiento):
 
-1. **Workflow de publicación ([deploy-lightsail.yml](../../.github/workflows/deploy-lightsail.yml)):** reemplaza `-r linux-x64` por `-r linux-arm64` (o elimina la bandera `-r` para publicar un binario framework-dependent portable entre `x64` y `arm64`).
+1. **Workflow de publicación ([deploy-lightsail.yml](../../.github/workflows/deploy-lightsail.yml)):** ya publica en modo framework-dependent portable (`-p:UseAppHost=false`), por lo que despliega sin cambios tanto en servidores `linux-x64` como en `linux-arm64` (ejecutado vía `/usr/bin/dotnet ChurchPlatform.Api.dll`).
 2. **Runtime `.NET 10`:** instala el paquete `aspnetcore-runtime-10.0` correspondiente a `arm64` desde los repositorios oficiales de Microsoft o mediante `dotnet-install.sh --runtime aspnetcore --channel 10.0 --architecture arm64`.
 3. **Firewall en Oracle Cloud (OCI):** abre los puertos TCP `80` y `443` tanto en la **Security List / Network Security Group (NSG)** de la consola de OCI como en el firewall interno del sistema operativo (`iptables`/`nftables`, ya que las imágenes Ubuntu/Debian de OCI bloquean tráfico entrante por defecto).
-4. **PostgreSQL en servidor compartido de 24 GB RAM:** ajusta los parámetros de PostgreSQL al tamaño del nuevo equipo (por ejemplo `shared_buffers = 1GB` o `2GB`, `effective_cache_size = 6GB`, `max_connections = 100`), manteniendo un rol y una base de datos independientes por proyecto y conservando las cuotas `systemd` de la API para aislar cada aplicación.
+4. **PostgreSQL en servidor compartido de 24 GB RAM:** ajusta los parámetros de PostgreSQL al tamaño del nuevo equipo (por ejemplo `shared_buffers = 1GB` o `2GB`, `effective_cache_size = 6GB`, `max_connections = 100`), manteniendo un rol y una base de datos independientes por proyecto, el pool acotado (`Maximum Pool Size=15;Minimum Pool Size=0;Connection Idle Lifetime=60`) y las cuotas `systemd` de la API para aislar cada aplicación.
+5. **Huella de referencia en producción:** en operación real, `church_platform_api` consume ~105 MB de RAM en cgroup (acotado por `MemoryMax=480M` y `CPUQuota=75%`), ~38 MB totales de disco (12 MB backend, 15 MB frontend, 0.5 MB WebP iniciales, 10 MB BD) y 3 conexiones activas a PostgreSQL. Con Cloudflare en modo Proxied y caché `immutable`, los archivos estáticos se sirven mayoritariamente desde el edge sin requerir Cloudflare Pages ni R2 en volúmenes iniciales.
 
 Activa la unidad y Nginx en el nuevo servidor:
 
