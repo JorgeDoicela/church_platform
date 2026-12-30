@@ -85,39 +85,46 @@ builder.Services.AddOutputCache(options =>
 
     options.AddPolicy(OutputCachePolicies.PublicSchedules, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicSchedules));
 
     options.AddPolicy(OutputCachePolicies.PublicEvents, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
             .SetVaryByQuery("limit")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicEvents));
 
     options.AddPolicy(OutputCachePolicies.PublicDonations, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicDonations));
 
     options.AddPolicy(OutputCachePolicies.PublicFeaturedQuote, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicFeaturedQuote));
 
     options.AddPolicy(OutputCachePolicies.PublicSermons, policy =>
         policy.Expire(TimeSpan.FromMinutes(2))
+            .SetLocking(false)
             .SetVaryByQuery("*")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicSermons));
 
     options.AddPolicy(OutputCachePolicies.PublicBroadcasts, policy =>
         policy.Expire(TimeSpan.FromSeconds(30))
+            .SetLocking(false)
             .SetVaryByQuery("*")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicBroadcasts));
 
     options.AddPolicy(OutputCachePolicies.PublicSearch, policy =>
         policy.Expire(TimeSpan.FromSeconds(60))
+            .SetLocking(false)
             .SetVaryByQuery("q", "scope", "limit")
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicSearch)

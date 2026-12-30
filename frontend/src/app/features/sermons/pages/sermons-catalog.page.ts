@@ -80,18 +80,15 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       <section id="catalog-body" class="catalog-body public-section-white" aria-labelledby="catalog-list-heading">
         <div class="public-container catalog-stack">
           <div class="catalog-controls">
-            <div class="catalog-heading-row">
-              <div class="catalog-title-group">
-                <span class="public-eyebrow">CATÁLOGO DE PREDICACIONES</span>
-                <h2 id="catalog-list-heading" class="catalog-heading">
-                  @if (hasActiveFilters()) {
-                    Resultados de búsqueda
-                  } @else {
-                    Todas las predicaciones
-                  }
-                </h2>
-              </div>
-              <span class="results-count">{{ totalCount() }} {{ totalCount() === 1 ? 'sermón' : 'sermones' }}</span>
+            <div class="catalog-title-group">
+              <span class="public-eyebrow">CATÁLOGO DE PREDICACIONES</span>
+              <h2 id="catalog-list-heading" class="catalog-heading">
+                @if (hasActiveFilters()) {
+                  Resultados de búsqueda
+                } @else {
+                  Todas las predicaciones
+                }
+              </h2>
             </div>
 
             @if (seriesList().length > 0) {
@@ -217,14 +214,6 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       gap: var(--space-5);
     }
 
-    .catalog-heading-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
     .catalog-title-group {
       display: flex;
       flex-direction: column;
@@ -239,13 +228,6 @@ import { PublicSermonsApiService } from '../services/public-sermons-api.service'
       line-height: var(--leading-heading);
       letter-spacing: var(--tracking-heading);
       color: var(--text-heading);
-    }
-
-    .results-count {
-      font-family: var(--font-heading);
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-secondary);
     }
 
     .series-strip {

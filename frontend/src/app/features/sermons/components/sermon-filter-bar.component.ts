@@ -98,16 +98,12 @@ import { FormsModule } from '@angular/forms';
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
-      padding: var(--space-3);
-      border-radius: var(--radius-xl);
-      background-color: var(--surface-canvas);
-      border: 1px solid var(--border-subtle);
     }
 
     .filter-row {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--space-2);
       flex-wrap: wrap;
     }
 
@@ -144,6 +140,10 @@ import { FormsModule } from '@angular/forms';
       color: var(--text-secondary);
     }
 
+    .search-input:hover {
+      border-color: var(--border-strong);
+    }
+
     .search-input:focus {
       outline: none;
       border-color: var(--accent-primary);
@@ -171,12 +171,17 @@ import { FormsModule } from '@angular/forms';
       font-family: var(--font-sans);
       font-size: 0.86rem;
       cursor: pointer;
-      transition: border-color var(--transition-fast);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .filter-select:hover {
+      border-color: var(--border-strong);
     }
 
     .filter-select:focus {
       outline: none;
       border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 12%, transparent);
     }
 
     .search-btn {
@@ -203,8 +208,6 @@ import { FormsModule } from '@angular/forms';
       display: flex;
       align-items: center;
       gap: var(--space-2);
-      padding: var(--space-2) var(--space-3) 0;
-      border-top: 1px solid var(--border-subtle);
       font-size: 0.84rem;
     }
 
@@ -218,10 +221,6 @@ import { FormsModule } from '@angular/forms';
     }
 
     @media (max-width: 720px) {
-      .filter-bar {
-        border-radius: var(--radius-lg);
-      }
-
       .select-group {
         width: 100%;
       }

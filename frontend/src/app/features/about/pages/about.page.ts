@@ -78,13 +78,7 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
         </div>
       </section>
 
-      <section id="que-creemos" class="public-section public-section-white about-anchor" aria-labelledby="beliefs-heading">
-        <div class="public-container">
-          <app-about-beliefs [beliefs]="content.beliefs" />
-        </div>
-      </section>
-
-      <section id="ministerios" class="public-section public-section-tinted about-anchor" aria-labelledby="ministries-heading">
+      <section id="ministerios" class="public-section public-section-white about-anchor" aria-labelledby="ministries-heading">
         <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">VIDA EN COMUNIDAD</span>
@@ -94,6 +88,12 @@ import { ABOUT_PAGE_CONTENT } from '../data/about.content';
             </p>
           </div>
           <app-about-ministries [ministries]="content.ministries" />
+        </div>
+      </section>
+
+      <section id="que-creemos" class="public-section public-section-tinted about-anchor" aria-labelledby="beliefs-heading">
+        <div class="public-container">
+          <app-about-beliefs [beliefs]="content.beliefs" />
         </div>
       </section>
 
