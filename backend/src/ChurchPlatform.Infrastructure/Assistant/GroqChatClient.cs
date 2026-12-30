@@ -37,124 +37,55 @@ public sealed class GroqChatClient(
             return AssistantProviderResponse.Failure(AssistantProviderFailureReason.NotConfigured);
         }
 
-        var model = string.IsNullOrWhiteSpace(_options.Model) ? "openai/gpt-oss-20b" : _options.Model.Trim();
+        var models = _options.ResolveModelChain();
         var maxTokens = Math.Clamp(_options.MaxCompletionTokens, 64, 2048);
         var temperature = Math.Clamp(_options.Temperature, 0.0, 1.0);
+        var messagePayloads = messages.Select(m => new GroqMessagePayload(m.Role, m.Content)).ToList();
 
-        var payload = new GroqChatCompletionRequest(
-            model,
-            messages.Select(m => new GroqMessagePayload(m.Role, m.Content)).ToList(),
-            maxTokens,
-            temperature);
+        AssistantProviderFailureReason lastFailure = AssistantProviderFailureReason.UpstreamUnavailable;
 
-        var stopwatch = Stopwatch.StartNew();
-
-        try
+        for (var i = 0; i < models.Count; i++)
         {
-            var client = httpClientFactory.CreateClient("GroqApi");
-            using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
-            {
-                Content = new StringContent(
-                    JsonSerializer.Serialize(payload, SerializerOptions),
-                    Encoding.UTF8,
-                    "application/json")
-            };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey.Trim());
-
-            using var response = await client.SendAsync(
-                request,
-                HttpCompletionOption.ResponseHeadersRead,
+            var model = models[i];
+            var hasFallback = i + 1 < models.Count;
+            var result = await TryCompleteWithModelAsync(
+                model,
+                messagePayloads,
+                maxTokens,
+                temperature,
+                hasFallback,
                 cancellationToken);
 
-            stopwatch.Stop();
-
-            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            if (result.IsSuccess)
             {
-                logger.LogWarning("Groq API returned 429 TooManyRequests for model {Model}.", model);
-                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.RateLimited);
-            }
-
-            if (!response.IsSuccessStatusCode)
-            {
-                logger.LogWarning(
-                    "Groq API returned HTTP {StatusCode} for model {Model} in {LatencyMs}ms.",
-                    (int)response.StatusCode,
-                    model,
-                    stopwatch.ElapsedMilliseconds);
-                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
-            }
-
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-
-            if (!doc.RootElement.TryGetProperty("choices", out var choices) ||
-                choices.ValueKind != JsonValueKind.Array ||
-                choices.GetArrayLength() == 0)
-            {
-                logger.LogWarning("Groq API returned empty choices array for model {Model}.", model);
-                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
-            }
-
-            var firstChoice = choices[0];
-            if (!firstChoice.TryGetProperty("message", out var messageObj) ||
-                !messageObj.TryGetProperty("content", out var contentProp) ||
-                contentProp.ValueKind != JsonValueKind.String)
-            {
-                logger.LogWarning("Groq API response missing choices[0].message.content for model {Model}.", model);
-                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
-            }
-
-            var content = contentProp.GetString()?.Trim();
-            if (string.IsNullOrWhiteSpace(content))
-            {
-                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
-            }
-
-            if (content.Length > AssistantConversation.MaxAssistantReplyLength)
-            {
-                content = content[..AssistantConversation.MaxAssistantReplyLength].TrimEnd();
-            }
-
-            var resolvedModel = doc.RootElement.TryGetProperty("model", out var modelProp) &&
-                                modelProp.ValueKind == JsonValueKind.String
-                ? modelProp.GetString() ?? model
-                : model;
-
-            int? promptTokens = null;
-            int? completionTokens = null;
-            if (doc.RootElement.TryGetProperty("usage", out var usageObj) &&
-                usageObj.ValueKind == JsonValueKind.Object)
-            {
-                if (usageObj.TryGetProperty("prompt_tokens", out var pt) && pt.TryGetInt32(out var ptVal))
+                if (i > 0)
                 {
-                    promptTokens = ptVal;
+                    logger.LogInformation(
+                        "Groq failover succeeded using fallback model {Model} (attempt {Attempt}/{Total}).",
+                        model,
+                        i + 1,
+                        models.Count);
                 }
 
-                if (usageObj.TryGetProperty("completion_tokens", out var ct) && ct.TryGetInt32(out var ctVal))
-                {
-                    completionTokens = ctVal;
-                }
+                return result;
             }
 
-            return AssistantProviderResponse.Success(new AssistantCompletionResult(
-                content,
-                resolvedModel,
-                promptTokens,
-                completionTokens,
-                (int)stopwatch.ElapsedMilliseconds));
+            lastFailure = result.FailureReason ?? AssistantProviderFailureReason.UpstreamUnavailable;
+            if (!hasFallback || !ShouldFailover(lastFailure))
+            {
+                return AssistantProviderResponse.Failure(lastFailure);
+            }
+
+            logger.LogWarning(
+                "Groq model {FailedModel} failed with {Reason}; switching to fallback model {NextModel} ({NextAttempt}/{Total}).",
+                model,
+                lastFailure,
+                models[i + 1],
+                i + 2,
+                models.Count);
         }
-        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            stopwatch.Stop();
-            logger.LogWarning(ex, "Groq API request timed out after {LatencyMs}ms.", stopwatch.ElapsedMilliseconds);
-            return AssistantProviderResponse.Failure(AssistantProviderFailureReason.Timeout);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException)
-        {
-            stopwatch.Stop();
-            logger.LogWarning(ex, "Groq API request failed after {LatencyMs}ms.", stopwatch.ElapsedMilliseconds);
-            return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
-        }
+
+        return AssistantProviderResponse.Failure(lastFailure);
     }
 
     public async IAsyncEnumerable<AssistantStreamChunk> StreamCompleteAsync(
@@ -167,62 +98,58 @@ public sealed class GroqChatClient(
             yield break;
         }
 
-        var model = string.IsNullOrWhiteSpace(_options.Model) ? "openai/gpt-oss-20b" : _options.Model.Trim();
+        var models = _options.ResolveModelChain();
         var maxTokens = Math.Clamp(_options.MaxCompletionTokens, 64, 2048);
         var temperature = Math.Clamp(_options.Temperature, 0.0, 1.0);
-
-        var payload = new GroqStreamCompletionRequest(
-            model,
-            messages.Select(m => new GroqMessagePayload(m.Role, m.Content)).ToList(),
-            maxTokens,
-            temperature,
-            Stream: true);
+        var messagePayloads = messages.Select(m => new GroqMessagePayload(m.Role, m.Content)).ToList();
 
         var stopwatch = Stopwatch.StartNew();
         HttpResponseMessage? response = null;
+        string activeModel = models[0];
         AssistantProviderFailureReason? connectFailure = null;
 
-        try
+        for (var i = 0; i < models.Count; i++)
         {
-            var client = httpClientFactory.CreateClient("GroqApi");
-            using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
-            {
-                Content = new StringContent(
-                    JsonSerializer.Serialize(payload, SerializerOptions),
-                    Encoding.UTF8,
-                    "application/json")
-            };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey.Trim());
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+            var model = models[i];
+            var hasFallback = i + 1 < models.Count;
+            activeModel = model;
+            connectFailure = null;
 
-            response = await client.SendAsync(
-                request,
-                HttpCompletionOption.ResponseHeadersRead,
+            var attempt = await TryOpenStreamAsync(
+                model,
+                messagePayloads,
+                maxTokens,
+                temperature,
                 cancellationToken);
 
-            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            if (attempt.Response is not null)
             {
-                logger.LogWarning("Groq API stream returned 429 TooManyRequests for model {Model}.", model);
-                connectFailure = AssistantProviderFailureReason.RateLimited;
+                response = attempt.Response;
+                if (i > 0)
+                {
+                    logger.LogInformation(
+                        "Groq stream failover succeeded using fallback model {Model} (attempt {Attempt}/{Total}).",
+                        model,
+                        i + 1,
+                        models.Count);
+                }
+
+                break;
             }
-            else if (!response.IsSuccessStatusCode)
+
+            connectFailure = attempt.FailureReason ?? AssistantProviderFailureReason.UpstreamUnavailable;
+            if (!hasFallback || !ShouldFailover(connectFailure.Value))
             {
-                logger.LogWarning(
-                    "Groq API stream returned HTTP {StatusCode} for model {Model}.",
-                    (int)response.StatusCode,
-                    model);
-                connectFailure = AssistantProviderFailureReason.UpstreamUnavailable;
+                break;
             }
-        }
-        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            logger.LogWarning(ex, "Groq API stream timed out before headers.");
-            connectFailure = AssistantProviderFailureReason.Timeout;
-        }
-        catch (HttpRequestException ex)
-        {
-            logger.LogWarning(ex, "Groq API stream failed before headers.");
-            connectFailure = AssistantProviderFailureReason.UpstreamUnavailable;
+
+            logger.LogWarning(
+                "Groq stream model {FailedModel} failed with {Reason}; switching to fallback model {NextModel} ({NextAttempt}/{Total}).",
+                model,
+                connectFailure.Value,
+                models[i + 1],
+                i + 2,
+                models.Count);
         }
 
         if (connectFailure is not null || response is null)
@@ -237,7 +164,7 @@ public sealed class GroqChatClient(
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
             using var reader = new StreamReader(stream, Encoding.UTF8);
 
-            var resolvedModel = model;
+            var resolvedModel = activeModel;
             int? promptTokens = null;
             int? completionTokens = null;
             var totalChars = 0;
@@ -257,7 +184,7 @@ public sealed class GroqChatClient(
                 }
                 catch (IOException ex)
                 {
-                    logger.LogWarning(ex, "Groq API stream interrupted.");
+                    logger.LogWarning(ex, "Groq API stream interrupted for model {Model}.", activeModel);
                     readFailure = AssistantProviderFailureReason.UpstreamUnavailable;
                 }
 
@@ -354,6 +281,196 @@ public sealed class GroqChatClient(
                 LatencyMs: (int)stopwatch.ElapsedMilliseconds);
         }
     }
+
+    private async Task<AssistantProviderResponse> TryCompleteWithModelAsync(
+        string model,
+        IReadOnlyList<GroqMessagePayload> messagePayloads,
+        int maxTokens,
+        double temperature,
+        bool hasFallback,
+        CancellationToken cancellationToken)
+    {
+        var payload = new GroqChatCompletionRequest(model, messagePayloads, maxTokens, temperature);
+        var stopwatch = Stopwatch.StartNew();
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("GroqApi");
+            using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            {
+                Content = new StringContent(
+                    JsonSerializer.Serialize(payload, SerializerOptions),
+                    Encoding.UTF8,
+                    "application/json")
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey.Trim());
+
+            using var response = await client.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            stopwatch.Stop();
+
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                logger.LogWarning("Groq API returned 429 TooManyRequests for model {Model}.", model);
+                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.RateLimited);
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning(
+                    "Groq API returned HTTP {StatusCode} for model {Model} in {LatencyMs}ms (hasFallback={HasFallback}).",
+                    (int)response.StatusCode,
+                    model,
+                    stopwatch.ElapsedMilliseconds,
+                    hasFallback);
+                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
+            }
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+
+            if (!doc.RootElement.TryGetProperty("choices", out var choices) ||
+                choices.ValueKind != JsonValueKind.Array ||
+                choices.GetArrayLength() == 0)
+            {
+                logger.LogWarning("Groq API returned empty choices array for model {Model}.", model);
+                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
+            }
+
+            var firstChoice = choices[0];
+            if (!firstChoice.TryGetProperty("message", out var messageObj) ||
+                !messageObj.TryGetProperty("content", out var contentProp) ||
+                contentProp.ValueKind != JsonValueKind.String)
+            {
+                logger.LogWarning("Groq API response missing choices[0].message.content for model {Model}.", model);
+                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
+            }
+
+            var content = contentProp.GetString()?.Trim();
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
+            }
+
+            if (content.Length > AssistantConversation.MaxAssistantReplyLength)
+            {
+                content = content[..AssistantConversation.MaxAssistantReplyLength].TrimEnd();
+            }
+
+            var resolvedModel = doc.RootElement.TryGetProperty("model", out var modelProp) &&
+                                modelProp.ValueKind == JsonValueKind.String
+                ? modelProp.GetString() ?? model
+                : model;
+
+            int? promptTokens = null;
+            int? completionTokens = null;
+            if (doc.RootElement.TryGetProperty("usage", out var usageObj) &&
+                usageObj.ValueKind == JsonValueKind.Object)
+            {
+                if (usageObj.TryGetProperty("prompt_tokens", out var pt) && pt.TryGetInt32(out var ptVal))
+                {
+                    promptTokens = ptVal;
+                }
+
+                if (usageObj.TryGetProperty("completion_tokens", out var ct) && ct.TryGetInt32(out var ctVal))
+                {
+                    completionTokens = ctVal;
+                }
+            }
+
+            return AssistantProviderResponse.Success(new AssistantCompletionResult(
+                content,
+                resolvedModel,
+                promptTokens,
+                completionTokens,
+                (int)stopwatch.ElapsedMilliseconds));
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            stopwatch.Stop();
+            logger.LogWarning(ex, "Groq API request timed out for model {Model} after {LatencyMs}ms.", model, stopwatch.ElapsedMilliseconds);
+            return AssistantProviderResponse.Failure(AssistantProviderFailureReason.Timeout);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException)
+        {
+            stopwatch.Stop();
+            logger.LogWarning(ex, "Groq API request failed for model {Model} after {LatencyMs}ms.", model, stopwatch.ElapsedMilliseconds);
+            return AssistantProviderResponse.Failure(AssistantProviderFailureReason.UpstreamUnavailable);
+        }
+    }
+
+    private async Task<StreamOpenAttempt> TryOpenStreamAsync(
+        string model,
+        IReadOnlyList<GroqMessagePayload> messagePayloads,
+        int maxTokens,
+        double temperature,
+        CancellationToken cancellationToken)
+    {
+        var payload = new GroqStreamCompletionRequest(model, messagePayloads, maxTokens, temperature, Stream: true);
+        HttpResponseMessage? response = null;
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("GroqApi");
+            using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            {
+                Content = new StringContent(
+                    JsonSerializer.Serialize(payload, SerializerOptions),
+                    Encoding.UTF8,
+                    "application/json")
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey.Trim());
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+
+            response = await client.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                logger.LogWarning("Groq API stream returned 429 TooManyRequests for model {Model}.", model);
+                response.Dispose();
+                return new StreamOpenAttempt(null, AssistantProviderFailureReason.RateLimited);
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning(
+                    "Groq API stream returned HTTP {StatusCode} for model {Model}.",
+                    (int)response.StatusCode,
+                    model);
+                response.Dispose();
+                return new StreamOpenAttempt(null, AssistantProviderFailureReason.UpstreamUnavailable);
+            }
+
+            return new StreamOpenAttempt(response, null);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            response?.Dispose();
+            logger.LogWarning(ex, "Groq API stream timed out before headers for model {Model}.", model);
+            return new StreamOpenAttempt(null, AssistantProviderFailureReason.Timeout);
+        }
+        catch (HttpRequestException ex)
+        {
+            response?.Dispose();
+            logger.LogWarning(ex, "Groq API stream failed before headers for model {Model}.", model);
+            return new StreamOpenAttempt(null, AssistantProviderFailureReason.UpstreamUnavailable);
+        }
+    }
+
+    private static bool ShouldFailover(AssistantProviderFailureReason reason) =>
+        reason is AssistantProviderFailureReason.RateLimited
+            or AssistantProviderFailureReason.Timeout
+            or AssistantProviderFailureReason.UpstreamUnavailable;
+
+    private readonly record struct StreamOpenAttempt(
+        HttpResponseMessage? Response,
+        AssistantProviderFailureReason? FailureReason);
 
     private sealed record GroqChatCompletionRequest(
         [property: JsonPropertyName("model")] string Model,

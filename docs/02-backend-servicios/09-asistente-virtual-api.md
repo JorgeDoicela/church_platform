@@ -41,7 +41,8 @@ Implementados en [PublicAssistantController.cs](../../backend/src/ChurchPlatform
 | `POST` | `/api/public/assistant/chat` | Respuesta síncrona completa (`AssistantChatResponseDto`). |
 | `POST` | `/api/public/assistant/chat/stream` | Respuesta incremental por Server-Sent Events (`text/event-stream`) con eventos `delta`, `done` y `error`. |
 
-- **Límites y protección:** máximo `600` caracteres por mensaje de usuario, límite de mensajes por conversación definido en [AssistantConversation.cs](../../backend/src/ChurchPlatform.Domain/Assistant/AssistantConversation.cs), hash de sesión anónimo con sal (`IAnalyticsSaltProvider`) y rate limiting en API.
+- **Límites y protección:** máximo `600` caracteres por mensaje de usuario, límite de mensajes por conversación definido en [AssistantConversation.cs](../../backend/src/ChurchPlatform.Domain/Assistant/AssistantConversation.cs), hash de sesión anónimo con sal (`IAnalyticsSaltProvider`) y rate limiting en API (`public-assistant`: 12 req / 5 min por IP).
+- **Resiliencia y failover automático de modelos (`GroqChatClient`):** implementado en [GroqChatClient.cs](../../backend/src/ChurchPlatform.Infrastructure/Assistant/GroqChatClient.cs) y [GroqOptions.cs](../../backend/src/ChurchPlatform.Infrastructure/Assistant/GroqOptions.cs). Ante `429 TooManyRequests`, `Timeout` o indisponibilidad `5xx` en el modelo principal (`openai/gpt-oss-20b`), cambia automáticamente antes de emitir tokens al siguiente modelo configurado en `Groq:FallbackModels` (`openai/gpt-oss-120b` y `qwen/qwen3.8-27b`), triplicando la cuota gratuita efectiva por organización sin requerir múltiples cuentas.
 
 ---
 
