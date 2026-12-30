@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using ChurchPlatform.Application.Common.Interfaces;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -22,6 +23,7 @@ public sealed class CloudflareTurnstileOptions
 public sealed class CloudflareTurnstileVerifier(
     IHttpClientFactory httpClientFactory,
     IOptions<CloudflareTurnstileOptions> options,
+    IHostEnvironment hostEnvironment,
     ILogger<CloudflareTurnstileVerifier> logger) : ITurnstileVerifier
 {
     private const string VerifyEndpoint = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -102,7 +104,15 @@ public sealed class CloudflareTurnstileVerifier(
                 return new TurnstileVerificationResult(false, "hostname-mismatch");
             }
 
-            if (!string.IsNullOrWhiteSpace(expectedAction)
+            var isTestingKeyResult = payload.Metadata?.ResultWithTestingKey == true;
+            if (isTestingKeyResult && !hostEnvironment.IsDevelopment())
+            {
+                logger.LogError("Cloudflare Turnstile returned a testing-key result outside Development. Rejecting verification.");
+                return new TurnstileVerificationResult(false, "testing-key-not-allowed");
+            }
+
+            if (!(isTestingKeyResult && hostEnvironment.IsDevelopment())
+                && !string.IsNullOrWhiteSpace(expectedAction)
                 && !string.Equals(payload.Action, expectedAction, StringComparison.Ordinal))
             {
                 logger.LogWarning(
@@ -138,5 +148,14 @@ public sealed class CloudflareTurnstileVerifier(
 
         [JsonPropertyName("error-codes")]
         public string[]? ErrorCodes { get; init; }
+
+        [JsonPropertyName("metadata")]
+        public TurnstileVerifyMetadata? Metadata { get; init; }
+    }
+
+    private sealed class TurnstileVerifyMetadata
+    {
+        [JsonPropertyName("result_with_testing_key")]
+        public bool ResultWithTestingKey { get; init; }
     }
 }
