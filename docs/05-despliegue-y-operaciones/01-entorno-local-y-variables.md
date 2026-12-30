@@ -105,6 +105,7 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
 | :--- | :--- | :--- |
 | `--dir <ruta>` | `frontend/public/images` | Directorio raíz a recorrer recursivamente. |
 | `--quality <0-100>` | `82` | Calidad de compresión WebP. |
+| `--max-width <px>` | `null` | Redimensiona el ancho manteniendo proporción (`cwebp -resize <px> 0`, rango `100`–`10000`). |
 | `--lossless` | `false` | Activa compresión sin pérdida (recomendado solo para gráficos/iconos). |
 | `--force` | `false` | Reconvierte aunque ya exista un `.webp` más reciente que el original. |
 | `--delete-originals` | `false` | Elimina los archivos originales tras una conversión exitosa. |

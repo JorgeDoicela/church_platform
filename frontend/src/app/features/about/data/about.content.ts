@@ -129,6 +129,7 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
       'La misma gracia de Dios que nos trajo a Su presencia es la gracia que nos sostiene cada día y nos preserva hasta el final.',
     imageUrl: '/images/landing/community/12-biblia-pulpito-adoracion.webp',
     imageAlt: 'Biblia abierta en el púlpito de la Iglesia Bautista Soberano Señor durante la enseñanza',
+    imagePosition: 'center 35%',
     leadershipNoteTitle: 'Servicio compartido y liderazgo bíblico',
     leadershipNote:
       'Creemos en el modelo neotestamentario de una iglesia que sirve unida: pastores que apacientan con la Palabra, diáconos y voluntarios que cuidan las necesidades prácticas, y miembros que ejercen sus dones para la edificación del cuerpo de Cristo.'
@@ -222,6 +223,16 @@ export const ABOUT_PAGE_CONTENT: AboutPageContent = {
         'Encuentros juveniles centrados en las Escrituras, amistades saludables y servicio práctico en la congregación.',
       imageUrl: '/images/landing/community/13-coliseo-adoracion-espaldas.webp',
       imageAlt: 'Jóvenes participando en adoración y compañerismo'
+    },
+    {
+      id: 'min-danza-teatro',
+      name: 'Ministerio de Danza y Teatro',
+      scheduleHint: 'Ensayos y presentaciones · Consultar horario',
+      description:
+        'Expresión artística y escénica al servicio del Evangelio, comunicando verdades bíblicas en cultos especiales y actividades de la congregación.',
+      imageUrl: '/images/landing/community/10-comunion-circulo-fachada.webp',
+      imageAlt: 'Comunidad y servicio artístico en la Iglesia Bautista Soberano Señor',
+      imagePosition: 'center center'
     },
     {
       id: 'min-comunicaciones',

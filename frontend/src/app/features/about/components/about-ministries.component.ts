@@ -6,7 +6,7 @@ import { MinistryHighlight } from '../models/about.models';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ministries-grid grid-3">
+    <div class="ministries-grid">
       @for (ministry of ministries(); track ministry.id) {
         <article class="ministry-item">
           @if (ministry.imageUrl) {
@@ -15,6 +15,7 @@ import { MinistryHighlight } from '../models/about.models';
                 class="ministry-image"
                 [src]="ministry.imageUrl"
                 [alt]="ministry.imageAlt ?? ministry.name"
+                [style.object-position]="ministry.imagePosition ?? 'center center'"
                 loading="lazy"
                 decoding="async" />
             </div>
@@ -35,13 +36,19 @@ import { MinistryHighlight } from '../models/about.models';
     }
 
     .ministries-grid {
+      --ministries-gap: clamp(1.5rem, 2.5vw, 2.25rem);
       width: 100%;
       max-width: 1340px;
       margin-inline: auto;
-      gap: clamp(1.5rem, 2.5vw, 2.25rem);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--ministries-gap);
     }
 
     .ministry-item {
+      flex: 0 1 calc((100% - (2 * var(--ministries-gap))) / 3);
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
@@ -108,12 +115,19 @@ import { MinistryHighlight } from '../models/about.models';
       color: var(--text-secondary);
     }
 
+    @media (max-width: 960px) {
+      .ministry-item {
+        flex: 0 1 calc((100% - var(--ministries-gap)) / 2);
+      }
+    }
+
     @media (max-width: 640px) {
       .ministries-grid {
-        gap: var(--space-6);
+        --ministries-gap: var(--space-6);
       }
 
       .ministry-item {
+        flex: 1 1 100%;
         gap: var(--space-3);
       }
 

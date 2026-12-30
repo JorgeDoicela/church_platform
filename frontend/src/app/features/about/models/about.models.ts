@@ -44,6 +44,14 @@ export interface AboutHistoryContent {
   readonly milestones: readonly HistoryMilestone[];
 }
 
+export interface PastorTestimony {
+  readonly eyebrow?: string;
+  readonly title: string;
+  readonly summary?: string;
+  readonly paragraphs: readonly string[];
+  readonly triggerLabel?: string;
+}
+
 export interface PastorProfile {
   readonly eyebrow: string;
   readonly fullName: string;
@@ -53,6 +61,8 @@ export interface PastorProfile {
   readonly quote: string;
   readonly imageUrl: string;
   readonly imageAlt: string;
+  readonly imagePosition?: string;
+  readonly testimony?: PastorTestimony;
   readonly leadershipNoteTitle: string;
   readonly leadershipNote: string;
 }
@@ -71,6 +81,7 @@ export interface MinistryHighlight {
   readonly description: string;
   readonly imageUrl?: string;
   readonly imageAlt?: string;
+  readonly imagePosition?: string;
 }
 
 export interface AboutPageContent {

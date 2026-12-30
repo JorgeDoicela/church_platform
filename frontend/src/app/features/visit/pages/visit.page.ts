@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -76,9 +75,7 @@ import {
     <main class="visit-main">
       <app-visit-hero
         [content]="content"
-        [nextService]="nextService()"
-        [addressCopied]="addressCopied()"
-        (copyAddressRequested)="copyAddress()" />
+        [nextService]="nextService()" />
 
       <section class="public-section public-section-tinted" aria-labelledby="schedules-heading">
         <div class="public-container stack-lg">
@@ -125,9 +122,7 @@ import {
 
           <app-visit-map-hub
             [content]="content"
-            [theme]="themeService.theme()"
-            [coordsCopied]="coordsCopied()"
-            (copyCoordsRequested)="copyCoords()" />
+            [theme]="themeService.theme()" />
         </div>
       </section>
 
@@ -177,7 +172,6 @@ import {
 })
 export class VisitPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly publicBroadcastActive = inject(PublicBroadcastActiveService);
   private readonly publicSchedulesService = inject(PublicSchedulesService);
   protected readonly authService = inject(AuthService);
@@ -205,8 +199,6 @@ export class VisitPageComponent implements OnInit {
   protected readonly nextService = computed<NextServiceOccurrence | null>(() =>
     findNextServiceOccurrence(this.schedules())
   );
-  protected readonly addressCopied = signal(false);
-  protected readonly coordsCopied = signal(false);
 
   ngOnInit(): void {
     this.publicBroadcastActive
@@ -235,14 +227,6 @@ export class VisitPageComponent implements OnInit {
     });
   }
 
-  protected copyAddress(): void {
-    this.copyText(this.content.addressFull, this.addressCopied);
-  }
-
-  protected copyCoords(): void {
-    this.copyText(`${this.content.latitude}, ${this.content.longitude}`, this.coordsCopied);
-  }
-
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {
     if (item.id === 'logout') {
       this.authService.logout();
@@ -268,15 +252,5 @@ export class VisitPageComponent implements OnInit {
       meetingUrl: item.meetingUrl,
       audienceNote: item.audienceNote
     };
-  }
-
-  private copyText(text: string, flag: ReturnType<typeof signal<boolean>>): void {
-    if (!isPlatformBrowser(this.platformId) || !navigator.clipboard) {
-      return;
-    }
-    void navigator.clipboard.writeText(text).then(() => {
-      flag.set(true);
-      setTimeout(() => flag.set(false), 2500);
-    });
   }
 }

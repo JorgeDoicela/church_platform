@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { VisitMap3dComponent } from '../../../shared/components/visit-map-3d/visit-map-3d.component';
 import { TransportModeId, VisitPageContent } from '../models/visit.models';
@@ -105,9 +105,6 @@ type MapViewMode = 'google' | '3d';
             rel="noopener noreferrer">
             Abrir en Waze
           </a>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="copyCoordsRequested.emit()">
-            {{ coordsCopied() ? 'GPS copiado' : 'Copiar GPS' }}
-          </button>
         </div>
       </aside>
     </div>
@@ -333,8 +330,6 @@ export class VisitMapHubComponent {
 
   readonly content = input.required<VisitPageContent>();
   readonly theme = input<'light' | 'dark'>('light');
-  readonly coordsCopied = input(false);
-  readonly copyCoordsRequested = output<void>();
 
   protected readonly mapMode = signal<MapViewMode>('google');
   protected readonly activeTransport = signal<TransportModeId>('car');

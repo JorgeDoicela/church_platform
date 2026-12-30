@@ -10,6 +10,7 @@
  * Opciones:
  *   --dir <ruta>          Directorio objetivo (por defecto: frontend/public/images)
  *   --quality <0-100>     Calidad de compresion WebP (por defecto: 82)
+ *   --max-width <px>      Redimensiona el ancho manteniendo proporcion (usa cwebp -resize <px> 0)
  *   --lossless            Compresion sin perdida (recomendado solo para graficos/iconos)
  *   --force               Reconvierte aunque el .webp exista y sea mas reciente
  *   --delete-originals    Elimina los archivos originales tras una conversion exitosa
@@ -34,6 +35,7 @@ function printHelp() {
 Opciones:
   --dir <ruta>          Directorio objetivo (por defecto: frontend/public/images)
   --quality <0-100>     Calidad de compresion WebP (por defecto: ${DEFAULT_QUALITY})
+  --max-width <px>      Redimensiona el ancho manteniendo proporcion (ej. 1400)
   --lossless            Activa compresion sin perdida
   --force               Reconvierte aunque el .webp exista y este actualizado
   --delete-originals    Elimina los archivos originales tras convertir con exito
@@ -45,6 +47,7 @@ function parseArgs(argv) {
   const options = {
     dir: DEFAULT_DIR,
     quality: DEFAULT_QUALITY,
+    maxWidth: null,
     lossless: false,
     force: false,
     deleteOriginals: false,
@@ -75,6 +78,15 @@ function parseArgs(argv) {
           throw new Error('La opcion --quality debe ser un entero entre 0 y 100.');
         }
         options.quality = parsed;
+        break;
+      }
+      case '--max-width': {
+        const raw = argv[++i];
+        const parsed = Number.parseInt(raw ?? '', 10);
+        if (!Number.isInteger(parsed) || parsed < 100 || parsed > 10000) {
+          throw new Error('La opcion --max-width debe ser un entero entre 100 y 10000.');
+        }
+        options.maxWidth = parsed;
         break;
       }
       case '--lossless':
@@ -147,6 +159,10 @@ function convertFile(sourcePath, targetPath, options) {
     cwebpArgs.push('-lossless');
   } else {
     cwebpArgs.push('-q', String(options.quality));
+  }
+
+  if (options.maxWidth !== null) {
+    cwebpArgs.push('-resize', String(options.maxWidth), '0');
   }
 
   cwebpArgs.push(sourcePath, '-o', targetPath);

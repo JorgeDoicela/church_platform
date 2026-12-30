@@ -44,7 +44,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [04 - Módulo Sermones UI (Catálogo Público y Panel)](04-frontend-web/04-modulo-sermones-ui.md) | Biblioteca pública `/sermones`, reproductor y notas en `/sermones/:slug`, consola administrativa `/sermons` e integración con portada. |
 | [05 - Módulo Visítanos y Gestión de Horarios UI (`/visitanos` y `/schedules`)](04-frontend-web/05-modulo-visitanos-ui.md) | Página pública `/visitanos` conectada a `/api/public/schedules`, Mapa 3D optimizado con 11 referencias y panel administrativo `/schedules`. |
 | [06 - Módulo Donaciones UI (`/donaciones` y `/donations`)](04-frontend-web/06-modulo-donaciones-ui.md) | Página pública de donaciones sin imagen superior, canales de transferencia/QR sin cuadros anidados, fondos, FAQ y consola administrativa. |
-| [07 - Módulo Conócenos UI (`/conocenos`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública: hero adaptativo con fachada, Misión y Visión oficial, línea de tiempo SVG interactiva, Pastor, Declaración de Fe y ministerios fotográficos. |
+| [07 - Módulo Conócenos UI (`/conocenos`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública: hero adaptativo con fachada, Misión y Visión oficial, línea de tiempo SVG interactiva, Pastor con soporte de testimonio modal, Declaración de Fe, ministerios fotográficos balanceados (incluyendo Danza y Teatro) y guía de sesión fotográfica. |
 | [08 - Buscador Global UI](04-frontend-web/08-buscador-global-ui.md) | Modal de búsqueda global integrado en `TopNavbarComponent` con resultados locales y remotos. |
 
 ## 05 - Despliegue y Operaciones

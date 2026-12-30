@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { VisitPageContent } from '../models/visit.models';
 import { NextServiceOccurrence } from '../utils/visit-schedule.util';
 
@@ -31,10 +31,6 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
               <path d="M5 12h14m-6-6 6 6-6 6" />
             </svg>
           </a>
-
-          <button type="button" class="btn btn-secondary hero-cta-secondary" (click)="copyAddressRequested.emit()">
-            <span>{{ addressCopied() ? 'Dirección copiada' : 'Copiar dirección' }}</span>
-          </button>
         </div>
       </header>
 
@@ -119,8 +115,7 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
       gap: var(--space-3);
     }
 
-    .hero-cta,
-    .hero-cta-secondary {
+    .hero-cta {
       min-height: 40px;
       padding: 0.52rem 1.35rem;
       font-size: 0.875rem;
@@ -224,7 +219,4 @@ import { NextServiceOccurrence } from '../utils/visit-schedule.util';
 export class VisitHeroComponent {
   readonly content = input.required<VisitPageContent>();
   readonly nextService = input<NextServiceOccurrence | null>(null);
-  readonly addressCopied = input(false);
-
-  readonly copyAddressRequested = output<void>();
 }
