@@ -176,16 +176,26 @@ builder.Services.AddRateLimiter(options =>
             }));
 
     options.AddPolicy(RateLimitingPolicies.PublicAssistant, httpContext =>
-        RateLimitPartition.GetSlidingWindowLimiter(
+        RateLimitPartition.Get(
             partitionKey: ResolveClientIp(httpContext),
-            factory: _ => new SlidingWindowRateLimiterOptions
-            {
-                PermitLimit = 12,
-                Window = TimeSpan.FromMinutes(5),
-                SegmentsPerWindow = 5,
-                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                QueueLimit = 0
-            }));
+            factory: _ => RateLimiter.CreateChained(
+                new SlidingWindowRateLimiter(new SlidingWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(5),
+                    SegmentsPerWindow = 5,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }),
+                new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromHours(24),
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }))));
 
     options.AddPolicy(RateLimitingPolicies.PublicSearch, httpContext =>
         RateLimitPartition.GetSlidingWindowLimiter(

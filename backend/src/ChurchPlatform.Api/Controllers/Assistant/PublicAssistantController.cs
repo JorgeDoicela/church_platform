@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using ChurchPlatform.Api.Common;
 using ChurchPlatform.Application.Assistant.DTOs;
@@ -74,7 +75,10 @@ public sealed class PublicAssistantController(IAssistantService assistantService
 
     private string ResolveFingerprint()
     {
-        var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var cfIp = HttpContext.Request.Headers["CF-Connecting-IP"].FirstOrDefault();
+        var clientIp = !string.IsNullOrWhiteSpace(cfIp) && IPAddress.TryParse(cfIp.Trim(), out var parsedCfIp)
+            ? parsedCfIp.ToString()
+            : HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var userAgent = HttpContext.Request.Headers.UserAgent.ToString();
         return $"{clientIp}|{userAgent}";
     }

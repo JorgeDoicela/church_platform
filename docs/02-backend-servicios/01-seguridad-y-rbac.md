@@ -121,7 +121,7 @@ Configurados en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) y 
 | :--- | :--- | :--- | :--- | :--- |
 | `public-telemetry` | `SlidingWindow` (4 segmentos) | 60 req / 1 min | IP cliente (`ResolveClientIp`: `CF-Connecting-IP` o `RemoteIpAddress`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-prayers` | `FixedWindow` | 5 req / 10 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
-| `public-assistant` | `SlidingWindow` (5 segmentos) | 12 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-assistant` | `Chained` (`SlidingWindow` 5 seg. + `FixedWindow`) | 10 req / 5 min y 30 req / 24 h | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-search` | `SlidingWindow` (4 segmentos) | 90 req / 1 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-donations-reveal` | `FixedWindow` | 12 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-donations-qr` | `SlidingWindow` (5 segmentos) | 60 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |

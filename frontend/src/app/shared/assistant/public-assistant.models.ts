@@ -1,5 +1,15 @@
 export type AssistantMessageRole = 'user' | 'assistant';
 
+export type AssistantFeedbackKind = 'rate_limited' | 'service_busy' | 'network' | 'validation';
+
+export interface AssistantFeedbackState {
+  readonly kind: AssistantFeedbackKind;
+  readonly title: string;
+  readonly message: string;
+  readonly canRetry: boolean;
+  readonly showQuickLinks: boolean;
+}
+
 export interface AssistantMessageItem {
   readonly id: string;
   readonly role: AssistantMessageRole;

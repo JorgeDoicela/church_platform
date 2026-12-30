@@ -62,5 +62,51 @@ describe('PublicAssistantService', () => {
     expect(service.conversationId()).toBeNull();
     expect(service.messages().length).toBe(0);
     expect(service.errorMessage()).toBeNull();
+    expect(service.feedback()).toBeNull();
+  });
+
+  it('maps HTTP 429 to a friendly rate_limited fallback with quick links', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ detail: 'Rate limit exceeded' }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' }
+      })
+    );
+
+    const ok = await service.sendMessage('¿Dónde quedan?', '/');
+
+    expect(ok).toBe(false);
+    expect(service.messages().length).toBe(0);
+    expect(service.feedback()?.kind).toBe('rate_limited');
+    expect(service.feedback()?.showQuickLinks).toBe(true);
+    expect(service.feedback()?.canRetry).toBe(false);
+  });
+
+  it('maps SSE provider error to service_busy and supports retryLastMessage', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        createSseResponse([
+          'event: error\ndata: {"code":"Assistant.ProviderUnavailable","detail":"Busy"}\n\n'
+        ])
+      )
+      .mockResolvedValueOnce(
+        createSseResponse([
+          'event: delta\ndata: {"text":"Estamos en Quito."}\n\n',
+          'event: done\ndata: {"conversationId":"conv-retry","respondedAtUtc":"2026-12-30T07:00:00Z","remainingMessages":19}\n\n'
+        ])
+      );
+
+    const firstOk = await service.sendMessage('¿Dónde están ubicados?', '/visitanos');
+    expect(firstOk).toBe(false);
+    expect(service.feedback()?.kind).toBe('service_busy');
+    expect(service.feedback()?.canRetry).toBe(true);
+
+    const retryOk = await service.retryLastMessage('/visitanos');
+    expect(retryOk).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(service.feedback()).toBeNull();
+    expect(service.messages().length).toBe(2);
+    expect(service.messages()[1].content).toBe('Estamos en Quito.');
   });
 });

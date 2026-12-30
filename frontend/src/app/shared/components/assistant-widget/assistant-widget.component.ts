@@ -112,9 +112,22 @@ export class AssistantWidgetComponent {
 
     this.draft.set('');
     const sent = await this.assistant.sendMessage(text, this.router.url);
-    if (!sent) {
+    if (!sent && !this.assistant.feedback()?.canRetry) {
       this.draft.set(text);
     }
+  }
+
+  protected async retryLast(): Promise<void> {
+    if (this.assistant.isSending() || this.assistant.hasReachedLimit()) {
+      return;
+    }
+
+    await this.assistant.retryLastMessage(this.router.url);
+  }
+
+  protected navigateFromFallback(path: string): void {
+    this.isOpen.set(false);
+    void this.router.navigateByUrl(path);
   }
 
   protected async sendQuickPrompt(prompt: string): Promise<void> {

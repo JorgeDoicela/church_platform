@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
+  AssistantFeedbackState,
   AssistantMessageItem,
   SendAssistantMessageRequest
 } from './public-assistant.models';
@@ -23,6 +24,12 @@ interface SseDonePayload {
 }
 
 interface SseErrorPayload {
+  readonly code?: string;
+  readonly detail?: string;
+}
+
+interface HttpErrorBody {
+  readonly title?: string;
   readonly detail?: string;
 }
 
@@ -34,14 +41,16 @@ export class PublicAssistantService {
   private readonly _messages = signal<readonly AssistantMessageItem[]>([]);
   private readonly _isSending = signal(false);
   private readonly _isAwaitingFirstToken = signal(false);
-  private readonly _errorMessage = signal<string | null>(null);
+  private readonly _feedback = signal<AssistantFeedbackState | null>(null);
+  private readonly _lastFailedPrompt = signal<string | null>(null);
   private readonly _remainingMessages = signal<number | null>(null);
 
   readonly conversationId = this._conversationId.asReadonly();
   readonly messages = this._messages.asReadonly();
   readonly isSending = this._isSending.asReadonly();
   readonly isAwaitingFirstToken = this._isAwaitingFirstToken.asReadonly();
-  readonly errorMessage = this._errorMessage.asReadonly();
+  readonly feedback = this._feedback.asReadonly();
+  readonly errorMessage = computed(() => this._feedback()?.message ?? null);
   readonly remainingMessages = this._remainingMessages.asReadonly();
   readonly hasReachedLimit = computed(() => this._remainingMessages() === 0);
 
@@ -51,7 +60,8 @@ export class PublicAssistantService {
       return false;
     }
 
-    this._errorMessage.set(null);
+    this._feedback.set(null);
+    this._lastFailedPrompt.set(null);
     this._isSending.set(true);
     this._isAwaitingFirstToken.set(true);
 
@@ -71,7 +81,7 @@ export class PublicAssistantService {
     };
 
     let assistantMsgId: string | null = null;
-    let streamErrorDetail: string | null = null;
+    let streamError: SseErrorPayload | null = null;
 
     try {
       const response = await fetch(this.streamEndpoint, {
@@ -84,15 +94,19 @@ export class PublicAssistantService {
       });
 
       if (!response.ok) {
-        const detail = await this.readErrorDetail(response);
+        const feedback = await this.buildHttpFeedback(response);
         this.rollbackFailedTurn(userMsg.id, assistantMsgId);
-        this._errorMessage.set(detail);
+        this._feedback.set(feedback);
+        if (feedback.canRetry) {
+          this._lastFailedPrompt.set(trimmed);
+        }
         return false;
       }
 
       if (!response.body) {
         this.rollbackFailedTurn(userMsg.id, assistantMsgId);
-        this._errorMessage.set('No pudimos recibir la respuesta en este momento.');
+        this._feedback.set(this.buildServiceBusyFeedback());
+        this._lastFailedPrompt.set(trimmed);
         return false;
       }
 
@@ -150,31 +164,41 @@ export class PublicAssistantService {
               this._remainingMessages.set(data.remainingMessages);
             }
           } else if (parsed.event === 'error') {
-            const data = this.safeJsonParse<SseErrorPayload>(parsed.data);
-            streamErrorDetail =
-              data?.detail?.trim() || 'No pudimos completar la respuesta en este momento.';
+            streamError = this.safeJsonParse<SseErrorPayload>(parsed.data) ?? {};
           }
         }
       }
 
-      if (streamErrorDetail) {
+      if (streamError) {
         if (!assistantMsgId) {
           this.rollbackFailedTurn(userMsg.id, null);
         }
-        this._errorMessage.set(streamErrorDetail);
+        const feedback = this.buildStreamErrorFeedback(streamError);
+        this._feedback.set(feedback);
+        if (feedback.canRetry) {
+          this._lastFailedPrompt.set(trimmed);
+        }
         return false;
       }
 
       if (!assistantMsgId) {
         this.rollbackFailedTurn(userMsg.id, null);
-        this._errorMessage.set('No se recibió respuesta del asistente. Intenta nuevamente.');
+        this._feedback.set(this.buildServiceBusyFeedback());
+        this._lastFailedPrompt.set(trimmed);
         return false;
       }
 
       return true;
     } catch {
       this.rollbackFailedTurn(userMsg.id, assistantMsgId);
-      this._errorMessage.set('No se pudo conectar con el servidor. Verifica tu conexión.');
+      this._feedback.set({
+        kind: 'network',
+        title: 'Sin conexión en este momento',
+        message: 'No pudimos comunicarnos con el servidor. Verifica tu conexión e intenta nuevamente.',
+        canRetry: true,
+        showQuickLinks: false
+      });
+      this._lastFailedPrompt.set(trimmed);
       return false;
     } finally {
       this._isSending.set(false);
@@ -182,15 +206,24 @@ export class PublicAssistantService {
     }
   }
 
+  async retryLastMessage(sourceRoute: string): Promise<boolean> {
+    const prompt = this._lastFailedPrompt();
+    if (!prompt) {
+      return false;
+    }
+    return this.sendMessage(prompt, sourceRoute);
+  }
+
   resetConversation(): void {
     this._conversationId.set(null);
     this._messages.set([]);
-    this._errorMessage.set(null);
+    this._feedback.set(null);
+    this._lastFailedPrompt.set(null);
     this._remainingMessages.set(null);
   }
 
   clearError(): void {
-    this._errorMessage.set(null);
+    this._feedback.set(null);
   }
 
   private rollbackFailedTurn(userMsgId: string, assistantMsgId: string | null): void {
@@ -227,23 +260,64 @@ export class PublicAssistantService {
     }
   }
 
-  private async readErrorDetail(response: Response): Promise<string> {
+  private async buildHttpFeedback(response: Response): Promise<AssistantFeedbackState> {
+    let body: HttpErrorBody | null = null;
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (typeof body.detail === 'string' && body.detail.trim().length > 0) {
-        return body.detail.trim();
-      }
+      body = (await response.json()) as HttpErrorBody;
     } catch {
-      // Fallback to status message below.
+      body = null;
     }
 
+    const detail = typeof body?.detail === 'string' && body.detail.trim().length > 0
+      ? body.detail.trim()
+      : null;
+
     if (response.status === 429) {
-      return 'Demasiadas solicitudes en poco tiempo. Espera un momento e intenta nuevamente.';
+      return this.buildRateLimitedFeedback();
     }
-    if (response.status === 503) {
-      return 'El asistente no está disponible temporalmente. Intenta nuevamente en unos momentos.';
+
+    if (response.status === 400) {
+      return {
+        kind: 'validation',
+        title: 'Revisa tu mensaje',
+        message: detail ?? 'Tu mensaje no pudo procesarse. Intenta escribirlo de otra forma.',
+        canRetry: false,
+        showQuickLinks: false
+      };
     }
-    return 'No pudimos obtener una respuesta en este momento. Intenta nuevamente.';
+
+    return this.buildServiceBusyFeedback();
+  }
+
+  private buildStreamErrorFeedback(payload: SseErrorPayload): AssistantFeedbackState {
+    const code = payload.code?.trim().toLowerCase() ?? '';
+    if (code.includes('ratelimit') || code.includes('rate_limit')) {
+      return this.buildRateLimitedFeedback();
+    }
+
+    return this.buildServiceBusyFeedback();
+  }
+
+  private buildRateLimitedFeedback(): AssistantFeedbackState {
+    return {
+      kind: 'rate_limited',
+      title: 'Pausa breve en las consultas',
+      message:
+        'Para cuidar la disponibilidad del asistente para toda la iglesia, pausamos momentáneamente las consultas desde tu conexión. Mientras tanto, puedes consultar directamente nuestras secciones o escribirnos.',
+      canRetry: false,
+      showQuickLinks: true
+    };
+  }
+
+  private buildServiceBusyFeedback(): AssistantFeedbackState {
+    return {
+      kind: 'service_busy',
+      title: 'El asistente está tomando un respiro',
+      message:
+        'Estamos recibiendo varias consultas en este instante. Puedes intentar de nuevo en unos segundos o ir directo a la información que buscas.',
+      canRetry: true,
+      showQuickLinks: true
+    };
   }
 
   private createLocalId(): string {

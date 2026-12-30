@@ -103,17 +103,87 @@
           </div>
         }
 
-        @if (assistant.errorMessage(); as errorText) {
-          <div class="alert-error assistant-alert" role="alert">
-            {{ errorText }}
-          </div>
+        @if (assistant.feedback(); as fb) {
+          <section
+            class="assistant-fallback"
+            [class.assistant-fallback-warning]="fb.kind === 'validation'"
+            [attr.role]="fb.kind === 'validation' ? 'alert' : 'status'"
+            aria-live="polite"
+          >
+            <div class="assistant-fallback-head">
+              <svg
+                class="assistant-fallback-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <strong class="assistant-fallback-title">{{ fb.title }}</strong>
+            </div>
+
+            <p class="assistant-fallback-text">{{ fb.message }}</p>
+
+            @if (fb.showQuickLinks) {
+              <div class="assistant-fallback-links" role="group" aria-label="Accesos directos">
+                <button
+                  type="button"
+                  class="assistant-fallback-link"
+                  (click)="navigateFromFallback('/visitanos')"
+                >
+                  Horarios y ubicación
+                </button>
+                <button
+                  type="button"
+                  class="assistant-fallback-link"
+                  (click)="navigateFromFallback('/sermones')"
+                >
+                  Sermones
+                </button>
+                <button
+                  type="button"
+                  class="assistant-fallback-link"
+                  (click)="navigateFromFallback('/donaciones')"
+                >
+                  Donaciones
+                </button>
+                <a
+                  class="assistant-fallback-link"
+                  href="mailto:contacto@ibss-ec.com"
+                >
+                  contacto&#64;ibss-ec.com
+                </a>
+              </div>
+            }
+
+            @if (fb.canRetry) {
+              <div class="assistant-fallback-actions">
+                <button
+                  type="button"
+                  class="btn-secondary btn-sm"
+                  (click)="retryLast()"
+                  [disabled]="assistant.isSending()"
+                >
+                  Intentar de nuevo
+                </button>
+              </div>
+            }
+          </section>
         }
 
         @if (assistant.hasReachedLimit()) {
           <div class="assistant-limit" role="status">
-            <span>Límite de mensajes alcanzado.</span>
+            <span>Has llegado al límite de esta conversación.</span>
             <button type="button" class="assistant-link-btn" (click)="startNewConversation()">
-              Reiniciar
+              Iniciar nueva
             </button>
           </div>
         }

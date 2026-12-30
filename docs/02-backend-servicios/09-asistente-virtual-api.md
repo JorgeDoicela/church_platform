@@ -41,7 +41,7 @@ Implementados en [PublicAssistantController.cs](../../backend/src/ChurchPlatform
 | `POST` | `/api/public/assistant/chat` | Respuesta síncrona completa (`AssistantChatResponseDto`). |
 | `POST` | `/api/public/assistant/chat/stream` | Respuesta incremental por Server-Sent Events (`text/event-stream`) con eventos `delta`, `done` y `error`. |
 
-- **Límites y protección:** máximo `600` caracteres por mensaje de usuario, límite de mensajes por conversación definido en [AssistantConversation.cs](../../backend/src/ChurchPlatform.Domain/Assistant/AssistantConversation.cs), hash de sesión anónimo con sal (`IAnalyticsSaltProvider`) y rate limiting en API (`public-assistant`: 12 req / 5 min por IP).
+- **Límites y protección:** máximo `600` caracteres por mensaje de usuario, límite de mensajes por conversación definido en [AssistantConversation.cs](../../backend/src/ChurchPlatform.Domain/Assistant/AssistantConversation.cs), hash de sesión anónimo con sal (`IAnalyticsSaltProvider`) sobre la IP real (`CF-Connecting-IP` detrás de Cloudflare) y rate limiting encadenado en dos capas (`public-assistant`: **10 req / 5 min** + **30 req / 24 h** por IP).
 - **Resiliencia y failover automático de modelos (`GroqChatClient`):** implementado en [GroqChatClient.cs](../../backend/src/ChurchPlatform.Infrastructure/Assistant/GroqChatClient.cs) y [GroqOptions.cs](../../backend/src/ChurchPlatform.Infrastructure/Assistant/GroqOptions.cs). Ante `429 TooManyRequests`, `Timeout` o indisponibilidad `5xx` en el modelo principal (`openai/gpt-oss-20b`), cambia automáticamente antes de emitir tokens al siguiente modelo configurado en `Groq:FallbackModels` (`openai/gpt-oss-120b` y `qwen/qwen3.8-27b`), triplicando la cuota gratuita efectiva por organización sin requerir múltiples cuentas.
 
 ---
@@ -65,6 +65,6 @@ Implementado en [CachedAssistantContextProvider.cs](../../backend/src/ChurchPlat
 
 | Archivo | Responsabilidad |
 | :--- | :--- |
-| [public-assistant.service.ts](../../frontend/src/app/shared/assistant/public-assistant.service.ts) | Cliente SSE con Signals (`messages`, `isSending`, `isAwaitingFirstToken`, `errorMessage`, `remainingMessages`) y sugerencias rápidas (`ASSISTANT_QUICK_PROMPTS`: `Horarios de reunión`, `Cómo llegar a la iglesia`, `Misión, visión y creencias`, `Cómo donar u ofrendar`). |
-| [assistant-widget.component.ts](../../frontend/src/app/shared/components/assistant-widget/assistant-widget.component.ts) | Botón flotante y panel conversacional global con renderizado Markdown, manejo de teclado (`Enter`/`Escape`) y reinicio de conversación. |
-| [public-assistant.service.spec.ts](../../frontend/src/app/shared/assistant/public-assistant.service.spec.ts) | Pruebas unitarias Vitest del cliente SSE y rollback ante errores. |
+| [public-assistant.service.ts](../../frontend/src/app/shared/assistant/public-assistant.service.ts) | Cliente SSE con Signals (`messages`, `isSending`, `isAwaitingFirstToken`, `feedback`, `remainingMessages`), clasificación tipada de fallbacks (`rate_limited`, `service_busy`, `network`, `validation`), reintento (`retryLastMessage`) y sugerencias rápidas (`ASSISTANT_QUICK_PROMPTS`). |
+| [assistant-widget.component.ts](../../frontend/src/app/shared/components/assistant-widget/assistant-widget.component.ts) | Botón flotante y panel conversacional global con renderizado Markdown, manejo de teclado (`Enter`/`Escape`), tarjeta de fallback amable con accesos directos (`/visitanos`, `/sermones`, `/donaciones`, `contacto@ibss-ec.com`) y botón de reintento. |
+| [public-assistant.service.spec.ts](../../frontend/src/app/shared/assistant/public-assistant.service.spec.ts) | Pruebas unitarias Vitest del cliente SSE, rollback ante errores, clasificación de `429`/`service_busy` y reintento automático. |
