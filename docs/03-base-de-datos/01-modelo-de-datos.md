@@ -1,12 +1,15 @@
 # Modelo de Datos PostgreSQL
 
-La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **5 schemas PostgreSQL separados por dominio** (18 tablas en total):
+La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **8 schemas PostgreSQL separados por dominio** (26 tablas en total):
 
 - `identity` (8 tablas): usuarios, ministerios, roles, permisos, asignaciones contextuales, Passkeys FIDO2 y tokens de restablecimiento de contraseña.
-- `communications` (2 tablas): proyectos de coordinación y tareas del equipo.
-- `broadcasting` (5 tablas): transmisiones en vivo, enlaces multiplataforma, snapshots de métricas, eventos anónimos de telemetría y peticiones de oración.
+- `communications` (3 tablas): proyectos de coordinación, tareas del equipo y frases bíblicas destacadas.
+- `broadcasting` (6 tablas): transmisiones en vivo, enlaces multiplataforma, snapshots de métricas, eventos anónimos de telemetría, peticiones de oración y canales permanentes de transmisión.
 - `sermons` (2 tablas): series bíblicas y catálogo curado de sermones.
 - `schedules` (1 tabla): horarios semanales de cultos y reuniones de la iglesia.
+- `events` (1 tabla): próximas actividades y eventos institucionales.
+- `donations` (3 tablas): canales de transferencia/QR, fondos de ofrenda y preguntas frecuentes.
+- `assistant` (2 tablas): conversaciones y mensajes del asistente virtual público.
 
 > [!IMPORTANT]
 > **Convención física en PostgreSQL:** los nombres de **schemas y tablas** están en `snake_case` (definidos explícitamente mediante `ToTable("...", "schema")`), pero EF Core no usa `EFCore.NamingConventions` ni `.HasColumnName(...)`, por lo que **todas las columnas físicas en PostgreSQL se crean en `PascalCase`** (por ejemplo, `"Id"`, `"MinistryId"`, `"CreatedAtUtc"`, `"TagsJson"`). En consultas SQL directas contra PostgreSQL, los nombres de columna deben citarse con comillas dobles.
@@ -279,6 +282,7 @@ Configurado en [CommunicationsConfigurations.cs](../../backend/src/ChurchPlatfor
 | :--- | :--- | :--- | :--- |
 | `communications.media_projects` | `Id` (`uuid`) | `(MinistryId, IsArchived)` | `SetNull` en `coordination_tasks` |
 | `communications.coordination_tasks` | `Id` (`uuid`) | `(MinistryId, Status)`, `(MinistryId, MediaProjectId)` | `SetNull` desde `media_projects`; `Status` y `Priority` como `varchar(32)` |
+| `communications.featured_quotes` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)` | Frases bíblicas/editoriales mostradas en portada pública |
 
 ### 2.3 Schema `broadcasting`
 
@@ -291,6 +295,7 @@ Configurado en [BroadcastingConfigurations.cs](../../backend/src/ChurchPlatform.
 | `broadcasting.broadcast_metric_snapshots` | `Id` (`uuid`) | `(BroadcastId, Platform, CapturedAtUtc)`, `(BroadcastId, CapturedAtUtc)` | `Cascade` desde `live_broadcasts`; `Platform` y `Source` como `varchar(32)` |
 | `broadcasting.broadcast_engagement_events` | `Id` (`uuid`) | `(BroadcastId, EventType, OccurredAtUtc)`, `(BroadcastId, OccurredAtUtc)`, `(BroadcastId, SessionHash)` | `Cascade` desde `live_broadcasts`; `MetadataJson` en `jsonb`; `SessionHash` `varchar(64)` |
 | `broadcasting.broadcast_prayer_requests` | `Id` (`uuid`) | `(BroadcastId, Status, CreatedAtUtc)` | `Cascade` desde `live_broadcasts`; `Status` `varchar(24)` |
+| `broadcasting.live_channels` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)` | Canales permanentes de transmisión (YouTube/Facebook/TikTok) asociados a `/envivo` |
 
 ### 2.4 Schema `sermons`
 
@@ -317,6 +322,25 @@ Configurado en [EventsConfigurations.cs](../../backend/src/ChurchPlatform.Infras
 | :--- | :--- | :--- | :--- |
 | `events.church_events` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(MinistryId, Status, EventDate, DisplayOrder)`, `(Status, EventDate, DisplayOrder, StartTime)` | `EventDate` (`date`), `StartTime`/`EndTime` (`time`), `Status` (`varchar(24)`: `Draft`, `Published`, `Cancelled`), `IsFeatured` (`boolean`), `AuditableEntity` |
 
+### 2.7 Schema `donations`
+
+Configurado en [DonationConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/DonationConfigurations.cs).
+
+| Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
+| :--- | :--- | :--- | :--- |
+| `donations.donation_channels` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Canales bancarios y solo-QR con banderas de visibilidad pública opcional y `AuditableEntity` |
+| `donations.donation_funds` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Destinos de ofrenda (`Diezmos`, `Misiones`, `Obra Social`, etc.) |
+| `donations.donation_faqs` | `Id` (`uuid`) | `(MinistryId, IsActive, DisplayOrder)`, `(IsActive, DisplayOrder)` | Preguntas frecuentes de `/donaciones` |
+
+### 2.8 Schema `assistant`
+
+Configurado en [AssistantConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/AssistantConfigurations.cs).
+
+| Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
+| :--- | :--- | :--- | :--- |
+| `assistant.assistant_conversations` | `Id` (`uuid`) | `UNIQUE (SessionToken)`, `(LastActivityAtUtc)` | Sesiones anónimas del asistente virtual público |
+| `assistant.assistant_messages` | `Id` (`uuid`) | `(ConversationId, CreatedAtUtc)` | `Cascade` desde `assistant_conversations`; historial de turnos `user` / `assistant` |
+
 ---
 
 ## 3. Historial de Migraciones EF Core
@@ -338,8 +362,12 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 11 | `20261228173223_AddAssistantConversations` | Schema `assistant` con `assistant_conversations` y `assistant_messages`. |
 | 12 | `20261228182035_AddDonationsModule` | Schema `donations` con `donation_channels`, `donation_funds` y `donation_faqs`. |
 | 13 | `20261228193000_AddPublicSearchIndexes` | Extensiones PostgreSQL `unaccent` y `pg_trgm`, función `public.immutable_unaccent(text)` e índices GIN (`ix_sermons_search_tsv`, `ix_sermons_search_title_trgm`, `ix_sermons_search_meta_trgm`, `ix_sermon_series_title_trgm`) para búsqueda global en español tolerante a tildes y errores tipográficos. |
-| 14 | `20261229015009_AddEventsModule` | Schema `events` con tabla `church_events` e índices para consulta de próximas actividades públicas y gestión administrativa por ministerio. |
-| 15 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
+| 14 | `20261228193245_AddFeaturedQuotes` | Tabla `communications.featured_quotes` para frases bíblicas destacadas en portada. |
+| 15 | `20261228233042_AddScheduleIsLiveStreamed` | Columna `IsLiveStreamed` en `schedules.service_schedules` para marcar cultos transmitidos en vivo. |
+| 16 | `20261228234356_AddLiveChannels` | Tabla `broadcasting.live_channels` para canales permanentes de transmisión. |
+| 17 | `20261229015009_AddEventsModule` | Schema `events` con tabla `church_events` e índices para consulta de próximas actividades públicas y gestión administrativa por ministerio. |
+| 18 | `20261229024500_ExpandPublicSearchIndexes` | Expansión de índices de búsqueda global (`unaccent` / `pg_trgm`) sobre eventos y horarios públicos. |
+| 19 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
 
 ### Comandos de Generación y Aplicación
 

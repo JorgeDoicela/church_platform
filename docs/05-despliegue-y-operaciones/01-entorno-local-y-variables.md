@@ -83,8 +83,8 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
    dotnet ef database update --project backend/src/ChurchPlatform.Infrastructure --startup-project backend/src/ChurchPlatform.Api
    ```
 3. Ejecutar suites de pruebas automatizadas:
-   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (6 suites: `UserPasskeyTests`, `PasswordResetDomainTests`, `CommunicationsDomainTests`, `BroadcastingDomainTests`, `SermonsDomainTests` y `SchedulesDomainTests`).
-   - **Frontend (Vitest):** `npm --prefix frontend test` (10 suites: `passkey-enrollment-prompt.component.spec.ts`, `top-navbar.component.spec.ts`, `login.page.spec.ts`, `forgot-password.page.spec.ts`, `reset-password.page.spec.ts`, `live-helpers.util.spec.ts`, `sermon-format.util.spec.ts`, `visit-schedule.util.spec.ts`, `visit-map-3d.landmarks.spec.ts` y `public-schedule.utils.spec.ts`).
+   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (11 suites: `UserPasskeyTests`, `PasswordResetDomainTests`, `CommunicationsDomainTests`, `FeaturedQuoteTests`, `BroadcastingDomainTests`, `SermonsDomainTests`, `SchedulesDomainTests`, `EventsDomainTests`, `DonationsDomainTests`, `AssistantDomainTests` y `PublicSearchServiceTests`).
+   - **Frontend (Vitest):** `npm --prefix frontend test` (21 suites cubriendo autenticación, passkeys, navbar, buscador global, asistente virtual, portada, horarios, eventos, mapa 3D, lives, sermones y página Conócenos).
 4. Iniciar Backend: `dotnet run --project backend/src/ChurchPlatform.Api` y verificar `GET http://localhost:5000/health` (debe responder `200 Healthy`).
 5. Iniciar Frontend: `npm --prefix frontend start` y abrir `http://localhost:4200`.
 

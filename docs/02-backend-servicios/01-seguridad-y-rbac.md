@@ -5,7 +5,7 @@
 El módulo `Identity` implementa autenticación stateless con **JWT (HMAC-SHA256)** y autenticación sin contraseña mediante **Passkeys / WebAuthn (FIDO2)**.
 
 - **Hashing de contraseñas:** PBKDF2-HMAC-SHA512 con 100,000 iteraciones, salt aleatorio de 16 bytes y comparación en tiempo constante (`CryptographicOperations.FixedTimeEquals`), implementado en [JwtAndPasswordServices.cs](../../backend/src/ChurchPlatform.Infrastructure/Auth/JwtAndPasswordServices.cs).
-- **Recuperación de contraseña por correo:** Flujo stateless con tokens criptográficos de 32 bytes (`Base64Url`) almacenados exclusivamente como hash SHA-256 en `identity.password_reset_tokens`, de un solo uso y expiración configurable (por defecto 30 minutos). Verifica existencia de cuenta activa (`404` si no existe) bajo protección estricta de Rate Limiting por IP (`auth-password-reset`: 5 solicitudes / 10 min), revoca tokens previos activos y envía correo vía SMTP (`SmtpEmailSender`).
+- **Recuperación de contraseña por correo:** Flujo stateless con tokens criptográficos de 32 bytes (`Base64Url`) almacenados exclusivamente como hash SHA-256 en `identity.password_reset_tokens`, de un solo uso y expiración configurable (por defecto 30 minutos). Verifica existencia de cuenta activa (`404` si no existe) bajo protección estricta de Rate Limiting por IP (`auth-password-reset`: 5 solicitudes / 10 min), revoca tokens previos activos y envía correo mediante la API HTTP de Resend (`ResendEmailSender` con `Idempotency-Key` y `ReplyToAddress`) o el fallback SMTP (`SmtpEmailSender`).
 - **Passkeys / WebAuthn (FIDO2):** Autenticación biométrica (Windows Hello, Touch ID, Face ID, Android) o llaves de seguridad FIDO2, implementada en [PasskeyService.cs](../../backend/src/ChurchPlatform.Application/Identity/PasskeyService.cs), [WebAuthnServices.cs](../../backend/src/ChurchPlatform.Infrastructure/Auth/WebAuthnServices.cs) y [PasskeysController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Identity/PasskeysController.cs):
   - Exige `ResidentKey = Required` (passkeys descubribles para ingreso sin escribir correo) y `UserVerification = Required` (biometría o PIN del dispositivo).
   - Almacena challenges criptográficos de un solo uso con expiración de 3 minutos en `IMemoryCache` bajo consumo atómico anti-replay.
@@ -71,7 +71,7 @@ sequenceDiagram
     end
 ```
 
-## 3. Catálogo de Permisos Implementados (21 Permisos)
+## 3. Catálogo de Permisos Implementados (27 Permisos)
 
 Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/Permissions.cs) y sembrados de forma idempotente por [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):
 
@@ -101,6 +101,9 @@ Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/P
 | `events:catalog:read` | Events | Consultar actividades y eventos en el panel administrativo |
 | `events:catalog:manage` | Events | Crear, editar, publicar, cancelar, reordenar y subir portadas de actividades |
 | `events:catalog:delete` | Events | Eliminar actividades y eventos |
+| `donations:catalog:read` | Donations | Consultar canales de donación, fondos y preguntas frecuentes en el panel administrativo |
+| `donations:catalog:manage` | Donations | Crear, editar, reordenar, activar/ocultar canales, fondos, FAQs y subir códigos QR |
+| `donations:catalog:delete` | Donations | Eliminar canales de donación, fondos y preguntas frecuentes |
 
 ## 4. Roles Base Sembrados y Bootstrap Admin
 
@@ -116,8 +119,14 @@ Configurados en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) y 
 
 | Política | Algoritmo | Límite | Partición | Respuesta al exceder |
 | :--- | :--- | :--- | :--- | :--- |
-| `public-telemetry` | `SlidingWindow` (4 segmentos) | 60 req / 1 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
-| `public-prayers` | `FixedWindow` | 5 req / 10 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-telemetry` | `SlidingWindow` (4 segmentos) | 60 req / 1 min | IP cliente (`ResolveClientIp`: `CF-Connecting-IP` o `RemoteIpAddress`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-prayers` | `FixedWindow` | 5 req / 10 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-assistant` | `SlidingWindow` (5 segmentos) | 12 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-search` | `SlidingWindow` (4 segmentos) | 90 req / 1 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-donations-reveal` | `FixedWindow` | 12 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-donations-qr` | `SlidingWindow` (5 segmentos) | 60 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `auth-login` | `SlidingWindow` (2 segmentos) | 10 req / 1 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `auth-password-reset` | `FixedWindow` | 5 req / 10 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `auth-login` | `SlidingWindow` (2 segmentos) | 10 req / 1 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `auth-password-reset` | `FixedWindow` | 5 req / 10 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 

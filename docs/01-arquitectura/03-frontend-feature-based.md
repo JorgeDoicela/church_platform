@@ -49,6 +49,7 @@ frontend/src/app/
     ├── broadcasting/                # Consola de transmisiones, analíticas SVG y oraciones en /broadcasting
     ├── sermons-admin/               # Consola administrativa de sermones y series en /sermons
     ├── schedules-admin/             # Consola administrativa de horarios semanales en /schedules
+    ├── events-admin/                # Consola administrativa de próximas actividades y eventos en /events
     └── donations-admin/             # Consola administrativa de Tesorería y Donaciones en /donations
 ```
 
@@ -70,6 +71,7 @@ Definido en [app.routes.ts](../../frontend/src/app/app.routes.ts):
 | `/broadcasting` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `lives:read`, `lives:manage` o `analytics:read` | `features/broadcasting` |
 | `/sermons` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `sermons:catalog:read` o `sermons:catalog:manage` | `features/sermons-admin` |
 | `/schedules` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `schedules:catalog:read` o `schedules:catalog:manage` | `features/schedules-admin` |
+| `/events` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `events:catalog:read` o `events:catalog:manage` | `features/events-admin` |
 | `/donations` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `donations:catalog:read` o `donations:catalog:manage` | `features/donations-admin` |
 | `/security` | `MainShellComponent` (lazy) | `authGuard` | Usuario autenticado | `features/security` |
 | `**` | Redirección | — | Redirige a `/` | — |

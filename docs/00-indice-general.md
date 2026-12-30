@@ -32,7 +32,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 
 | Documento | Descripción técnica |
 | :--- | :--- |
-| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (18 tablas en 5 schemas: `identity`, `communications`, `broadcasting`, `sermons` y `schedules`), diccionario de tablas, índices, políticas de borrado, migraciones y seeders. |
+| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (26 tablas en 8 schemas: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `donations` y `assistant`), diccionario de tablas, índices, políticas de borrado, 19 migraciones y seeders. |
 
 ## 04 - Frontend Web
 
