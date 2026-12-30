@@ -10,6 +10,7 @@ namespace ChurchPlatform.Infrastructure.Security;
 public sealed class DonationQrTokenService : IDonationQrTokenService
 {
     private readonly byte[] _signingKey;
+    private readonly TimeSpan _defaultTtl;
     private readonly IDateTimeProvider _dateTimeProvider;
 
     public DonationQrTokenService(
@@ -18,6 +19,9 @@ public sealed class DonationQrTokenService : IDonationQrTokenService
         IDateTimeProvider dateTimeProvider)
     {
         _dateTimeProvider = dateTimeProvider;
+
+        var configuredMinutes = Math.Clamp(turnstileOptions.Value.QrTokenTtlMinutes, 1, 30);
+        _defaultTtl = TimeSpan.FromMinutes(configuredMinutes);
 
         var configuredKey = turnstileOptions.Value.QrSigningKey;
         var baseSecret = !string.IsNullOrWhiteSpace(configuredKey)
@@ -28,13 +32,14 @@ public sealed class DonationQrTokenService : IDonationQrTokenService
         _signingKey = SHA256.HashData(Encoding.UTF8.GetBytes($"church-platform:donation-qr-v1:{baseSecret}"));
     }
 
-    public string CreateSignedPath(Guid channelId, TimeSpan ttl)
+    public string CreateSignedPath(Guid channelId, TimeSpan? ttl = null)
     {
-        var boundedTtl = ttl < TimeSpan.FromMinutes(1)
+        var requestedTtl = ttl ?? _defaultTtl;
+        var boundedTtl = requestedTtl < TimeSpan.FromMinutes(1)
             ? TimeSpan.FromMinutes(1)
-            : ttl > TimeSpan.FromMinutes(30)
+            : requestedTtl > TimeSpan.FromMinutes(30)
                 ? TimeSpan.FromMinutes(30)
-                : ttl;
+                : requestedTtl;
 
         var expiresUnix = _dateTimeProvider.UtcNow.Add(boundedTtl).ToUnixTimeSeconds();
         var signature = ComputeSignature(channelId, expiresUnix);

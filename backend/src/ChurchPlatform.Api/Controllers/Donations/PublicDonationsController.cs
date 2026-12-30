@@ -1,3 +1,4 @@
+using System.Net;
 using ChurchPlatform.Api.Common;
 using ChurchPlatform.Application.Donations.DTOs;
 using ChurchPlatform.Application.Donations.Services;
@@ -43,7 +44,7 @@ public sealed class PublicDonationsController(IDonationService donationService) 
     }
 
     [HttpGet("channels/{channelId:guid}/qr")]
-    [EnableRateLimiting(RateLimitingPolicies.PublicDonationsReveal)]
+    [EnableRateLimiting(RateLimitingPolicies.PublicDonationsQr)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -53,7 +54,8 @@ public sealed class PublicDonationsController(IDonationService donationService) 
         [FromQuery] string sig,
         CancellationToken cancellationToken = default)
     {
-        ApplySensitiveNoCacheHeaders();
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        Response.Headers["Cache-Control"] = "private, max-age=300, must-revalidate";
 
         var result = await donationService.ResolvePublicQrFilePathAsync(channelId, exp, sig, cancellationToken);
         if (result.IsFailure)
@@ -75,9 +77,9 @@ public sealed class PublicDonationsController(IDonationService donationService) 
     private string? ResolveClientIp()
     {
         var cfIp = Request.Headers["CF-Connecting-IP"].FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(cfIp))
+        if (!string.IsNullOrWhiteSpace(cfIp) && IPAddress.TryParse(cfIp.Trim(), out var parsedCfIp))
         {
-            return cfIp.Trim();
+            return parsedCfIp.ToString();
         }
 
         return HttpContext.Connection.RemoteIpAddress?.ToString();

@@ -3,7 +3,7 @@
 Este documento describe la arquitectura de mitigación contra scraping e indexación implementada para la ruta pública `/donaciones` y proporciona el procedimiento operativo completo para configurar Cloudflare, Nginx y el backend en producción.
 
 > [!NOTE]
-> **Alcance de seguridad:** Estas controles bloquean scrapers automatizados, bots e indexación en motores de búsqueda y evitan descargas directas del archivo QR sin verificación. No ocultan el nombre del titular cuando una persona real escanea un QR de cuenta personal (por ejemplo, Deuna! / Banco Pichincha), dado que la aplicación bancaria muestra el titular antes de confirmar el pago. La mitigación definitiva es migrar a cuenta jurídica con RUC institucional apenas esté disponible.
+> **Alcance de seguridad:** Estos controles bloquean scrapers automatizados, bots e indexación en motores de búsqueda y evitan descargas directas del archivo QR sin verificación. No ocultan el nombre del titular cuando una persona real escanea un QR de cuenta personal (por ejemplo, Deuna! / Banco Pichincha), dado que la aplicación bancaria muestra el titular antes de confirmar el pago. La mitigación definitiva es migrar a cuenta jurídica con RUC institucional apenas esté disponible.
 
 ---
 
@@ -31,10 +31,10 @@ sequenceDiagram
     Visitante->>API: POST /api/public/donations/channels/reveal { turnstileToken }
     API->>TS: POST /turnstile/v0/siteverify (secret, token, remoteip)
     TS-->>API: { success: true, hostname, action }
-    API-->>Visitante: channels[] con qrImageUrl firmada (HMAC-SHA256, TTL 10 min) + Cache-Control: no-store
+    API-->>Visitante: channels[] con qrImageUrl firmada (HMAC-SHA256, TTL configurable) + Cache-Control: no-store, no-cache, must-revalidate, private
 
     Visitante->>API: GET /api/public/donations/channels/{id}/qr?exp=...&sig=...
-    API-->>Visitante: image/webp (Cache-Control: no-store, private + X-Robots-Tag: noindex, nofollow)
+    API-->>Visitante: image/webp (Cache-Control: private, max-age=300, must-revalidate + X-Robots-Tag: noindex, nofollow)
 ```
 
 ### Capas implementadas
@@ -43,8 +43,8 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | Navegador / SEO | [donations.page.ts](../../frontend/src/app/features/donations/pages/donations.page.ts) | `<meta name="robots" content="noindex, nofollow">` dinámico al entrar en `/donaciones`. |
 | Borde CDN / WAF | Cloudflare Dashboard | Bot Fight Mode, Rate Limiting sobre `/api/public/donations*` y Transform Rule `X-Robots-Tag: noindex, nofollow`. |
-| Reverse Proxy | [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf) | `location ^~ /images/uploads/donations/ { return 404; }`, `location = /donaciones` con `X-Robots-Tag: noindex, nofollow` y CSP permitiendo `https://challenges.cloudflare.com`. |
-| API `.NET 10` | [PublicDonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/PublicDonationsController.cs) | `GET /api/public/donations` oculta `channels` cuando Turnstile está activo; `POST /channels/reveal` valida Turnstile y aplica Rate Limiting (`12 req / 5 min` por IP vía `CF-Connecting-IP`). |
+| Reverse Proxy | [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf) | `location ^~ /images/uploads/donations/ { return 404; }`, `location ^~ /images/uploads/.tmp/ { return 404; }`, `location ~ ^/donaciones/?$` con `X-Robots-Tag: noindex, nofollow` y CSP estricta (`base-uri`, `form-action`, `object-src 'none'`, `https://challenges.cloudflare.com`). |
+| API `.NET 10` | [PublicDonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/PublicDonationsController.cs) | `GET /api/public/donations` oculta `channels` cuando Turnstile está activo; `POST /channels/reveal` valida Turnstile (coincidencia estricta de `action` y `hostname`) con Rate Limiting `public-donations-reveal` (`12 req / 5 min`); `GET /channels/{id}/qr` usa `public-donations-qr` (`60 req / 5 min`). |
 | Firma de QR | [DonationQrTokenService.cs](../../backend/src/ChurchPlatform.Infrastructure/Security/DonationQrTokenService.cs) | URLs efímeras firmadas con HMAC-SHA256 y comparación en tiempo constante (`FixedTimeEquals`), con vigencia acotada (`10 min` por defecto). |
 
 ---
@@ -59,7 +59,7 @@ Todos los pasos siguientes se realizan en `https://dash.cloudflare.com` seleccio
 2. Hacer clic en **Add widget** (Añadir widget).
 3. Completar el formulario:
    - **Widget name:** `IBSS Donaciones Produccion`
-   - **Hostname Management > Add Hostnames:** agregar `ibss-ec.com` y `www.ibss-ec.com`.
+   - **Hostname Management > Add Hostnames:** agregar `ibss-ec.com` y `www.ibss-ec.com` (asegurando que la Redirect Rule de Cloudflare `www -> ibss-ec.com` permanezca activa para que `ExpectedHostname: "ibss-ec.com"` siempre coincida).
    - **Widget Mode:** seleccionar **Managed** (recomendado; muestra desafío interactivo solo cuando detecta tráfico sospechoso).
    - **Pre-clearance:** `No`.
 4. Hacer clic en **Create**.
@@ -110,14 +110,18 @@ Todos los pasos siguientes se realizan en `https://dash.cloudflare.com` seleccio
 
 La configuración canónica reside en [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf) y en el servidor en `/etc/nginx/sites-available/church_platform`. Debe incluir:
 
-1. Bloqueo de descarga directa de QRs antes de `location ^~ /images/uploads/`:
+1. Bloqueo de descarga directa de QRs y temporales antes de `location ^~ /images/uploads/`:
    ```nginx
    location ^~ /images/uploads/donations/ {
        return 404;
    }
+
+   location ^~ /images/uploads/.tmp/ {
+       return 404;
+   }
    ```
-2. Cabecera `X-Robots-Tag: noindex, nofollow` en `location = /donaciones`.
-3. `https://challenges.cloudflare.com` en `script-src`, `connect-src` y `frame-src` de `Content-Security-Policy`, y `blob:` en `img-src`.
+2. Cabecera `X-Robots-Tag: noindex, nofollow` en `location ~ ^/donaciones/?$`.
+3. `base-uri 'self'; form-action 'self'; object-src 'none';` y `https://challenges.cloudflare.com` en `script-src`, `connect-src` y `frame-src` de `Content-Security-Policy`, más `blob:` en `img-src`.
 
 Validación y recarga:
 
@@ -213,7 +217,7 @@ Cuando la iglesia cuente con RUC institucional y cuenta bancaria jurídica (o De
      1. En `/etc/church_platform/appsettings.Production.json`, cambiar `"CloudflareTurnstile": { "Enabled": false }`.
      2. Reiniciar la API: `sudo systemctl restart church_platform_api`.
      3. Al desactivar Turnstile, `GET /api/public/donations` devuelve `requiresVerification: false` y entrega `channels[]` directamente, y `/donaciones` oculta automáticamente el widget de Turnstile.
-     4. **Importante si desactivas Turnstile y subes QR local:** si mantienes `location ^~ /images/uploads/donations/ { return 404; }` en Nginx, un QR servido como `/images/uploads/donations/...` sin firma daría `404`. Por tanto, si apagas Turnstile, debes además quitar el bloque `location ^~ /images/uploads/donations/ { return 404; }` en `/etc/nginx/sites-available/church_platform` y en [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf) y recargar Nginx (`sudo nginx -t && sudo systemctl reload nginx`).
+     4. *(Nota sobre QR local)*: incluso con `CloudflareTurnstile:Enabled = false`, el backend sigue firmando las URLs locales de QR (`/api/public/donations/channels/{id}/qr?...`), por lo que el bloqueo `location ^~ /images/uploads/donations/ { return 404; }` de Nginx no rompe la visualización del QR. Solo debes quitar ese bloqueo si decides servir los QRs como archivos estáticos sin pasar por la API.
 3. **Si deseas que `/donaciones` vuelva a ser indexable en Google con la cuenta jurídica:**
    - En Cloudflare Dashboard (**Rules > Overview**): pausar o eliminar la `Response Header Transform Rule` (`Noindex donations page and API`).
    - En Nginx (`/etc/nginx/sites-available/church_platform` y [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf)): eliminar `add_header X-Robots-Tag "noindex, nofollow" always;` del bloque `location = /donaciones` (o eliminar ese bloque para que use `location /`).

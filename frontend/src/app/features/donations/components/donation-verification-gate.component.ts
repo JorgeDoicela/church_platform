@@ -184,6 +184,8 @@ export class DonationVerificationGateComponent implements AfterViewInit {
 
   private widgetId: string | null = null;
   private lastResetNonce = 0;
+  private lastRenderedTheme: 'light' | 'dark' | null = null;
+  private destroyed = false;
 
   constructor() {
     effect(() => {
@@ -194,7 +196,21 @@ export class DonationVerificationGateComponent implements AfterViewInit {
       }
     });
 
+    effect(() => {
+      const currentTheme = this.theme();
+      if (
+        isPlatformBrowser(this.platformId) &&
+        this.widgetId &&
+        this.lastRenderedTheme !== null &&
+        this.lastRenderedTheme !== currentTheme
+      ) {
+        this.token.set(null);
+        this.renderWidget();
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       if (isPlatformBrowser(this.platformId) && this.widgetId && window.turnstile) {
         try {
           window.turnstile.remove(this.widgetId);
@@ -244,18 +260,24 @@ export class DonationVerificationGateComponent implements AfterViewInit {
 
     try {
       await this.ensureTurnstileScriptLoaded();
-      this.renderWidget();
+      if (!this.destroyed) {
+        this.renderWidget();
+      }
     } catch {
-      this.widgetError.set('No se pudo cargar la verificación de seguridad. Verifica tu conexión e intenta nuevamente.');
+      if (!this.destroyed) {
+        this.widgetError.set('No se pudo cargar la verificación de seguridad. Verifica tu conexión e intenta nuevamente.');
+      }
     } finally {
-      this.scriptLoading.set(false);
+      if (!this.destroyed) {
+        this.scriptLoading.set(false);
+      }
     }
   }
 
   private renderWidget(): void {
     const container = this.turnstileContainer()?.nativeElement;
     const key = this.siteKey();
-    if (!container || !key || !window.turnstile) {
+    if (!container || !key || !window.turnstile || this.destroyed) {
       return;
     }
 
@@ -264,10 +286,12 @@ export class DonationVerificationGateComponent implements AfterViewInit {
       this.widgetId = null;
     }
 
+    const currentTheme = this.theme();
+    this.lastRenderedTheme = currentTheme;
     this.widgetId = window.turnstile.render(container, {
       sitekey: key,
       action: 'donations_reveal',
-      theme: this.theme(),
+      theme: currentTheme,
       language: 'es',
       callback: (issuedToken: string) => {
         this.token.set(issuedToken);
@@ -307,7 +331,14 @@ export class DonationVerificationGateComponent implements AfterViewInit {
       script.async = true;
       script.defer = true;
       script.addEventListener('load', () => resolve(), { once: true });
-      script.addEventListener('error', () => reject(new Error('Turnstile script load failed')), { once: true });
+      script.addEventListener(
+        'error',
+        () => {
+          script.remove();
+          reject(new Error('Turnstile script load failed'));
+        },
+        { once: true }
+      );
       document.head.appendChild(script);
     });
   }

@@ -264,6 +264,12 @@ export class DonationChannelFormComponent {
 
     effect(() => {
       const current = this.editing();
+      const previousObjUrl = this.localPreviewObjectUrl();
+      if (previousObjUrl) {
+        URL.revokeObjectURL(previousObjUrl);
+        this.localPreviewObjectUrl.set(null);
+      }
+
       if (current) {
         this.channelType.set(current.channelType);
         this.title.set(current.title);

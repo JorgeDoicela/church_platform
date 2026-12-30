@@ -224,7 +224,10 @@ export class DonationsPageComponent implements OnInit {
     this.revealError.set(null);
     this.revealedChannels.set([]);
 
-    this.api.getOverview().subscribe({
+    this.api
+      .getOverview()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (data) => {
         this.overview.set(data);
         this.loading.set(false);
@@ -240,7 +243,10 @@ export class DonationsPageComponent implements OnInit {
     this.revealing.set(true);
     this.revealError.set(null);
 
-    this.api.revealChannels(turnstileToken).subscribe({
+    this.api
+      .revealChannels(turnstileToken)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (data) => {
         this.revealedChannels.set(data.channels);
         this.revealing.set(false);

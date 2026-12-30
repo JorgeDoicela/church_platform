@@ -60,7 +60,6 @@ public sealed class DonationService(
     IUnitOfWork unitOfWork) : IDonationService
 {
     private const string TurnstileRevealAction = "donations_reveal";
-    private static readonly TimeSpan PublicQrTokenTtl = TimeSpan.FromMinutes(10);
 
     public async Task<Result<PublicDonationsOverviewDto>> GetPublicOverviewAsync(CancellationToken cancellationToken = default)
     {
@@ -73,7 +72,7 @@ public sealed class DonationService(
 
         IReadOnlyList<PublicDonationChannelDto> publicChannels = requiresVerification
             ? []
-            : channels.Select(c => MapPublicChannel(c, signLocalQr: false)).ToList();
+            : channels.Select(c => MapPublicChannel(c, signLocalQr: true)).ToList();
 
         return Result.Success(new PublicDonationsOverviewDto(
             publicChannels,
@@ -108,7 +107,7 @@ public sealed class DonationService(
 
         var channels = await channelRepository.ListActivePublicAsync(cancellationToken);
         var mapped = channels
-            .Select(c => MapPublicChannel(c, signLocalQr: turnstileVerifier.IsEnabled))
+            .Select(c => MapPublicChannel(c, signLocalQr: true))
             .ToList();
 
         return Result.Success(new RevealedDonationChannelsDto(mapped));
@@ -670,7 +669,7 @@ public sealed class DonationService(
             && !string.IsNullOrWhiteSpace(qrUrl)
             && qrUrl.StartsWith('/'))
         {
-            qrUrl = qrTokenService.CreateSignedPath(c.Id, PublicQrTokenTtl);
+            qrUrl = qrTokenService.CreateSignedPath(c.Id);
         }
 
         return new(

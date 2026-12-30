@@ -196,7 +196,8 @@ public sealed class DonationChannel : AuditableEntity
                 throw new DomainException("Donations.QrImageUrlTooLong", "La URL de la imagen QR no puede superar los 1000 caracteres.");
             }
 
-            var isRelative = trimmedQr.StartsWith('/');
+            var isRelative = trimmedQr.StartsWith('/')
+                && !trimmedQr.StartsWith("//", StringComparison.Ordinal);
             var isValidHttp = Uri.TryCreate(trimmedQr, UriKind.Absolute, out var qrUri)
                 && (qrUri.Scheme == Uri.UriSchemeHttp || qrUri.Scheme == Uri.UriSchemeHttps);
 

@@ -4,7 +4,7 @@
 
 El proyecto opera de forma nativa tanto en desarrollo local como en producción:
 
-- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules` y `assistant`.
+- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `donations` y `assistant`.
 - **Almacenamiento público de imágenes WebP:** las portadas cargadas desde el panel administrativo se convierten con `cwebp` (paquete `webp`, `<= 10 MiB`, lectura por streaming acotada y directorio temporal `PublicMedia:RootPath/.tmp` en el mismo filesystem para movimiento atómico) y se almacenan de forma persistente en `PublicMedia:RootPath` (en local apunta a `frontend/public/images/uploads`; en producción a `/var/lib/church_platform/uploads`).
 - **Frontend (Angular 21):** no almacena secretos; usa [environment.ts](../../frontend/src/environments/environment.ts) en desarrollo (`http://localhost:5000/api`) y [environment.prod.ts](../../frontend/src/environments/environment.prod.ts) en producción (`/api`).
 
@@ -118,11 +118,11 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
   - Redirige HTTP (`80`) a HTTPS (`443`, `http2 on`, TLS 1.2/1.3, `server_tokens off`, `ssl_session_cache shared:SSL:10m`).
   - Habilita compresión `gzip` (`comp_level 5`) para JSON, JS (`text/javascript` y `application/javascript`), CSS y SVG.
   - Sirve el frontend estático desde `/var/www/church_platform` con caché `no-cache` para `index.html`, caché `public, immutable` de 1 año para bundles y assets con hash, caché `public` de 7 días para `location ^~ /assets/maplibre/` (con MIME `text/javascript` para `maplibre-gl-worker.mjs` y estilos `maplibre-gl.css`), y fallback SPA (`/index.html`).
-  - Bloquea el acceso estático directo a `location ^~ /images/uploads/donations/` con `404` para impedir la descarga pública de códigos QR sin pasar por la validación Turnstile y la URL firmada del backend.
+  - Bloquea el acceso estático directo a `location ^~ /images/uploads/donations/` y `location ^~ /images/uploads/.tmp/` con `404` para impedir la descarga pública de códigos QR o archivos temporales sin pasar por el endpoint firmado del backend.
   - Sirve `/images/uploads/` directamente desde `/var/lib/church_platform/uploads/` mediante `location ^~ /images/uploads/` con caché inmutable de 30 días preservando las cabeceras de seguridad.
-  - Aplica `X-Robots-Tag: noindex, nofollow` en `location = /donaciones`.
+  - Aplica `X-Robots-Tag: noindex, nofollow` en `location ~ ^/donaciones/?$`.
   - Limita el cuerpo de peticiones a `15m` (`client_max_body_size 15m`) y reenvía `location ^~ /api/` y `location = /health` a `http://127.0.0.1:5000` (timeouts de `60s`).
-  - Aplica cabeceras de seguridad en todos los bloques: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `Content-Security-Policy` con allowlist explícita (`script-src`, `connect-src` y `frame-src` incluyendo `https://challenges.cloudflare.com` para Turnstile, `worker-src 'self' blob:`, `img-src` con `blob:`, OpenFreeMap, Overture Maps, Google Maps, YouTube, Facebook, TikTok y Vimeo).
+  - Aplica cabeceras de seguridad en todos los bloques: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `Content-Security-Policy` con allowlist explícita (`base-uri 'self'`, `form-action 'self'`, `object-src 'none'`, `script-src`, `connect-src` y `frame-src` incluyendo `https://challenges.cloudflare.com` para Turnstile, `worker-src 'self' blob:`, `img-src` con `blob:`, OpenFreeMap, Overture Maps, Google Maps, YouTube, Facebook, TikTok y Vimeo).
 
 ### 5.1 Configuración Inicial / Migración en el Servidor Linux
 

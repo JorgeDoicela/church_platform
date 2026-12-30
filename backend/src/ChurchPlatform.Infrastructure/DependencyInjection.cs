@@ -108,6 +108,14 @@ public static class DependencyInjection
 
         var turnstileOptions = configuration.GetSection(CloudflareTurnstileOptions.SectionName).Get<CloudflareTurnstileOptions>()
             ?? new CloudflareTurnstileOptions();
+        if (!string.IsNullOrWhiteSpace(turnstileOptions.QrSigningKey)
+            && (turnstileOptions.QrSigningKey.Trim().Length < 32
+                || turnstileOptions.QrSigningKey.Contains("REPLACE_WITH_", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException(
+                "CloudflareTurnstile:QrSigningKey must be at least 32 characters long when configured.");
+        }
+
         var turnstileTimeout = TimeSpan.FromSeconds(Math.Clamp(turnstileOptions.TimeoutSeconds, 3, 20));
         services.AddHttpClient("CloudflareTurnstile", client =>
         {

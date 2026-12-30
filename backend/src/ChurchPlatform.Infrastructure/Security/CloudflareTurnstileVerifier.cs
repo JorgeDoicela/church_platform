@@ -103,7 +103,6 @@ public sealed class CloudflareTurnstileVerifier(
             }
 
             if (!string.IsNullOrWhiteSpace(expectedAction)
-                && !string.IsNullOrWhiteSpace(payload.Action)
                 && !string.Equals(payload.Action, expectedAction, StringComparison.Ordinal))
             {
                 logger.LogWarning(

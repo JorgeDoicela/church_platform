@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, PLATFORM_ID, computed, inject, input, signal } from '@angular/core';
 import {
   PublicDonationChannel,
   getAccountTypeLabel,
@@ -345,11 +345,29 @@ import {
 })
 export class DonationChannelCardComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
+  private copyTimerId: ReturnType<typeof setTimeout> | null = null;
 
   readonly channel = input.required<PublicDonationChannel>();
 
   protected readonly copiedField = signal<string | null>(null);
   protected readonly qrExpanded = signal(false);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.copyTimerId !== null) {
+        clearTimeout(this.copyTimerId);
+        this.copyTimerId = null;
+      }
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscapeKey(): void {
+    if (this.qrExpanded()) {
+      this.qrExpanded.set(false);
+    }
+  }
 
   protected readonly channelTypeLabel = computed(() =>
     getChannelTypeLabel(this.channel().channelType)
@@ -363,14 +381,23 @@ export class DonationChannelCardComponent {
     if (!isPlatformBrowser(this.platformId) || !navigator.clipboard) {
       return;
     }
-    navigator.clipboard.writeText(value).then(() => {
-      this.copiedField.set(field);
-      setTimeout(() => {
-        if (this.copiedField() === field) {
-          this.copiedField.set(null);
+    navigator.clipboard
+      .writeText(value)
+      .then(() => {
+        this.copiedField.set(field);
+        if (this.copyTimerId !== null) {
+          clearTimeout(this.copyTimerId);
         }
-      }, 2200);
-    });
+        this.copyTimerId = setTimeout(() => {
+          if (this.copiedField() === field) {
+            this.copiedField.set(null);
+          }
+          this.copyTimerId = null;
+        }, 2200);
+      })
+      .catch(() => {
+        // Clipboard permission denied or unavailable in non-secure context.
+      });
   }
 
   protected copyAllDetails(): void {
