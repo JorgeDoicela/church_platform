@@ -5,7 +5,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="crisis-notice" role="note" aria-label="Aviso de atención de emergencias médicas">
+    <aside
+      class="crisis-notice"
+      [class.with-top-divider]="showTopDivider()"
+      role="note"
+      aria-label="Aviso de atención de emergencias médicas">
       <span class="public-eyebrow">ATENCIÓN INMEDIATA Y EMERGENCIAS</span>
       <p class="crisis-text">
         {{ leadText() }}
@@ -25,11 +29,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
 
     .crisis-notice {
-      padding-top: var(--space-5);
-      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+    }
+
+    .crisis-notice.with-top-divider {
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .crisis-text {
@@ -68,4 +75,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class CrisisSupportNoticeComponent {
   readonly leadText = input<string>('Tu vida tiene un valor inmenso y no tienes que atravesar una crisis solo.');
+  readonly showTopDivider = input<boolean>(true);
 }

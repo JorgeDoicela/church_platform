@@ -19,7 +19,6 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
 import {
   CARE_REQUEST_TYPE_OPTIONS,
   CareRequestType,
-  CareRequestUrgency,
   ContactPreference
 } from '../models/care.models';
 import { PublicCareApiService } from '../services/public-care-api.service';
@@ -47,26 +46,19 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
         </div>
       } @else {
         <form class="form-stack" (ngSubmit)="onSubmit()" novalidate>
-          <fieldset class="type-fieldset">
-            <legend class="field-legend">Motivo de tu mensaje</legend>
-            <div class="type-list">
+          <div class="field">
+            <label for="care-type">Motivo de tu mensaje</label>
+            <select
+              id="care-type"
+              name="requestType"
+              class="input"
+              [ngModel]="requestType()"
+              (ngModelChange)="requestType.set($event)">
               @for (opt of requestTypeOptions; track opt.value) {
-                <label class="type-row" [class.is-selected]="requestType() === opt.value">
-                  <input
-                    type="radio"
-                    name="requestType"
-                    [value]="opt.value"
-                    [checked]="requestType() === opt.value"
-                    (change)="onRequestTypeChange(opt.value)" />
-                  <span class="type-radio-mark" aria-hidden="true"></span>
-                  <span class="type-copy">
-                    <span class="type-title">{{ opt.label }}</span>
-                    <span class="type-desc">{{ opt.description }}</span>
-                  </span>
-                </label>
+                <option [value]="opt.value">{{ opt.label }}</option>
               }
-            </div>
-          </fieldset>
+            </select>
+          </div>
 
           <div class="checkbox-row">
             <input
@@ -143,17 +135,6 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
             <span class="field-hint">{{ message().trim().length }} / 3000 caracteres</span>
           </div>
 
-          @if (requestType() !== 'UrgentSupport') {
-            <div class="checkbox-row">
-              <input
-                id="care-urgent"
-                type="checkbox"
-                [checked]="urgencyLevel() === 'High'"
-                (change)="urgencyLevel.set($any($event.target).checked ? 'High' : 'Normal')" />
-              <label for="care-urgent">Es una situación urgente y necesito atención pastoral prioritaria</label>
-            </div>
-          }
-
           @if (requiresTurnstile() && turnstileSiteKey()) {
             <div class="turnstile-box">
               <div #turnstileContainer></div>
@@ -187,94 +168,6 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
       width: 100%;
     }
 
-    .type-fieldset {
-      border: 0;
-      padding: 0;
-      margin: 0;
-    }
-
-    .field-legend {
-      display: block;
-      font-family: var(--font-heading);
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-heading);
-      margin-bottom: var(--space-3);
-    }
-
-    .type-list {
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .type-row {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-3);
-      padding: 0.95rem var(--space-3);
-      border-bottom: 1px solid var(--border-subtle);
-      cursor: pointer;
-      transition: background-color var(--transition-fast);
-    }
-
-    .type-row input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .type-row:hover {
-      background-color: var(--surface-canvas);
-    }
-
-    .type-row.is-selected {
-      background-color: var(--accent-soft);
-    }
-
-    .type-radio-mark {
-      width: 18px;
-      height: 18px;
-      margin-top: 0.15rem;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid var(--border-strong);
-      flex-shrink: 0;
-      position: relative;
-      transition: border-color var(--transition-fast);
-    }
-
-    .type-row.is-selected .type-radio-mark {
-      border-color: var(--accent-primary);
-    }
-
-    .type-row.is-selected .type-radio-mark::after {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border-radius: var(--radius-pill);
-      background-color: var(--accent-primary);
-    }
-
-    .type-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .type-title {
-      font-family: var(--font-heading);
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-heading);
-    }
-
-    .type-desc {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
     .care-textarea {
       resize: vertical;
       min-height: 124px;
@@ -294,7 +187,7 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
       display: flex;
       align-items: center;
       gap: var(--space-3);
-      padding-top: var(--space-2);
+      padding-top: var(--space-1);
     }
 
     .care-confirmation {
@@ -341,7 +234,6 @@ export class CareRequestFormComponent implements AfterViewInit {
   protected readonly preferredContactMethod = signal<ContactPreference>('None');
   protected readonly contactValue = signal('');
   protected readonly message = signal('');
-  protected readonly urgencyLevel = signal<CareRequestUrgency>('Normal');
   protected readonly turnstileToken = signal<string | null>(null);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -351,11 +243,7 @@ export class CareRequestFormComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
-      const nextType = this.initialRequestType();
-      this.requestType.set(nextType);
-      if (nextType === 'UrgentSupport') {
-        this.urgencyLevel.set('High');
-      }
+      this.requestType.set(this.initialRequestType());
     });
 
     effect(() => {
@@ -380,13 +268,6 @@ export class CareRequestFormComponent implements AfterViewInit {
   protected needsContactValue(): boolean {
     const method = this.preferredContactMethod();
     return method === 'Email' || method === 'Phone' || method === 'WhatsApp';
-  }
-
-  protected onRequestTypeChange(type: CareRequestType): void {
-    this.requestType.set(type);
-    if (type === 'UrgentSupport') {
-      this.urgencyLevel.set('High');
-    }
   }
 
   protected onAnonymousToggle(checked: boolean): void {
@@ -426,7 +307,7 @@ export class CareRequestFormComponent implements AfterViewInit {
         preferredContactMethod: this.isAnonymous() ? 'None' : this.preferredContactMethod(),
         contactValue: this.isAnonymous() || !this.needsContactValue() ? null : this.contactValue().trim(),
         message: trimmedMessage,
-        urgencyLevel: this.requestType() === 'UrgentSupport' ? 'High' : this.urgencyLevel(),
+        urgencyLevel: this.requestType() === 'UrgentSupport' ? 'High' : 'Normal',
         turnstileToken: this.turnstileToken()
       })
       .subscribe({
@@ -452,7 +333,6 @@ export class CareRequestFormComponent implements AfterViewInit {
     this.submittedMessage.set(null);
     this.message.set('');
     this.errorMessage.set(null);
-    this.urgencyLevel.set(this.requestType() === 'UrgentSupport' ? 'High' : 'Normal');
     this.turnstileToken.set(null);
     this.widgetId = null;
     queueMicrotask(() => this.ensureTurnstileRendered());

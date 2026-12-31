@@ -70,7 +70,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       <section class="public-section public-section-white guide-primary">
         <div class="public-container guide-reading-shell stack-lg">
           <nav class="guide-breadcrumb" aria-label="Ruta de navegación">
-            <a routerLink="/ayuda" class="back-link">← Volver a Ayuda y Cuidado Pastoral</a>
+            <a routerLink="/ayuda" class="back-link">← Volver a Ayuda y Esperanza</a>
           </nav>
 
           @if (loading()) {
@@ -93,7 +93,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
               </header>
 
               @if (g.isCrisisTopic) {
-                <app-crisis-support-notice />
+                <app-crisis-support-notice [showTopDivider]="false" />
               }
 
               <div class="guide-reading-body">
@@ -156,9 +156,9 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         <section class="public-section public-section-white" aria-labelledby="cta-heading">
           <div class="public-container cta-shell">
             <span class="public-eyebrow">NO CAMINES SOLO</span>
-            <h2 id="cta-heading" class="public-heading">¿Deseas que oremos por ti o conversar con un pastor?</h2>
+            <h2 id="cta-heading" class="public-heading">¿Deseas que oremos por ti o conversar con nosotros?</h2>
             <p class="public-subtitle">
-              Puedes escribirnos con total confidencialidad. Nuestro equipo pastoral leerá tu solicitud con cuidado y respeto.
+              Como familia en Cristo, estamos aquí para escucharte y orar contigo. Puedes escribirnos con total confidencialidad.
             </p>
             <div class="cta-actions">
               <a

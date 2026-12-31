@@ -28,8 +28,10 @@ import {
   buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
+import { CareHeroComponent } from '../components/care-hero.component';
 import { CareRequestFormComponent } from '../components/care-request-form.component';
 import { CrisisSupportNoticeComponent } from '../components/crisis-support-notice.component';
+import { ScripturesByMoodComponent } from '../components/scriptures-by-mood.component';
 import {
   CARE_CATEGORY_LABELS,
   CareGuideCategory,
@@ -49,8 +51,10 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     LoaderComponent,
     ErrorBannerComponent,
     EmptyStateComponent,
+    CareHeroComponent,
     CareRequestFormComponent,
-    CrisisSupportNoticeComponent
+    CrisisSupportNoticeComponent,
+    ScripturesByMoodComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -73,38 +77,12 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     </app-top-navbar>
 
     <main class="care-main">
-      <section class="care-editorial-stage care-anchor" aria-labelledby="care-hero-heading">
-        <div class="public-container stack-lg">
-          <div class="hero-stack">
-            <header class="hero-header">
-              <p class="hero-kicker font-heading">CUIDADO PASTORAL · IBSS</p>
-              <h1 id="care-hero-heading" class="hero-title">
-                <span>Ayuda y </span>
-                <span class="hero-title-accent">Esperanza</span>
-              </h1>
-            </header>
+      <app-care-hero />
 
-            <blockquote class="hero-verse">
-              <p class="verse-text">
-                “Cercano está Jehová a los quebrantados de corazón; y salva a los contritos de espíritu.”
-              </p>
-              <footer class="verse-ref">Salmo 34:18</footer>
-            </blockquote>
-
-            <div class="hero-actions">
-              <button type="button" class="btn btn-primary" (click)="scrollToForm('PrayerRequest')">
-                Pedir oración o consejería
-              </button>
-              @if (featuredGuide(); as featured) {
-                <a class="btn btn-secondary" [routerLink]="['/ayuda', featured.slug]">
-                  {{ featured.title }}
-                </a>
-              }
-            </div>
-          </div>
-
+      <section class="public-section public-section-tinted care-anchor" aria-labelledby="featured-guide-title">
+        <div class="public-container">
           @if (loading()) {
-            <app-loader mode="block" size="md" label="Cargando guías de ayuda pastoral..." />
+            <app-loader mode="block" size="md" label="Cargando guías de ayuda..." />
           } @else if (error()) {
             <div class="feedback-center">
               <app-error-banner [message]="error()" />
@@ -128,12 +106,6 @@ import { PublicCareApiService } from '../services/public-care-api.service';
                   <a class="btn btn-primary" [routerLink]="['/ayuda', featured.slug]">
                     Leer guía completa
                   </a>
-                  <button
-                    type="button"
-                    class="btn btn-secondary"
-                    (click)="scrollToForm('SalvationDecision', featured.slug)">
-                    Quiero dar un paso de fe
-                  </button>
                 </div>
               </div>
             </article>
@@ -141,7 +113,13 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         </div>
       </section>
 
-      <section class="public-section public-section-white care-anchor" aria-labelledby="guides-heading">
+      <section id="versiculos" class="public-section public-section-white care-anchor" aria-labelledby="mood-scriptures-heading">
+        <div class="public-container">
+          <app-scriptures-by-mood />
+        </div>
+      </section>
+
+      <section class="public-section public-section-tinted care-anchor" aria-labelledby="guides-heading">
         <div class="public-container stack-lg">
           <div class="public-section-header">
             <span class="public-eyebrow">GUÍAS BÍBLICAS PARA MOMENTOS DIFÍCILES</span>
@@ -151,7 +129,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
             </p>
           </div>
 
-          @if (availableCategories().length > 1) {
+          @if (showCategoryFilters()) {
             <div class="category-tabs-wrap">
               <div class="tabs" role="tablist" aria-label="Filtrar guías por tema">
                 <button
@@ -203,16 +181,16 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         </div>
       </section>
 
-      <section id="acompanamiento" class="public-section public-section-tinted care-anchor" aria-labelledby="care-form-heading">
+      <section id="acompanamiento" class="public-section public-section-white care-anchor" aria-labelledby="care-form-heading">
         <div class="public-container">
           <div class="care-form-layout">
             <div class="care-form-intro">
-              <span class="public-eyebrow">ACOMPAÑAMIENTO PASTORAL</span>
+              <span class="public-eyebrow">ORACIÓN Y ACOMPAÑAMIENTO</span>
               <h2 id="care-form-heading" class="public-heading care-form-heading">
                 Permítenos orar y caminar contigo
               </h2>
               <p class="care-form-subtitle">
-                Nuestro equipo pastoral lee cada solicitud con respeto, discreción y confidencialidad.
+                Como iglesia, nos acompañamos y llevamos las cargas unos de otros. Cada solicitud se recibe con respeto, discreción y confidencialidad.
                 También puedes acercarte personalmente en nuestras reuniones en Quito o escribir a
                 <a class="inline-mail" href="mailto:contacto&#64;ibss-ec.com">contacto&#64;ibss-ec.com</a>.
               </p>
@@ -352,8 +330,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       width: 100%;
       max-width: 1120px;
       margin-inline: auto;
-      padding-top: clamp(2rem, 3.5vw, 3rem);
-      border-top: 1px solid var(--border-subtle);
+      padding-top: clamp(1rem, 2vw, 1.75rem);
       display: grid;
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       gap: clamp(1.5rem, 4vw, 4rem);
@@ -579,17 +556,29 @@ export class CareHubPageComponent implements OnInit {
     return guides.find((g) => g.isFeatured) ?? guides.find((g) => g.category === 'Salvation') ?? null;
   });
 
+  protected readonly topicGuides = computed<readonly PublicCareGuideSummary[]>(() => {
+    const featuredId = this.featuredGuide()?.id;
+    return this.overview().guides.filter((g) => g.id !== featuredId);
+  });
+
   protected readonly availableCategories = computed<readonly CareGuideCategory[]>(() => {
     const seen = new Set<CareGuideCategory>();
-    for (const guide of this.overview().guides) {
+    for (const guide of this.topicGuides()) {
       seen.add(guide.category);
     }
     return Array.from(seen);
   });
 
+  protected readonly showCategoryFilters = computed<boolean>(() =>
+    this.topicGuides().length > 6 && this.availableCategories().length > 1
+  );
+
   protected readonly filteredGuides = computed<readonly PublicCareGuideSummary[]>(() => {
+    const guides = this.topicGuides();
+    if (!this.showCategoryFilters()) {
+      return guides;
+    }
     const cat = this.selectedCategory();
-    const guides = this.overview().guides;
     if (cat === 'ALL') {
       return guides;
     }
