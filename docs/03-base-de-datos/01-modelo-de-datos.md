@@ -1,6 +1,6 @@
 # Modelo de Datos PostgreSQL
 
-La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **9 schemas PostgreSQL separados por dominio** (27 tablas en total):
+La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.PostgreSQL` con un único [ApplicationDbContext.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/ApplicationDbContext.cs) y **10 schemas PostgreSQL separados por dominio** (32 tablas en total):
 
 - `identity` (8 tablas): usuarios, ministerios, roles, permisos, asignaciones contextuales, Passkeys FIDO2 y tokens de restablecimiento de contraseña.
 - `communications` (3 tablas): proyectos de coordinación, tareas del equipo y frases bíblicas destacadas.
@@ -11,6 +11,7 @@ La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.Po
 - `ministries` (1 tabla): catálogo público de ministerios y espacios semanales mostrados en `/conocenos`.
 - `donations` (3 tablas): canales de transferencia/QR, fondos de ofrenda y preguntas frecuentes.
 - `assistant` (2 tablas): conversaciones y mensajes del asistente virtual público.
+- `pastoral` (5 tablas): guías bíblicas de ayuda, solicitudes confidenciales de oración/consejería, temas de versículos por situación, tarjetas 3D con reflexión/oración y videos devocionales de redes sociales.
 
 > [!IMPORTANT]
 > **Convención física en PostgreSQL:** los nombres de **schemas y tablas** están en `snake_case` (definidos explícitamente mediante `ToTable("...", "schema")`), pero EF Core no usa `EFCore.NamingConventions` ni `.HasColumnName(...)`, por lo que **todas las columnas físicas en PostgreSQL se crean en `PascalCase`** (por ejemplo, `"Id"`, `"MinistryId"`, `"CreatedAtUtc"`, `"TagsJson"`). En consultas SQL directas contra PostgreSQL, los nombres de columna deben citarse con comillas dobles.
@@ -350,6 +351,18 @@ Configurado en [AssistantConfigurations.cs](../../backend/src/ChurchPlatform.Inf
 | `assistant.assistant_conversations` | `Id` (`uuid`) | `UNIQUE (SessionToken)`, `(LastActivityAtUtc)` | Sesiones anónimas del asistente virtual público |
 | `assistant.assistant_messages` | `Id` (`uuid`) | `(ConversationId, CreatedAtUtc)` | `Cascade` desde `assistant_conversations`; historial de turnos `user` / `assistant` |
 
+### 2.10 Schema `pastoral`
+
+Configurado en [PastoralConfigurations.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Configurations/PastoralConfigurations.cs).
+
+| Tabla | Llave primaria | Índices relevantes | Política de borrado FK / Notas |
+| :--- | :--- | :--- | :--- |
+| `pastoral.care_guides` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(Status, DisplayOrder)`, `(MinistryId, Category, DisplayOrder)` | Guías bíblicas públicas en Markdown con `AnchorScripturesJson` (`jsonb`), `RelatedSermonIdsJson` (`jsonb`), `GuidedPrayer`, `IsFeatured`, `IsCrisisTopic` y `AuditableEntity` |
+| `pastoral.care_requests` | `Id` (`uuid`) | `(MinistryId, Status, UrgencyLevel, CreatedAtUtc)`, `(MinistryId, RequestType, CreatedAtUtc)` | Solicitudes confidenciales de oración, decisión de fe y consejería (sin IP almacenada; `InternalNotes` solo en endpoints RBAC `pastoral:requests:*`) |
+| `pastoral.scripture_topics` | `Id` (`uuid`) | `UNIQUE (Slug)`, `(IsActive, DisplayOrder)` | Temas de la sección interactiva *Versículos según lo que estás viviendo* en `/ayuda` |
+| `pastoral.scripture_cards` | `Id` (`uuid`) | `(TopicId, IsActive, DisplayOrder)` | `Cascade` desde `scripture_topics`; tarjetas 3D con `Reference`, `VerseText`, `Reflection` (*Para hoy*) y `Prayer` (*Oración breve*) |
+| `pastoral.care_videos` | `Id` (`uuid`) | `(IsActive, IsFeatured, DisplayOrder)`, `(Category, IsActive)`, `(RelatedGuideSlug)` | Videos devocionales multiplataforma (`YouTube`, `YouTubeShorts`, `TikTok`, `Instagram`, `Facebook`, `Vimeo`) con `EmbedUrl`, `SupportsEmbed`, `IsVertical` y `ThumbnailUrl` WebP |
+
 ---
 
 ## 3. Historial de Migraciones EF Core
@@ -379,6 +392,8 @@ Ubicadas en [backend/src/ChurchPlatform.Infrastructure/Persistence/Migrations](.
 | 19 | `20261230062008_AddDonationChannelPublicVisibility` | Columnas de visibilidad pública opcional en `donations.donation_channels` (`show_channel_type`, `show_primary_badge`, `show_bank_name`, `show_account_type`, `show_currency`, por defecto `false`). |
 | 20 | `20261230194409_AddChurchMinistriesCatalog` | Schema `ministries` con tabla `church_ministries` e índices para consulta pública y administración por ministerio. |
 | 21 | `20261230195917_AddChurchMinistryGalleryImages` | Columna `GalleryImagesJson` (`jsonb`, default `'[]'::jsonb`) en `ministries.church_ministries` para soportar múltiples imágenes WebP (hasta 8) por ministerio. |
+| 22 | `20261231030934_AddPastoralCareModule` | Schema `pastoral` con tablas `care_guides` y `care_requests` e índices de consulta pública y seguimiento confidencial. |
+| 23 | `20261231051332_AddPastoralDynamicScripturesAndVideos` | Tablas `pastoral.scripture_topics`, `pastoral.scripture_cards` y `pastoral.care_videos` para tarjetas 3D y videos devocionales 100% dinámicos desde BD. |
 
 ### Comandos de Generación y Aplicación
 
@@ -398,5 +413,5 @@ dotnet ef database update \
 Controlado en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) bajo la condición `Database:AutoMigrateOnStartup == true || Environment.IsDevelopment()`:
 
 1. **Migración automática (`MigrateAsync`):** solo se ejecuta si `Database:AutoMigrateOnStartup = true` (en `Development` con valor `false` no aplica migraciones automáticamente, únicamente ejecuta los seeders).
-2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los permisos de `Permissions.All()`, crea los ministerios base (`communications` y `treasury`), sincroniza roles base, crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña, y siembra de forma idempotente la frase destacada inicial, los 3 destinos base en `donations.donation_funds` y los 7 ministerios iniciales en `ministries.church_ministries` cuando sus tablas están vacías. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
-3. **[DevelopmentCorpusSeeder.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DevelopmentCorpusSeeder.cs):** se ejecuta en `Development` o en producción cuando `Database:AutoMigrateOnStartup = true` y `Database:SeedInitialCorpus = true`, para poblar de forma idempotente series bíblicas, sermones iniciales, transmisiones de ejemplo y los 7 horarios semanales base de la iglesia si sus tablas están vacías.
+2. **[DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):** sincroniza los 36 permisos de `Permissions.All()`, crea los ministerios base (`communications`, `treasury` y `pastoral`), sincroniza los 6 roles de sistema, crea las cuentas de `BootstrapAdmins` (o `BootstrapAdmin`) si se configuraron correo y contraseña, y siembra de forma idempotente (solo si cada tabla está vacía) la frase destacada inicial, los 3 destinos base en `donations.donation_funds`, los 7 ministerios iniciales en `ministries.church_ministries`, los 7 horarios semanales en `schedules.service_schedules`, los 3 canales permanentes en `broadcasting.live_channels`, las 4 guías iniciales en `pastoral.care_guides`, los 8 temas con 32 tarjetas 3D en `pastoral.scripture_topics`/`scripture_cards` ([PastoralScripturesSeedData.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/PastoralScripturesSeedData.cs)) y los 3 videos devocionales base en `pastoral.care_videos`. En producción requiere `Database:AutoMigrateOnStartup = true` para ejecutarse.
+3. **[DevelopmentCorpusSeeder.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DevelopmentCorpusSeeder.cs):** se ejecuta en `Development` o en producción cuando `Database:AutoMigrateOnStartup = true` y `Database:SeedInitialCorpus = true`, para poblar de forma idempotente la serie `Navidad en Cristo`, los 5 sermones y transmisiones base y el evento `Primer Servicio del Año 2027` si sus tablas están vacías.

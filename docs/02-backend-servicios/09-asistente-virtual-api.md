@@ -63,12 +63,13 @@ Implementado en [CachedAssistantContextProvider.cs](../../backend/src/ChurchPlat
 
 | Fuente | Tipo | Datos incluidos |
 | :--- | :--- | :--- |
-| Identidad institucional | Estática en código | Misión y Visión oficial de IBSS con concordancia bíblica, Pastor Principal (`Pastor Adrián Muñoz`), resumen de Declaración de Fe (6 artículos), ministerios semanales, 11 referencias geográficas alrededor del templo, guía de primera visita y rutas públicas (`/`, `/conocenos`, `/sermones`, `/visitanos`, `/envivo`, `/donaciones`). |
+| Identidad institucional | Estática en código | Misión y Visión oficial de IBSS con concordancia bíblica, Pastor Principal (`Pastor Adrián Muñoz`), resumen de Declaración de Fe (6 artículos), ministerios semanales, 11 referencias geográficas alrededor del templo, guía de primera visita, protocolo de orientación ante crisis severas (`ECU 911` / `MSP 171 opción 6`) y rutas públicas (`/`, `/conocenos`, `/sermones`, `/visitanos`, `/envivo`, `/ayuda`, `/donaciones`). |
 | `IServiceScheduleRepository` | Base de datos (tiempo real) | Horarios semanales activos (`ListActivePublicAsync`). |
 | `IChurchEventRepository` | Base de datos (tiempo real) | Próximos 5 eventos públicos a partir de la fecha local de Ecuador (`UTC-5`). |
 | `IDonationChannelRepository`, `IDonationFundRepository`, `IDonationFaqRepository` | Base de datos (tiempo real) | Canales oficiales activos de transferencia/QR, destinos de ofrenda con concepto sugerido y preguntas frecuentes de donaciones. |
 | `ILiveBroadcastRepository` | Base de datos (tiempo real) | Transmisión activa en vivo o próxima transmisión programada. |
 | `ISermonRepository` | Base de datos (tiempo real) | Últimos 5 sermones públicos publicados con predicador, fecha, pasaje y ruta. |
+| `ICareGuideRepository` | Base de datos (tiempo real) | Guías bíblicas publicadas en `/ayuda/:slug` con categoría, título y resumen para acompañamiento espiritual y situaciones difíciles. |
 
 ---
 

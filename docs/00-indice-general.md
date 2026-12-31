@@ -26,7 +26,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [06 - Módulo Donaciones (API Pública y Administrativa)](02-backend-servicios/06-modulo-donaciones-api.md) | Endpoints públicos y administrativos RBAC para canales de donación, fondos, preguntas frecuentes y carga de códigos QR. |
 | [07 - Módulo Actividades (API Pública y Administrativa)](02-backend-servicios/07-modulo-actividades-api.md) | Endpoints públicos y administrativos RBAC para gestión de próximas actividades con fecha específica, publicación, cancelación, reordenamiento y subida de portadas WebP. |
 | [08 - Buscador Público (API)](02-backend-servicios/08-buscador-publico-api.md) | Endpoint público de búsqueda global unificada en sermones, eventos, horarios y contenido institucional. |
-| [09 - Asistente Virtual (API, Contexto y Widget)](02-backend-servicios/09-asistente-virtual-api.md) | Endpoints SSE del chatbot público, proveedor de contexto en caché (`v2`) con datos en tiempo real de PostgreSQL y widget conversacional. |
+| [09 - Asistente Virtual (API, Contexto y Widget)](02-backend-servicios/09-asistente-virtual-api.md) | Endpoints SSE del chatbot público, proveedor de contexto en caché (`v6`) con datos en tiempo real de PostgreSQL (incluyendo `/ayuda`) y widget conversacional. |
 | [10 - Módulo Ministerios (API Pública y Administrativa)](02-backend-servicios/10-modulo-ministerios-api.md) | Endpoints públicos y administrativos RBAC para gestión de ministerios y espacios semanales, visibilidad, reordenamiento y subida de portadas WebP. |
 | [11 - Módulo Cuidado Pastoral y Ayuda (API Pública y Administrativa)](02-backend-servicios/11-modulo-cuidado-pastoral-api.md) | Endpoints públicos y administrativos RBAC (ministerio `pastoral`) para guías bíblicas, solicitudes confidenciales con Turnstile/Rate Limiting y alertas discretas por correo. |
 
@@ -34,7 +34,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 
 | Documento | Descripción técnica |
 | :--- | :--- |
-| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (27 tablas en 9 schemas: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations` y `assistant`), diccionario de tablas, índices, políticas de borrado, 21 migraciones y seeders. |
+| [01 - Modelo de Datos PostgreSQL](03-base-de-datos/01-modelo-de-datos.md) | Diagrama entidad-relación completo (32 tablas en 10 schemas: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations`, `assistant` y `pastoral`), diccionario de tablas, índices, políticas de borrado, 23 migraciones y seeders. |
 
 ## 04 - Frontend Web
 

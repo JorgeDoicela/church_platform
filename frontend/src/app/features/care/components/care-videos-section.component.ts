@@ -82,7 +82,7 @@ const ALLOWED_EMBED_PREFIXES: readonly string[] = [
                   <span class="public-eyebrow video-cat">{{ categoryLabel(video.category) }}</span>
                   <span class="video-platform">
                     {{ platformLabel(video.platform) }}
-                    @if (video.durationLabel) {
+                    @if (video.durationLabel && video.durationLabel.toLowerCase() !== platformLabel(video.platform).toLowerCase()) {
                       · {{ video.durationLabel }}
                     }
                   </span>

@@ -2,7 +2,7 @@
 
 ## 1. Propósito del Sistema
 
-**Church Platform** centraliza la operación digital de los distintos ministerios de la iglesia y la difusión pública de contenidos (portada institucional, transmisiones en vivo, catálogo de sermones, actividades, guía de visita, identidad institucional, donaciones protegidas, buscador global y asistente virtual) bajo una única plataforma extensible con control de acceso granular (RBAC contextual). Cada ministerio opera sobre su propio dominio funcional manteniendo un núcleo común de identidad, autorización y observabilidad.
+**Church Platform** centraliza la operación digital de los distintos ministerios de la iglesia y la difusión pública de contenidos (portada institucional, transmisiones en vivo, catálogo de sermones, actividades, guía de visita, identidad institucional, sección de ayuda y cuidado pastoral `/ayuda`, donaciones protegidas, buscador global y asistente virtual) bajo una única plataforma extensible con control de acceso granular (RBAC contextual). Cada ministerio opera sobre su propio dominio funcional manteniendo un núcleo común de identidad, autorización y observabilidad.
 
 ## 2. Decisiones Arquitectónicas Principales
 
@@ -10,11 +10,11 @@
 | :--- | :--- | :--- |
 | Arquitectura Backend | **Clean Architecture pura (.NET 10)** | Aislamiento estricto en 4 proyectos (`Domain`, `Application`, `Infrastructure`, `Api`) verificado en tiempo de compilación, evitando acoplar reglas de negocio al ORM o a HTTP. |
 | Arquitectura Frontend | **Feature-Based Architecture pura (Angular 21)** | Separación nativa en `core/`, `shared/` y `features/` con carga diferida (`lazy loading`) por módulo, estado nativo con Signals y detección de cambios Zoneless. |
-| Persistencia Relacional | **PostgreSQL 17 con schemas por dominio** | Uso de 8 schemas separados (`identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `donations` y `assistant`; 26 tablas en total) dentro de una única instancia transaccional ACID, con extensiones `unaccent` y `pg_trgm` para búsqueda global. |
-| Almacenamiento de Imágenes Públicas | **Disco persistente local en WebP optimizado** | `PublicWebpImageStorageService` (`IPublicImageStorageService`) valida magic bytes (PNG/JPG/WebP) mediante lectura por streaming acotada, lee dimensiones desde el encabezado binario y convierte portadas de sermones, series, actividades y códigos QR de donaciones a WebP mediante `cwebp` (`libwebp`) en `PublicMedia:RootPath` (servido directamente por Nginx en producción bajo `/images/uploads/`, con bloqueo `404` sobre `donations/` y `.tmp/`). |
-| Correo Transaccional e Institucional | **Resend HTTP API (`us-east-1`) + Cloudflare Email Routing** | `ResendEmailSender` envía correos transaccionales (`contacto@ibss-ec.com`) por HTTPS `443` con `Idempotency-Key` y reintento acotado (`SmtpEmailSender` como fallback). Cloudflare Email Routing gestiona el `MX` raíz para recibir direcciones `@ibss-ec.com` sin colisionar con Resend. |
-| Autenticación y Control de Acceso | **JWT + Passkeys/WebAuthn (FIDO2) + RBAC contextual** | Permite autenticación con contraseña o biometría sin contraseña, y asigna 27 permisos atómicos con alcance por `ministryId` sin hardcodear nombres de roles en el código. |
-| Protección y Caché HTTP | **ForwardedHeaders + Rate Limiting + Turnstile + OutputCache + RFC 7807** | Resuelve IP real validando `CF-Connecting-IP` desde proxies confiables, aplica 8 políticas de Rate Limiting por IP (`auth-login`, `auth-password-reset`, `public-telemetry`, `public-prayers`, `public-assistant`, `public-search`, `public-donations-reveal`, `public-donations-qr`), protege `/donaciones` con Cloudflare Turnstile y URLs QR firmadas HMAC-SHA256, y aplica `OutputCache` acotado con invalidación automática. |
+| Persistencia Relacional | **PostgreSQL 17 con schemas por dominio** | Uso de 10 schemas separados (`identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations`, `assistant` y `pastoral`; 32 tablas en total) dentro de una única instancia transaccional ACID, con extensiones `unaccent` y `pg_trgm` para búsqueda global. |
+| Almacenamiento de Imágenes Públicas | **Disco persistente local en WebP optimizado** | `PublicWebpImageStorageService` (`IPublicImageStorageService`) valida magic bytes (PNG/JPG/WebP) mediante lectura por streaming acotada, lee dimensiones desde el encabezado binario y convierte portadas de sermones, series, actividades, ministerios, videos devocionales y códigos QR de donaciones a WebP mediante `cwebp` (`libwebp`) en `PublicMedia:RootPath` (servido directamente por Nginx en producción bajo `/images/uploads/`, con bloqueo `404` sobre `donations/` y `.tmp/`). |
+| Correo Transaccional e Institucional | **Resend HTTP API (`us-east-1`) + Cloudflare Email Routing** | `ResendEmailSender` envía correos transaccionales (`contacto@ibss-ec.com`) y alertas discretas de Cuidado Pastoral por HTTPS `443` con `Idempotency-Key` y reintento acotado (`SmtpEmailSender` como fallback). Cloudflare Email Routing gestiona el `MX` raíz para recibir direcciones `@ibss-ec.com` sin colisionar con Resend. |
+| Autenticación y Control de Acceso | **JWT + Passkeys/WebAuthn (FIDO2) + RBAC contextual** | Permite autenticación con contraseña o biometría sin contraseña, y asigna 36 permisos atómicos con alcance por `ministryId` (`communications`, `treasury`, `pastoral`) sin hardcodear nombres de roles en el código. |
+| Protección y Caché HTTP | **ForwardedHeaders + Rate Limiting + Turnstile + OutputCache + RFC 7807** | Resuelve IP real validando `CF-Connecting-IP` desde proxies confiables, aplica 9 políticas de Rate Limiting por IP (`auth-login`, `auth-password-reset`, `public-telemetry`, `public-prayers`, `public-pastoral-requests`, `public-assistant`, `public-search`, `public-donations-reveal`, `public-donations-qr`), protege `/donaciones` y `/ayuda#acompanamiento` con Cloudflare Turnstile y URLs QR firmadas HMAC-SHA256, y aplica `OutputCache` acotado con invalidación automática. |
 
 ## 3. Diagrama de Arquitectura Integrada
 
@@ -44,7 +44,7 @@ flowchart LR
     end
 
     subgraph Data ["Infraestructura de Datos, Medios y Servicios Externos"]
-        PG[("PostgreSQL 17 (8 schemas, 26 tablas)")]
+        PG[("PostgreSQL 17 (10 schemas, 32 tablas)")]
         PublicDisk[("Imágenes WebP Públicas (PublicMedia:RootPath)")]
         ExtSvc["Resend HTTP API / Groq / Cloudflare Turnstile / YouTube API"]
     end

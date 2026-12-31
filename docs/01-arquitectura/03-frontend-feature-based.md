@@ -28,6 +28,7 @@ frontend/src/app/
 │   ├── schedules/                   # PublicSchedulesService (caché shareReplay), modelos y utilidades de horarios
 │   └── components/
 │       ├── top-navbar/              # Barra de navegación modular (smart-hide, glass, search, user-menu, announcement)
+│       ├── breadcrumb/              # Ruta de navegación reutilizable (BreadcrumbComponent + BreadcrumbItem)
 │       ├── visit-map-3d/            # Mapa 3D reutilizable (maplibre-gl + OpenFreeMap + Overture Maps vía pmtiles)
 │       ├── loader/                  # Indicador de carga reutilizable
 │       ├── page-header.component.ts
@@ -41,6 +42,7 @@ frontend/src/app/
     ├── sermons/                     # Catálogo público de sermones y visor de detalle en /sermones y /sermones/:slug
     ├── visit/                       # Guía pública de primera visita, horarios y mapa dual en /visitanos
     ├── about/                       # Identidad institucional, historia, pastor, misión, visión y fe en /conocenos
+    ├── care/                        # Ayuda y Esperanza: guías, tarjetas 3D de versículos, videos y solicitudes en /ayuda y /ayuda/:slug
     ├── donations/                   # Página pública de transferencia bancaria, QR, fondos y FAQs en /donaciones
     ├── auth/                        # Flujo de acceso y recuperación de contraseña en /auth/*
     ├── security/                    # Gestión de Passkeys / biometría en /security
@@ -50,7 +52,9 @@ frontend/src/app/
     ├── sermons-admin/               # Consola administrativa de sermones y series en /sermons
     ├── schedules-admin/             # Consola administrativa de horarios semanales en /schedules
     ├── events-admin/                # Consola administrativa de próximas actividades y eventos en /events
-    └── donations-admin/             # Consola administrativa de Tesorería y Donaciones en /donations
+    ├── donations-admin/             # Consola administrativa de Tesorería y Donaciones en /donations
+    ├── ministries-admin/            # Consola administrativa de ministerios públicos de la iglesia en /ministries
+    └── pastoral-admin/              # Consola de Cuidado Pastoral (solicitudes, guías, tarjetas 3D y videos) en /pastoral-care
 ```
 
 ## 3. Mapa Maestro de Rutas (`app.routes.ts`)
@@ -64,6 +68,7 @@ Definido en [app.routes.ts](../../frontend/src/app/app.routes.ts):
 | `/sermones`, `/sermones/:slug` | Público (`TopNavbar`) | Ninguno | Público | `features/sermons` |
 | `/visitanos` | Público (`TopNavbar`) | Ninguno | Público | `features/visit` |
 | `/conocenos` | Público (`TopNavbar`) | Ninguno | Público | `features/about` |
+| `/ayuda`, `/ayuda/:slug` | Público (`TopNavbar`) | Ninguno | Público | `features/care` |
 | `/donaciones` | Público (`TopNavbar`) | Ninguno | Público | `features/donations` |
 | `/auth/login`, `/auth/forgot-password`, `/auth/reset-password` | Standalone | Ninguno | Público | `features/auth` |
 | `/forbidden` | Standalone | Ninguno | Público | `features/forbidden` |
@@ -73,6 +78,8 @@ Definido en [app.routes.ts](../../frontend/src/app/app.routes.ts):
 | `/schedules` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `schedules:catalog:read` o `schedules:catalog:manage` | `features/schedules-admin` |
 | `/events` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `events:catalog:read` o `events:catalog:manage` | `features/events-admin` |
 | `/donations` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `donations:catalog:read` o `donations:catalog:manage` | `features/donations-admin` |
+| `/ministries` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `ministries:catalog:read` o `ministries:catalog:manage` | `features/ministries-admin` |
+| `/pastoral-care` | `MainShellComponent` (lazy) | `authGuard` + `permissionGuard` | `pastoral:guides:read`, `pastoral:guides:manage`, `pastoral:requests:read` o `pastoral:requests:manage` | `features/pastoral-admin` |
 | `/security` | `MainShellComponent` (lazy) | `authGuard` | Usuario autenticado | `features/security` |
 | `**` | Redirección | — | Redirige a `/` | — |
 
