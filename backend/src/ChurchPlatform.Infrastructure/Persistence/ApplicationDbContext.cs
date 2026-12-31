@@ -7,6 +7,7 @@ using ChurchPlatform.Domain.Donations;
 using ChurchPlatform.Domain.Events;
 using ChurchPlatform.Domain.Identity;
 using ChurchPlatform.Domain.Ministries;
+using ChurchPlatform.Domain.Pastoral;
 using ChurchPlatform.Domain.Schedules;
 using ChurchPlatform.Domain.Sermons;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,9 @@ public sealed class ApplicationDbContext(
 
     public DbSet<ChurchEvent> ChurchEvents => Set<ChurchEvent>();
     public DbSet<ChurchMinistry> ChurchMinistries => Set<ChurchMinistry>();
+
+    public DbSet<CareGuide> CareGuides => Set<CareGuide>();
+    public DbSet<CareRequest> CareRequests => Set<CareRequest>();
 
     public DbSet<DonationChannel> DonationChannels => Set<DonationChannel>();
     public DbSet<DonationFund> DonationFunds => Set<DonationFund>();

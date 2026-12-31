@@ -59,6 +59,10 @@ public interface ISermonRepository
         int limit,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Sermon>> ListPublishedByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default);
+
     Task ClearFeaturedInMinistryAsync(Guid ministryId, Guid? excludeSermonId, CancellationToken cancellationToken = default);
     Task<bool> IncrementViewCountAsync(Guid sermonId, CancellationToken cancellationToken = default);
 

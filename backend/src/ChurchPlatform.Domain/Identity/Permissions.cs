@@ -64,6 +64,16 @@ public static class Permissions
         public const string CatalogDelete = "ministries:catalog:delete";
     }
 
+    public static class Pastoral
+    {
+        public const string GuidesRead = "pastoral:guides:read";
+        public const string GuidesManage = "pastoral:guides:manage";
+        public const string GuidesDelete = "pastoral:guides:delete";
+        public const string RequestsRead = "pastoral:requests:read";
+        public const string RequestsManage = "pastoral:requests:manage";
+        public const string RequestsDelete = "pastoral:requests:delete";
+    }
+
     public static IReadOnlyList<(string Code, string Module, string Description)> All() =>
     [
         (Identity.UsersRead, "Identity", "View platform users"),
@@ -102,6 +112,13 @@ public static class Permissions
 
         (Ministries.CatalogRead, "Ministries", "View church ministries and weekly spaces in the admin panel"),
         (Ministries.CatalogManage, "Ministries", "Create, edit, reorder, toggle and upload WebP covers for church ministries"),
-        (Ministries.CatalogDelete, "Ministries", "Delete church ministries and weekly spaces")
+        (Ministries.CatalogDelete, "Ministries", "Delete church ministries and weekly spaces"),
+
+        (Pastoral.GuidesRead, "Pastoral", "View pastoral care guides in the admin panel"),
+        (Pastoral.GuidesManage, "Pastoral", "Create, edit, reorder and publish pastoral care guides"),
+        (Pastoral.GuidesDelete, "Pastoral", "Delete pastoral care guides"),
+        (Pastoral.RequestsRead, "Pastoral", "Read confidential prayer, salvation and counseling requests"),
+        (Pastoral.RequestsManage, "Pastoral", "Update pastoral follow-up status, assignment and internal notes"),
+        (Pastoral.RequestsDelete, "Pastoral", "Delete closed confidential pastoral requests")
     ];
 }

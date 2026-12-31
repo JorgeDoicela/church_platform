@@ -57,6 +57,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `YouTubeApi:ApiKey` | `string` | `""` | No | Clave de YouTube Data API v3 para polling automático de espectadores concurrentes durante transmisiones en estado `Live`. |
 | `YouTubeApi:PollingIntervalSeconds` | `int` | `180` | No | Intervalo en segundos del worker `BroadcastMetricsSyncBackgroundService` (acotado entre `60` y `900`). |
 | `BroadcastingAnalytics:DailySalt` | `string` | `""` | No | Sal secreta utilizada junto a la fecha UTC para derivar `session_hash` anónimo en telemetría web (sin almacenar IPs). |
+| `AssistantProviders:ProviderOrder` | `string[]` | `["Groq", "Gemini", "Cloudflare", "DeepSeek"]` | No | Orden de prioridad y failover entre proveedores LLM del asistente virtual. Los proveedores sin credenciales válidas se omiten automáticamente. |
 | `Groq:ApiKey` | `string` | `""` | No | Clave de API de Groq para el asistente virtual público (`POST /api/public/assistant/chat`). Se guarda en `dotnet user-secrets` en local y en `/etc/church_platform/appsettings.Production.json` en producción. |
 | `Groq:BaseUrl` | `string` | `https://api.groq.com/openai/v1/` | No | URL base compatible con OpenAI para el endpoint `chat/completions` de Groq. |
 | `Groq:Model` | `string` | `openai/gpt-oss-20b` | No | Modelo principal de Groq utilizado para generar respuestas del asistente virtual. |
@@ -64,6 +65,29 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `Groq:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens de salida por respuesta del asistente (acotado entre `64` y `2048`). |
 | `Groq:Temperature` | `double` | `0.3` | No | Temperatura de generación (acotada entre `0.0` y `1.0`). |
 | `Groq:TimeoutSeconds` | `int` | `15` | No | Timeout HTTP en segundos hacia Groq (acotado entre `5` y `45`). |
+| `Gemini:ApiKey` | `string` | `""` | No | Clave de API de Google AI Studio (Gemini) para usar como respaldo o proveedor primario del asistente virtual. |
+| `Gemini:BaseUrl` | `string` | `https://generativelanguage.googleapis.com/v1beta/openai/` | No | URL base OpenAI-compatible de la API de Gemini. |
+| `Gemini:Model` | `string` | `gemini-3.5-flash-lite` | No | Modelo principal de Gemini para el asistente virtual. |
+| `Gemini:FallbackModels` | `string[]` | `["gemini-3.1-flash-lite", "gemini-3.6-flash"]` | No | Modelos de respaldo dentro de Gemini ante `429`, timeout o errores `5xx`. |
+| `Gemini:ReasoningEffort` | `string` | `minimal` | No | Nivel de razonamiento enviado al endpoint OpenAI-compatible de Gemini para mantener baja latencia. |
+| `Gemini:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens de salida en Gemini (acotado entre `64` y `2048`). |
+| `Gemini:Temperature` | `double` | `0.3` | No | Temperatura de generación en Gemini (acotada entre `0.0` y `1.0`). |
+| `Gemini:TimeoutSeconds` | `int` | `15` | No | Timeout HTTP en segundos hacia Gemini (acotado entre `5` y `45`). |
+| `CloudflareAi:AccountId` | `string` | `""` | No | ID de cuenta de Cloudflare para Workers AI (requerido junto a `ApiToken` para habilitar el proveedor). |
+| `CloudflareAi:ApiToken` | `string` | `""` | No | Token de API de Cloudflare con permiso `Workers AI: Read`. |
+| `CloudflareAi:BaseUrl` | `string` | `https://api.cloudflare.com/client/v4/` | No | URL base de la API de Cloudflare v4 (resuelve `accounts/{AccountId}/ai/v1/chat/completions`). |
+| `CloudflareAi:Model` | `string` | `@cf/mistralai/mistral-small-3.1-24b-instruct` | No | Modelo principal de Cloudflare Workers AI. |
+| `CloudflareAi:FallbackModels` | `string[]` | `["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.1-8b-instruct-fast"]` | No | Modelos de respaldo dentro de Cloudflare Workers AI. |
+| `CloudflareAi:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens (`max_tokens`) en Cloudflare Workers AI (acotado entre `64` y `2048`). |
+| `CloudflareAi:Temperature` | `double` | `0.3` | No | Temperatura de generación en Cloudflare Workers AI (acotada entre `0.0` y `1.0`). |
+| `CloudflareAi:TimeoutSeconds` | `int` | `20` | No | Timeout HTTP en segundos hacia Cloudflare Workers AI (acotado entre `5` y `45`). |
+| `DeepSeek:ApiKey` | `string` | `""` | No | Clave de API de DeepSeek para el asistente virtual. Si queda vacía, el proveedor se omite automáticamente. |
+| `DeepSeek:BaseUrl` | `string` | `https://api.deepseek.com/` | No | URL base OpenAI-compatible de DeepSeek (`chat/completions`). |
+| `DeepSeek:Model` | `string` | `deepseek-chat` | No | Modelo principal de DeepSeek para respuestas conversacionales rápidas. |
+| `DeepSeek:FallbackModels` | `string[]` | `[]` | No | Modelos de respaldo opcionales dentro de DeepSeek. |
+| `DeepSeek:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens (`max_tokens`) en DeepSeek (acotado entre `64` y `2048`). |
+| `DeepSeek:Temperature` | `double` | `0.3` | No | Temperatura de generación en DeepSeek (acotada entre `0.0` y `1.0`). |
+| `DeepSeek:TimeoutSeconds` | `int` | `20` | No | Timeout HTTP en segundos hacia DeepSeek (acotado entre `5` y `45`). |
 | `CloudflareTurnstile:Enabled` | `bool` | `false` | No | Activa la compuerta Turnstile y firma HMAC de códigos QR en `/donaciones`. |
 | `CloudflareTurnstile:SiteKey` | `string` | `""` | Sí (si `Enabled`) | Site Key pública del widget Cloudflare Turnstile entregada al frontend por `GET /api/public/donations`. |
 | `CloudflareTurnstile:SecretKey` | `string` | `""` | Sí (si `Enabled`) | Secret Key privada usada por el backend contra `challenges.cloudflare.com/turnstile/v0/siteverify`. |
@@ -84,7 +108,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
    dotnet ef database update --project backend/src/ChurchPlatform.Infrastructure --startup-project backend/src/ChurchPlatform.Api
    ```
 3. Ejecutar suites de pruebas automatizadas:
-   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (12 suites: `UserPasskeyTests`, `PasswordResetDomainTests`, `CommunicationsDomainTests`, `FeaturedQuoteTests`, `BroadcastingDomainTests`, `SermonsDomainTests`, `SchedulesDomainTests`, `EventsDomainTests`, `MinistriesDomainTests`, `DonationsDomainTests`, `AssistantDomainTests` y `PublicSearchServiceTests`).
+   - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (`ChurchPlatform.Domain.UnitTests` + `ChurchPlatform.Infrastructure.UnitTests` con `AssistantMultiProviderTests` y pruebas opt-in `GeminiLiveIntegrationTests`).
    - **Frontend (Vitest):** `npm --prefix frontend test` (21 suites cubriendo autenticación, passkeys, navbar, buscador global, asistente virtual, portada, horarios, eventos, mapa 3D, lives, sermones y página Conócenos).
 4. Iniciar Backend: `dotnet run --project backend/src/ChurchPlatform.Api` y verificar `GET http://localhost:5000/health` (debe responder `200 Healthy`).
 5. Iniciar Frontend: `npm --prefix frontend start` y abrir `http://localhost:4200`.
@@ -113,7 +137,7 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
 
 ## 5. CI/CD y Despliegue en Producción (AWS Lightsail)
 
-- **Integración Continua ([ci.yml](../../.github/workflows/ci.yml)):** En cada `push` o `pull_request` a `main`, compila `backend/ChurchPlatform.sln` en `Release`, ejecuta las pruebas unitarias de dominio (`ChurchPlatform.Domain.UnitTests`), compila el bundle de producción de Angular (`npm run build`) y ejecuta las pruebas unitarias de frontend (`npx ng test --watch=false`).
+- **Integración Continua ([ci.yml](../../.github/workflows/ci.yml)):** En cada `push` o `pull_request` a `main`, compila `backend/ChurchPlatform.sln` en `Release`, ejecuta las pruebas unitarias de dominio (`ChurchPlatform.Domain.UnitTests`) e infraestructura (`ChurchPlatform.Infrastructure.UnitTests`), compila el bundle de producción de Angular (`npm run build`) y ejecuta las pruebas unitarias de frontend (`npx ng test --watch=false`).
 - **Despliegue ([deploy-lightsail.yml](../../.github/workflows/deploy-lightsail.yml)):** Se ejecuta en `push` a `main` o manualmente (`workflow_dispatch`) con control de concurrencia (`deploy-lightsail-production`). Requiere los secretos de GitHub Actions `LIGHTSAIL_HOST`, `LIGHTSAIL_USER` y `LIGHTSAIL_SSH_KEY`:
   - Publica `ChurchPlatform.Api` en modo framework-dependent portable (`-p:UseAppHost=false`, compatible tanto con `linux-x64` como con `linux-arm64` / Oracle Ampere A1) y compila el frontend en configuración `production`.
   - Sincroniza artefactos vía `rsync` con verificación de host SSH (`StrictHostKeyChecking=yes`).

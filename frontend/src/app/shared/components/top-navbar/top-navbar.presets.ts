@@ -65,6 +65,7 @@ export function buildPublicNavbarItems(hasLiveNow = false): readonly NavbarItem[
       route: '/envivo',
       indicator: hasLiveNow ? 'live' : 'none'
     },
+    { id: 'ayuda', kind: 'route', label: 'Ayuda', route: '/ayuda' },
     { id: 'donaciones', kind: 'route', label: 'Donaciones', route: '/donaciones' }
   ];
 }

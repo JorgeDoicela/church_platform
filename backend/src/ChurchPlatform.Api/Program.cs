@@ -108,6 +108,13 @@ builder.Services.AddOutputCache(options =>
             .SetVaryByHeader("Origin")
             .Tag(OutputCachePolicies.PublicDonations));
 
+    options.AddPolicy(OutputCachePolicies.PublicPastoral, policy =>
+        policy.Expire(TimeSpan.FromMinutes(5))
+            .SetLocking(false)
+            .SetVaryByRouteValue("slug")
+            .SetVaryByHeader("Origin")
+            .Tag(OutputCachePolicies.PublicPastoral));
+
     options.AddPolicy(OutputCachePolicies.PublicFeaturedQuote, policy =>
         policy.Expire(TimeSpan.FromMinutes(5))
             .SetLocking(false)
@@ -138,7 +145,8 @@ builder.Services.AddOutputCache(options =>
             .Tag(OutputCachePolicies.PublicEvents)
             .Tag(OutputCachePolicies.PublicSchedules)
             .Tag(OutputCachePolicies.PublicBroadcasts)
-            .Tag(OutputCachePolicies.PublicDonations));
+            .Tag(OutputCachePolicies.PublicDonations)
+            .Tag(OutputCachePolicies.PublicPastoral));
 });
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql");
@@ -184,6 +192,17 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(10),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
+    options.AddPolicy(RateLimitingPolicies.PublicPastoralRequests, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ResolveClientIp(httpContext),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(15),
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             }));

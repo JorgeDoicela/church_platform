@@ -17,6 +17,12 @@ public sealed class EmailOptions
     public string FromAddress { get; init; } = "contacto@ibss-ec.com";
     public string FromName { get; init; } = "Iglesia Bautista Soberano Señor";
     public string? ReplyToAddress { get; init; }
+    public string? PastoralNotificationAddress { get; init; }
+
+    public string ResolvePastoralNotificationAddress() =>
+        string.IsNullOrWhiteSpace(PastoralNotificationAddress)
+            ? FromAddress
+            : PastoralNotificationAddress.Trim();
 
     public string ResendApiKey { get; init; } = string.Empty;
     public string ResendBaseUrl { get; init; } = "https://api.resend.com/";

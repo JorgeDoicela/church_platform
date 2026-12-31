@@ -5,6 +5,7 @@ export type PortalNavIcon =
   | 'schedules'
   | 'events'
   | 'ministries'
+  | 'pastoral'
   | 'donations'
   | 'security';
 

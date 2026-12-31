@@ -31,6 +31,9 @@ jobs:
       - name: Run domain unit tests
         run: dotnet test backend/tests/ChurchPlatform.Domain.UnitTests/ChurchPlatform.Domain.UnitTests.csproj -c Release --no-build --verbosity normal
 
+      - name: Run infrastructure unit tests
+        run: dotnet test backend/tests/ChurchPlatform.Infrastructure.UnitTests/ChurchPlatform.Infrastructure.UnitTests.csproj -c Release --no-build --verbosity normal
+
   frontend:
     name: Frontend (Angular 21)
     runs-on: ubuntu-latest

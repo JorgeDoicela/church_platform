@@ -28,6 +28,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [08 - Buscador Público (API)](02-backend-servicios/08-buscador-publico-api.md) | Endpoint público de búsqueda global unificada en sermones, eventos, horarios y contenido institucional. |
 | [09 - Asistente Virtual (API, Contexto y Widget)](02-backend-servicios/09-asistente-virtual-api.md) | Endpoints SSE del chatbot público, proveedor de contexto en caché (`v2`) con datos en tiempo real de PostgreSQL y widget conversacional. |
 | [10 - Módulo Ministerios (API Pública y Administrativa)](02-backend-servicios/10-modulo-ministerios-api.md) | Endpoints públicos y administrativos RBAC para gestión de ministerios y espacios semanales, visibilidad, reordenamiento y subida de portadas WebP. |
+| [11 - Módulo Cuidado Pastoral y Ayuda (API Pública y Administrativa)](02-backend-servicios/11-modulo-cuidado-pastoral-api.md) | Endpoints públicos y administrativos RBAC (ministerio `pastoral`) para guías bíblicas, solicitudes confidenciales con Turnstile/Rate Limiting y alertas discretas por correo. |
 
 ## 03 - Base de Datos
 
@@ -47,6 +48,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [06 - Módulo Donaciones UI (`/donaciones` y `/donations`)](04-frontend-web/06-modulo-donaciones-ui.md) | Página pública de donaciones sin imagen superior, canales de transferencia/QR sin cuadros anidados, fondos, FAQ y consola administrativa. |
 | [07 - Módulo Conócenos y Gestión de Ministerios UI (`/conocenos` y `/ministries`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública con sección de ministerios conectada a `/api/public/ministries` y panel administrativo `/ministries` con subida automática WebP y reordenamiento. |
 | [08 - Buscador Global UI](04-frontend-web/08-buscador-global-ui.md) | Modal de búsqueda global integrado en `TopNavbarComponent` con resultados locales y remotos. |
+| [09 - Módulo Ayuda y Cuidado Pastoral UI (`/ayuda` y `/pastoral-care`)](04-frontend-web/09-modulo-ayuda-pastoral-ui.md) | Sección pública de guías bíblicas, salvación, aviso de emergencias y formulario confidencial, más consola pastoral RBAC. |
 
 ## 05 - Despliegue y Operaciones
 

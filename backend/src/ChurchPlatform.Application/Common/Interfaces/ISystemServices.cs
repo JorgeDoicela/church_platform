@@ -38,9 +38,17 @@ public sealed record PasswordResetEmailMessage(
     string ResetUrl,
     int ExpirationMinutes);
 
+public sealed record PastoralCareNotificationEmailMessage(
+    string RequestTypeLabel,
+    string UrgencyLabel,
+    string? TopicSlug,
+    bool IsAnonymous,
+    DateTimeOffset CreatedAtUtc);
+
 public interface IEmailSender
 {
     Task SendPasswordResetEmailAsync(PasswordResetEmailMessage message, CancellationToken cancellationToken = default);
+    Task SendPastoralCareNotificationAsync(PastoralCareNotificationEmailMessage message, CancellationToken cancellationToken = default);
 }
 
 public interface IPasswordResetLinkBuilder

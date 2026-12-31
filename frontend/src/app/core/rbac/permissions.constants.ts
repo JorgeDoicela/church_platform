@@ -44,5 +44,13 @@ export const PERMISSIONS = {
     catalogRead: 'ministries:catalog:read',
     catalogManage: 'ministries:catalog:manage',
     catalogDelete: 'ministries:catalog:delete'
+  },
+  pastoral: {
+    guidesRead: 'pastoral:guides:read',
+    guidesManage: 'pastoral:guides:manage',
+    guidesDelete: 'pastoral:guides:delete',
+    requestsRead: 'pastoral:requests:read',
+    requestsManage: 'pastoral:requests:manage',
+    requestsDelete: 'pastoral:requests:delete'
   }
 } as const;

@@ -218,6 +218,21 @@ public sealed class SermonRepository(ApplicationDbContext dbContext) : ISermonRe
         return results;
     }
 
+    public async Task<IReadOnlyList<Sermon>> ListPublishedByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await dbContext.Sermons
+            .AsNoTracking()
+            .Where(x => x.Status == SermonStatus.Published && ids.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task ClearFeaturedInMinistryAsync(Guid ministryId, Guid? excludeSermonId, CancellationToken cancellationToken = default)
     {
         var query = dbContext.Sermons

@@ -122,6 +122,87 @@ public sealed class ResendEmailSender(
         }
     }
 
+    public async Task SendPastoralCareNotificationAsync(
+        PastoralCareNotificationEmailMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        var destination = _options.ResolvePastoralNotificationAddress();
+        if (!_options.HasConfiguredResendApiKey)
+        {
+            if (hostEnvironment.IsDevelopment())
+            {
+                logger.LogWarning(
+                    "ResendApiKey no configurada en Development. Alerta pastoral ({Type}, prioridad {Urgency}) destinada a {Email}.",
+                    message.RequestTypeLabel,
+                    message.UrgencyLabel,
+                    destination);
+                return;
+            }
+
+            throw new InvalidOperationException("Email:ResendApiKey no está configurada para alertas pastorales.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_options.FromAddress) || string.IsNullOrWhiteSpace(destination))
+        {
+            throw new InvalidOperationException("Email:FromAddress y el correo pastoral son obligatorios.");
+        }
+
+        var (subject, htmlBody, textBody) = PastoralCareNotificationEmailTemplate.Build(
+            message,
+            string.IsNullOrWhiteSpace(_options.PublicAppBaseUrl) ? "http://localhost:4200" : _options.PublicAppBaseUrl);
+
+        var payload = new ResendSendEmailRequest
+        {
+            From = PasswordResetEmailTemplate.FormatFromHeader(_options.FromAddress, _options.FromName),
+            To = [destination.Trim()],
+            ReplyTo = string.IsNullOrWhiteSpace(_options.ReplyToAddress) ? null : _options.ReplyToAddress.Trim(),
+            Subject = subject,
+            Html = htmlBody,
+            Text = textBody
+        };
+
+        var idempotencyKey = $"pastoral-alert-{Guid.NewGuid():N}";
+        var client = httpClientFactory.CreateClient(HttpClientName);
+
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "emails")
+                {
+                    Content = JsonContent.Create(payload)
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ResendApiKey.Trim());
+                request.Headers.Add("Idempotency-Key", idempotencyKey);
+
+                using var response = await client.SendAsync(request, cancellationToken);
+                if (response.IsSuccessStatusCode)
+                {
+                    logger.LogInformation(
+                        "Alerta discreta de Cuidado Pastoral enviada a {Email} vía Resend ({Type}).",
+                        destination,
+                        message.RequestTypeLabel);
+                    return;
+                }
+
+                var statusCode = response.StatusCode;
+                if (attempt < MaxAttempts && IsTransientStatusCode(statusCode))
+                {
+                    await Task.Delay(RetryDelay, cancellationToken);
+                    continue;
+                }
+
+                var errorBody = await ReadBoundedErrorBodyAsync(response, cancellationToken);
+                throw new InvalidOperationException(
+                    $"Resend rechazó la alerta pastoral con HTTP {(int)statusCode}: {errorBody}");
+            }
+            catch (HttpRequestException) when (attempt < MaxAttempts && !cancellationToken.IsCancellationRequested)
+            {
+                await Task.Delay(RetryDelay, cancellationToken);
+            }
+        }
+    }
+
     private static bool IsTransientStatusCode(HttpStatusCode statusCode)
     {
         var numeric = (int)statusCode;

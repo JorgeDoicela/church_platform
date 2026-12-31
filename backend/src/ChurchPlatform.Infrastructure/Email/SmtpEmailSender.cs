@@ -98,4 +98,58 @@ public sealed class SmtpEmailSender(
             _options.SmtpHost,
             _options.SmtpPort);
     }
+
+    public async Task SendPastoralCareNotificationAsync(
+        PastoralCareNotificationEmailMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        var destination = _options.ResolvePastoralNotificationAddress();
+        if (!_options.HasConfiguredSmtpHost)
+        {
+            if (hostEnvironment.IsDevelopment())
+            {
+                logger.LogWarning(
+                    "SMTP no configurado en Development. Alerta pastoral ({Type}, prioridad {Urgency}) destinada a {Email}.",
+                    message.RequestTypeLabel,
+                    message.UrgencyLabel,
+                    destination);
+                return;
+            }
+
+            throw new InvalidOperationException("Email:SmtpHost no está configurado para alertas pastorales.");
+        }
+
+        var (subject, htmlBody, textBody) = PastoralCareNotificationEmailTemplate.Build(
+            message,
+            string.IsNullOrWhiteSpace(_options.PublicAppBaseUrl) ? "http://localhost:4200" : _options.PublicAppBaseUrl);
+
+        using var mail = new MailMessage
+        {
+            From = new MailAddress(_options.FromAddress, _options.FromName, Encoding.UTF8),
+            Subject = subject,
+            SubjectEncoding = Encoding.UTF8,
+            BodyEncoding = Encoding.UTF8,
+            IsBodyHtml = true,
+            Body = htmlBody
+        };
+
+        mail.To.Add(new MailAddress(destination.Trim(), _options.FromName, Encoding.UTF8));
+        mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(textBody, Encoding.UTF8, "text/plain"));
+
+        var timeoutMs = Math.Clamp(_options.TimeoutSeconds, 5, 30) * 1000;
+        using var smtpClient = new SmtpClient(_options.SmtpHost, _options.SmtpPort)
+        {
+            EnableSsl = _options.EnableSsl,
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            Timeout = timeoutMs
+        };
+
+        if (!string.IsNullOrWhiteSpace(_options.Username))
+        {
+            smtpClient.UseDefaultCredentials = false;
+            smtpClient.Credentials = new NetworkCredential(_options.Username, _options.Password);
+        }
+
+        await smtpClient.SendMailAsync(mail, cancellationToken);
+    }
 }

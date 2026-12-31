@@ -67,6 +67,17 @@ export const DEFAULT_LANDING_CONTENT: ChurchLandingContent = {
       imageUrl: '/images/landing/sermon-1.webp',
       imageAlt: 'Biblia abierta iluminada sobre mesa de madera para el estudio y enseñanza de la Palabra',
       imagePosition: 'center center'
+    },
+    {
+      id: 'inv-ayuda',
+      title: '¿Necesitas ayuda?',
+      description: 'Encuentra cómo ser salvo, guías bíblicas para momentos difíciles y acompañamiento pastoral confidencial.',
+      ctaLabel: 'Ir a Ayuda',
+      href: '/ayuda',
+      route: '/ayuda',
+      imageUrl: '/images/landing/community/16-silueta-luz-adoracion.webp',
+      imageAlt: 'Espacio de oración y acompañamiento pastoral en la Iglesia Bautista Soberano Señor',
+      imagePosition: 'center center'
     }
   ],
   featuredSermonEyebrow: 'SERMÓN DESTACADO',

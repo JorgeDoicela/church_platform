@@ -61,12 +61,19 @@ public static class DependencyInjection
         services.AddScoped<IServiceScheduleRepository, ServiceScheduleRepository>();
         services.AddScoped<IChurchEventRepository, ChurchEventRepository>();
         services.AddScoped<IChurchMinistryRepository, ChurchMinistryRepository>();
+        services.AddScoped<ICareGuideRepository, CareGuideRepository>();
+        services.AddScoped<ICareRequestRepository, CareRequestRepository>();
         services.AddScoped<IDonationChannelRepository, DonationChannelRepository>();
         services.AddScoped<IDonationFundRepository, DonationFundRepository>();
         services.AddScoped<IDonationFaqRepository, DonationFaqRepository>();
         services.AddScoped<IAssistantConversationRepository, AssistantConversationRepository>();
         services.AddScoped<IAssistantContextProvider, CachedAssistantContextProvider>();
-        services.AddSingleton<IAssistantChatClient, GroqChatClient>();
+        services.AddSingleton<OpenAiCompatibleChatTransport>();
+        services.AddSingleton<IAssistantChatProvider, GroqChatProvider>();
+        services.AddSingleton<IAssistantChatProvider, GeminiChatProvider>();
+        services.AddSingleton<IAssistantChatProvider, CloudflareAiChatProvider>();
+        services.AddSingleton<IAssistantChatProvider, DeepSeekChatProvider>();
+        services.AddSingleton<IAssistantChatClient, FailoverAssistantChatClient>();
         services.AddScoped<ISermonVideoMetadataProvider, SermonVideoMetadataProvider>();
         services.AddScoped<ILivePlatformMetadataProvider, PlatformMetadataProvider>();
         services.AddSingleton<IYouTubeMetricsClient, YouTubeMetricsClient>();
@@ -97,7 +104,11 @@ public static class DependencyInjection
         services.Configure<PublicMediaOptions>(configuration.GetSection(PublicMediaOptions.SectionName));
         services.Configure<YouTubeApiOptions>(configuration.GetSection(YouTubeApiOptions.SectionName));
         services.Configure<BroadcastingAnalyticsOptions>(configuration.GetSection(BroadcastingAnalyticsOptions.SectionName));
+        services.Configure<AssistantProvidersOptions>(configuration.GetSection(AssistantProvidersOptions.SectionName));
         services.Configure<GroqOptions>(configuration.GetSection(GroqOptions.SectionName));
+        services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
+        services.Configure<CloudflareAiOptions>(configuration.GetSection(CloudflareAiOptions.SectionName));
+        services.Configure<DeepSeekOptions>(configuration.GetSection(DeepSeekOptions.SectionName));
         services.Configure<CloudflareTurnstileOptions>(configuration.GetSection(CloudflareTurnstileOptions.SectionName));
 
         services.AddMemoryCache();
@@ -165,10 +176,64 @@ public static class DependencyInjection
             : groqOptions.BaseUrl.TrimEnd('/') + "/";
         var groqTimeout = TimeSpan.FromSeconds(Math.Clamp(groqOptions.TimeoutSeconds, 5, 45));
 
-        services.AddHttpClient("GroqApi", client =>
+        services.AddHttpClient(GroqChatProvider.HttpClientName, client =>
         {
             client.BaseAddress = new Uri(groqBaseUrl);
             client.Timeout = groqTimeout;
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(5),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+        });
+
+        var geminiOptions = configuration.GetSection(GeminiOptions.SectionName).Get<GeminiOptions>() ?? new GeminiOptions();
+        var geminiBaseUrl = string.IsNullOrWhiteSpace(geminiOptions.BaseUrl)
+            ? GeminiOptions.DefaultBaseUrl
+            : geminiOptions.BaseUrl.TrimEnd('/') + "/";
+        var geminiTimeout = TimeSpan.FromSeconds(Math.Clamp(geminiOptions.TimeoutSeconds, 5, 45));
+
+        services.AddHttpClient(GeminiChatProvider.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(geminiBaseUrl);
+            client.Timeout = geminiTimeout;
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(5),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+        });
+
+        var cloudflareAiOptions = configuration.GetSection(CloudflareAiOptions.SectionName).Get<CloudflareAiOptions>()
+            ?? new CloudflareAiOptions();
+        var cloudflareAiBaseUrl = string.IsNullOrWhiteSpace(cloudflareAiOptions.BaseUrl)
+            ? CloudflareAiOptions.DefaultBaseUrl
+            : cloudflareAiOptions.BaseUrl.TrimEnd('/') + "/";
+        var cloudflareAiTimeout = TimeSpan.FromSeconds(Math.Clamp(cloudflareAiOptions.TimeoutSeconds, 5, 45));
+
+        services.AddHttpClient(CloudflareAiChatProvider.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(cloudflareAiBaseUrl);
+            client.Timeout = cloudflareAiTimeout;
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(5),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+        });
+
+        var deepSeekOptions = configuration.GetSection(DeepSeekOptions.SectionName).Get<DeepSeekOptions>()
+            ?? new DeepSeekOptions();
+        var deepSeekBaseUrl = string.IsNullOrWhiteSpace(deepSeekOptions.BaseUrl)
+            ? DeepSeekOptions.DefaultBaseUrl
+            : deepSeekOptions.BaseUrl.TrimEnd('/') + "/";
+        var deepSeekTimeout = TimeSpan.FromSeconds(Math.Clamp(deepSeekOptions.TimeoutSeconds, 5, 45));
+
+        services.AddHttpClient(DeepSeekChatProvider.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(deepSeekBaseUrl);
+            client.Timeout = deepSeekTimeout;
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(5),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2)
         });
 
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()

@@ -71,7 +71,7 @@ sequenceDiagram
     end
 ```
 
-## 3. Catálogo de Permisos Implementados (27 Permisos)
+## 3. Catálogo de Permisos Implementados (36 Permisos)
 
 Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/Permissions.cs) y sembrados de forma idempotente por [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs):
 
@@ -104,6 +104,15 @@ Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/P
 | `donations:catalog:read` | Donations | Consultar canales de donación, fondos y preguntas frecuentes en el panel administrativo |
 | `donations:catalog:manage` | Donations | Crear, editar, reordenar, activar/ocultar canales, fondos, FAQs y subir códigos QR |
 | `donations:catalog:delete` | Donations | Eliminar canales de donación, fondos y preguntas frecuentes |
+| `ministries:catalog:read` | Ministries | Consultar ministerios y espacios semanales en el panel administrativo |
+| `ministries:catalog:manage` | Ministries | Crear, editar, reordenar, activar/ocultar y subir portadas WebP de ministerios |
+| `ministries:catalog:delete` | Ministries | Eliminar ministerios y espacios semanales |
+| `pastoral:guides:read` | Pastoral | Consultar guías bíblicas de ayuda en el panel administrativo |
+| `pastoral:guides:manage` | Pastoral | Crear, editar, reordenar y publicar guías bíblicas de ayuda |
+| `pastoral:guides:delete` | Pastoral | Eliminar guías bíblicas de ayuda |
+| `pastoral:requests:read` | Pastoral | Leer solicitudes confidenciales de oración, salvación y consejería |
+| `pastoral:requests:manage` | Pastoral | Actualizar estado de seguimiento, asignación y notas internas privadas |
+| `pastoral:requests:delete` | Pastoral | Eliminar solicitudes confidenciales cerradas |
 
 ## 4. Roles Base Sembrados y Bootstrap Admin
 
@@ -121,6 +130,7 @@ Configurados en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) y 
 | :--- | :--- | :--- | :--- | :--- |
 | `public-telemetry` | `SlidingWindow` (4 segmentos) | 60 req / 1 min | IP cliente (`ResolveClientIp`: `CF-Connecting-IP` o `RemoteIpAddress`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-prayers` | `FixedWindow` | 5 req / 10 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
+| `public-pastoral-requests` | `FixedWindow` | 5 req / 15 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-assistant` | `Chained` (`SlidingWindow` 5 seg. + `FixedWindow`) | 10 req / 5 min y 30 req / 24 h | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-search` | `SlidingWindow` (4 segmentos) | 90 req / 1 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `public-donations-reveal` | `FixedWindow` | 12 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |

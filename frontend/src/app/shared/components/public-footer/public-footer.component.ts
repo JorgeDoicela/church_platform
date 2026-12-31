@@ -30,6 +30,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
             <a routerLink="/sermones" routerLinkActive="is-active">Sermones</a>
             <a routerLink="/envivo" routerLinkActive="is-active">En vivo</a>
             <a routerLink="/visitanos" routerLinkActive="is-active">Visítanos</a>
+            <a routerLink="/ayuda" routerLinkActive="is-active">Ayuda</a>
             <a routerLink="/donaciones" routerLinkActive="is-active">Donaciones</a>
             <span class="footer-nav-sep" aria-hidden="true"></span>
             <a routerLink="/auth/login" routerLinkActive="is-active">Portal</a>

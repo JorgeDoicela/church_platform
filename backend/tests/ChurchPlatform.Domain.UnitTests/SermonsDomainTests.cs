@@ -18,7 +18,7 @@ public sealed class SermonsDomainTests
         Assert.Equal(SermonVideoPlatform.YouTube, parsed.Platform);
         Assert.Equal(expectedId, parsed.ExternalVideoId);
         Assert.Equal($"https://www.youtube-nocookie.com/embed/{expectedId}?rel=0&modestbranding=1", parsed.EmbedUrl);
-        Assert.Equal($"https://i.ytimg.com/vi/{expectedId}/hqdefault.jpg", parsed.SuggestedThumbnailUrl);
+        Assert.Equal($"https://i.ytimg.com/vi/{expectedId}/maxresdefault.jpg", parsed.SuggestedThumbnailUrl);
         Assert.True(parsed.SupportsEmbed);
     }
 
@@ -101,7 +101,7 @@ public sealed class SermonsDomainTests
         Assert.Equal("Pastor", sermon.SpeakerRole);
         Assert.Equal(SermonStatus.Draft, sermon.Status);
         Assert.Equal(SermonVideoPlatform.YouTube, sermon.VideoPlatform);
-        Assert.Equal("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", sermon.ThumbnailUrl);
+        Assert.Equal("https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg", sermon.ThumbnailUrl);
         Assert.False(sermon.IsFeatured);
     }
 

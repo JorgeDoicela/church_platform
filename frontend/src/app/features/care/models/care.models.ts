@@ -1,0 +1,124 @@
+export type CareGuideCategory =
+  | 'Salvation'
+  | 'Depression'
+  | 'Anxiety'
+  | 'Grief'
+  | 'Loneliness'
+  | 'Forgiveness'
+  | 'Family'
+  | 'FaithDoubts'
+  | 'General';
+
+export type CareRequestType =
+  | 'PrayerRequest'
+  | 'PastoralCounseling'
+  | 'SalvationDecision'
+  | 'UrgentSupport';
+
+export type CareRequestUrgency = 'Normal' | 'High';
+
+export type ContactPreference = 'None' | 'Email' | 'Phone' | 'WhatsApp' | 'InPerson';
+
+export interface AnchorScripture {
+  readonly reference: string;
+  readonly text: string;
+}
+
+export interface RelatedSermonSummary {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly speakerName: string;
+  readonly preachedDate: string;
+  readonly scriptureReference: string | null;
+}
+
+export interface PublicCareGuideSummary {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly subtitle: string | null;
+  readonly category: CareGuideCategory;
+  readonly summary: string;
+  readonly isFeatured: boolean;
+  readonly isCrisisTopic: boolean;
+  readonly displayOrder: number;
+}
+
+export interface PublicCareGuideDetail {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly subtitle: string | null;
+  readonly category: CareGuideCategory;
+  readonly summary: string;
+  readonly contentMarkdown: string;
+  readonly anchorScriptures: readonly AnchorScripture[];
+  readonly guidedPrayer: string | null;
+  readonly relatedSermons: readonly RelatedSermonSummary[];
+  readonly isFeatured: boolean;
+  readonly isCrisisTopic: boolean;
+  readonly updatedAtUtc: string | null;
+}
+
+export interface PublicPastoralOverview {
+  readonly guides: readonly PublicCareGuideSummary[];
+  readonly requiresTurnstile: boolean;
+  readonly turnstileSiteKey: string | null;
+}
+
+export interface SubmitCareRequestPayload {
+  readonly requestType: CareRequestType;
+  readonly topicSlug: string | null;
+  readonly requesterName: string | null;
+  readonly isAnonymous: boolean;
+  readonly preferredContactMethod: ContactPreference;
+  readonly contactValue: string | null;
+  readonly message: string;
+  readonly urgencyLevel: CareRequestUrgency;
+  readonly turnstileToken: string | null;
+}
+
+export interface CareRequestSubmittedResponse {
+  readonly requestId: string;
+  readonly confirmationMessage: string;
+}
+
+export const CARE_CATEGORY_LABELS: Readonly<Record<CareGuideCategory, string>> = {
+  Salvation: 'Salvación y Evangelio',
+  Depression: 'Depresión y tristeza',
+  Anxiety: 'Ansiedad y temor',
+  Grief: 'Duelo y pérdida',
+  Loneliness: 'Soledad y desánimo',
+  Forgiveness: 'Culpa y perdón',
+  Family: 'Familia y matrimonio',
+  FaithDoubts: 'Dudas sobre la fe',
+  General: 'Vida cristiana'
+};
+
+export const CARE_REQUEST_TYPE_OPTIONS: readonly {
+  readonly value: CareRequestType;
+  readonly label: string;
+  readonly description: string;
+}[] = [
+  {
+    value: 'PrayerRequest',
+    label: 'Petición de oración',
+    description: 'Comparte un motivo por el cual deseas que oremos (puede ser anónimo).'
+  },
+  {
+    value: 'PastoralCounseling',
+    label: 'Hablar con un pastor / consejería',
+    description: 'Solicita una conversación o acompañamiento pastoral confidencial.'
+  },
+  {
+    value: 'SalvationDecision',
+    label: 'Decisión de fe / Cómo ser salvo',
+    description: 'Tomaste una decisión por Cristo o deseas conocer más del Evangelio.'
+  },
+  {
+    value: 'UrgentSupport',
+    label: 'Momento difícil urgente',
+    description: 'Atraviesas una situación pesada hoy y necesitas atención pastoral prioritaria.'
+  }
+];

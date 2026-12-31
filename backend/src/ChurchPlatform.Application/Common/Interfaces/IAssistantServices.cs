@@ -29,7 +29,8 @@ public enum AssistantProviderFailureReason
     NotConfigured = 0,
     RateLimited = 1,
     UpstreamUnavailable = 2,
-    Timeout = 3
+    Timeout = 3,
+    AuthenticationFailed = 4
 }
 
 public sealed record AssistantProviderResponse(

@@ -29,6 +29,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/about/about.routes').then((m) => m.ABOUT_ROUTES)
   },
   {
+    path: 'ayuda',
+    title: 'Ayuda',
+    loadChildren: () => import('./features/care/care.routes').then((m) => m.CARE_ROUTES)
+  },
+  {
     path: 'donaciones',
     title: 'Donaciones',
     loadChildren: () => import('./features/donations/donations.routes').then((m) => m.DONATIONS_ROUTES)
@@ -119,6 +124,22 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/ministries-admin/ministries-admin.routes').then(
             (m) => m.MINISTRIES_ADMIN_ROUTES
+          )
+      },
+      {
+        path: 'pastoral-care',
+        title: 'Cuidado Pastoral',
+        canActivate: [
+          permissionGuard([
+            PERMISSIONS.pastoral.guidesRead,
+            PERMISSIONS.pastoral.guidesManage,
+            PERMISSIONS.pastoral.requestsRead,
+            PERMISSIONS.pastoral.requestsManage
+          ])
+        ],
+        loadChildren: () =>
+          import('./features/pastoral-admin/pastoral-admin.routes').then(
+            (m) => m.PASTORAL_ADMIN_ROUTES
           )
       },
       {

@@ -119,6 +119,123 @@ export const PUBLIC_SITE_SEARCH_INDEX: readonly StaticSiteSearchItem[] = [
     featuredShortcut: true
   },
   {
+    id: 'page-ayuda',
+    title: 'Ayuda y Cuidado Pastoral',
+    subtitle: 'Cómo ser salvo, guías bíblicas para momentos difíciles y acompañamiento confidencial.',
+    category: 'page',
+    categoryLabel: 'Página',
+    route: '/ayuda',
+    keywords: [
+      'ayuda',
+      'necesito ayuda',
+      'cuidado pastoral',
+      'acompanamiento',
+      'consejeria',
+      'hablar con el pastor',
+      'momentos dificiles',
+      'crisis',
+      'consuelo',
+      'esperanza',
+      'oracion',
+      'pedir oracion'
+    ],
+    icon: 'heart',
+    featuredShortcut: true
+  },
+  {
+    id: 'care-como-ser-salvo',
+    title: '¿Cómo ser salvo?',
+    subtitle: 'El mensaje del Evangelio y cómo comenzar una nueva vida en Cristo Jesús.',
+    category: 'page',
+    categoryLabel: 'Ayuda',
+    route: '/ayuda/como-ser-salvo',
+    keywords: [
+      'como ser salvo',
+      'salvacion',
+      'evangelio',
+      'aceptar a cristo',
+      'conocer a dios',
+      'arrepentimiento',
+      'fe',
+      'vida eterna',
+      'decision de fe'
+    ],
+    icon: 'book'
+  },
+  {
+    id: 'care-depresion',
+    title: 'Cuando atraviesas depresión o tristeza profunda',
+    subtitle: 'Consuelo bíblico, pasos honestos y apoyo pastoral confidencial.',
+    category: 'page',
+    categoryLabel: 'Ayuda',
+    route: '/ayuda/cuando-atraviesas-depresion',
+    keywords: [
+      'depresion',
+      'tristeza',
+      'tristeza profunda',
+      'desanimo',
+      'sin fuerzas',
+      'soledad',
+      'dolor emocional',
+      'angustia'
+    ],
+    icon: 'heart'
+  },
+  {
+    id: 'care-ansiedad',
+    title: 'Paz en medio de la ansiedad y el temor',
+    subtitle: 'Cómo entregar tus preocupaciones a un Dios soberano que cuida de ti.',
+    category: 'page',
+    categoryLabel: 'Ayuda',
+    route: '/ayuda/paz-en-medio-de-la-ansiedad',
+    keywords: [
+      'ansiedad',
+      'miedo',
+      'temor',
+      'preocupacion',
+      'estres',
+      'paz',
+      'angustia'
+    ],
+    icon: 'heart'
+  },
+  {
+    id: 'care-duelo',
+    title: 'Consuelo en el duelo y la pérdida',
+    subtitle: 'Caminando por el valle de sombra con la esperanza viva en Cristo.',
+    category: 'page',
+    categoryLabel: 'Ayuda',
+    route: '/ayuda/consuelo-en-el-duelo',
+    keywords: [
+      'duelo',
+      'luto',
+      'perdida',
+      'fallecimiento',
+      'muerte',
+      'consuelo',
+      'familia'
+    ],
+    icon: 'heart'
+  },
+  {
+    id: 'care-solicitud',
+    title: 'Solicitar oración o consejería pastoral',
+    subtitle: 'Formulario confidencial para pedir oración, hablar con un pastor o compartir una decisión de fe.',
+    category: 'page',
+    categoryLabel: 'Ayuda',
+    route: '/ayuda',
+    fragment: 'acompanamiento',
+    keywords: [
+      'peticion de oracion',
+      'consejeria pastoral',
+      'hablar con un pastor',
+      'ayuda urgente',
+      'confidencial',
+      'oracion privada'
+    ],
+    icon: 'heart'
+  },
+  {
     id: 'page-inicio',
     title: 'Inicio',
     subtitle: 'Portada principal con última prédica, eventos y accesos de la iglesia.',

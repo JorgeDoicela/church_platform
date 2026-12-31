@@ -139,6 +139,18 @@ export class MainShellComponent implements OnInit {
       ]
     },
     {
+      label: 'Cuidado Pastoral',
+      route: '/pastoral-care',
+      icon: 'pastoral',
+      section: 'portal',
+      requiredPermissions: [
+        PERMISSIONS.pastoral.guidesRead,
+        PERMISSIONS.pastoral.guidesManage,
+        PERMISSIONS.pastoral.requestsRead,
+        PERMISSIONS.pastoral.requestsManage
+      ]
+    },
+    {
       label: 'Donaciones',
       route: '/donations',
       icon: 'donations',

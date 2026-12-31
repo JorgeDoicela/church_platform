@@ -34,7 +34,7 @@ public sealed class AssistantService(
     IDateTimeProvider dateTimeProvider,
     IUnitOfWork unitOfWork) : IAssistantService
 {
-    private const int MaxHistoryMessagesForPrompt = 8;
+    private const int MaxHistoryMessagesForPrompt = 12;
 
     public async Task<Result<AssistantChatResponseDto>> SendMessageAsync(
         SendAssistantMessageRequest request,
