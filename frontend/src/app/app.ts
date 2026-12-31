@@ -12,6 +12,7 @@ const PUBLIC_ROUTE_PREFIXES: readonly string[] = [
   '/sermones',
   '/visitanos',
   '/envivo',
+  '/ayuda',
   '/donaciones'
 ];
 

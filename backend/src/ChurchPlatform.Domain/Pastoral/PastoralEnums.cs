@@ -51,3 +51,14 @@ public enum ContactPreference
     WhatsApp = 3,
     InPerson = 4
 }
+
+public enum CareVideoPlatform
+{
+    YouTube = 0,
+    YouTubeShorts = 1,
+    TikTok = 2,
+    Instagram = 3,
+    Facebook = 4,
+    Vimeo = 5,
+    Other = 6
+}

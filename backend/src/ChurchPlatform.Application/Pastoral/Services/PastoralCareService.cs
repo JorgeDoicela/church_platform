@@ -10,6 +10,10 @@ namespace ChurchPlatform.Application.Pastoral.Services;
 public sealed class PastoralCareService(
     ICareGuideRepository guideRepository,
     ICareRequestRepository requestRepository,
+    IScriptureTopicRepository scriptureTopicRepository,
+    ICareVideoRepository videoRepository,
+    ICareVideoMetadataProvider videoMetadataProvider,
+    IPublicImageStorageService imageStorageService,
     IMinistryRepository ministryRepository,
     ISermonRepository sermonRepository,
     ITurnstileVerifier turnstileVerifier,
@@ -31,13 +35,14 @@ public sealed class PastoralCareService(
         CancellationToken cancellationToken = default)
     {
         var guides = await guideRepository.ListPublishedPublicAsync(cancellationToken);
-        var summaries = guides
-            .Select(MapPublicSummary)
-            .ToArray();
+        var topics = await scriptureTopicRepository.ListActivePublicWithCardsAsync(cancellationToken);
+        var videos = await videoRepository.ListActivePublicAsync(cancellationToken);
 
         return Result.Success(
             new PublicPastoralOverviewDto(
-                summaries,
+                guides.Select(MapPublicSummary).ToArray(),
+                topics.Where(t => t.Cards.Count > 0).Select(MapPublicTopic).ToArray(),
+                videos.Select(MapPublicVideo).ToArray(),
                 turnstileVerifier.IsEnabled,
                 turnstileVerifier.SiteKey));
     }
@@ -82,6 +87,8 @@ public sealed class PastoralCareService(
                 .ToArray();
         }
 
+        var relatedVideos = await videoRepository.ListActiveByGuideAsync(guide.Slug, guide.Category, cancellationToken);
+
         return Result.Success(
             new PublicCareGuideDetailDto(
                 guide.Id,
@@ -94,6 +101,7 @@ public sealed class PastoralCareService(
                 DeserializeScriptures(guide.AnchorScripturesJson),
                 guide.GuidedPrayer,
                 relatedSermons,
+                relatedVideos.Select(MapPublicVideo).ToArray(),
                 guide.IsFeatured,
                 guide.IsCrisisTopic,
                 guide.UpdatedAtUtc));
@@ -176,7 +184,8 @@ public sealed class PastoralCareService(
         string? search = null,
         CancellationToken cancellationToken = default)
     {
-        var guides = await guideRepository.ListByMinistryAsync(ministryId, category, status, search, cancellationToken);
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
+        var guides = await guideRepository.ListByMinistryAsync(canonicalMinistryId, category, status, search, cancellationToken);
         return Result.Success<IReadOnlyList<CareGuideAdminDto>>(
             guides.Select(MapAdminGuide).ToArray());
     }
@@ -186,8 +195,9 @@ public sealed class PastoralCareService(
         Guid guideId,
         CancellationToken cancellationToken = default)
     {
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
         var guide = await guideRepository.GetByIdAsync(guideId, cancellationToken);
-        if (guide is null || guide.MinistryId != ministryId)
+        if (guide is null || guide.MinistryId != canonicalMinistryId)
         {
             return Result.Failure<CareGuideAdminDto>(
                 Error.NotFound("CareGuide.NotFound", "La guía de ayuda no fue encontrada."));
@@ -201,6 +211,7 @@ public sealed class PastoralCareService(
         CreateCareGuideRequest request,
         CancellationToken cancellationToken = default)
     {
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
         var slugCandidate = CareGuide.NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? request.Title : request.Slug);
         if (string.IsNullOrWhiteSpace(slugCandidate))
         {
@@ -214,7 +225,7 @@ public sealed class PastoralCareService(
                 Error.Conflict("CareGuide.DuplicateSlug", $"Ya existe una guía con el identificador URL '{slugCandidate}'."));
         }
 
-        var displayOrder = request.DisplayOrder ?? await guideRepository.GetNextDisplayOrderAsync(ministryId, cancellationToken);
+        var displayOrder = request.DisplayOrder ?? await guideRepository.GetNextDisplayOrderAsync(canonicalMinistryId, cancellationToken);
         var scripturesJson = SerializeScriptures(request.AnchorScriptures);
         var sermonIdsJson = SerializeGuidList(request.RelatedSermonIds);
 
@@ -222,7 +233,7 @@ public sealed class PastoralCareService(
         try
         {
             guide = CareGuide.Create(
-                ministryId,
+                canonicalMinistryId,
                 slugCandidate,
                 request.Title,
                 request.Subtitle,
@@ -254,8 +265,9 @@ public sealed class PastoralCareService(
         UpdateCareGuideRequest request,
         CancellationToken cancellationToken = default)
     {
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
         var guide = await guideRepository.GetByIdAsync(guideId, cancellationToken);
-        if (guide is null || guide.MinistryId != ministryId)
+        if (guide is null || guide.MinistryId != canonicalMinistryId)
         {
             return Result.Failure<CareGuideAdminDto>(
                 Error.NotFound("CareGuide.NotFound", "La guía de ayuda no fue encontrada."));
@@ -306,8 +318,9 @@ public sealed class PastoralCareService(
         CareGuideStatus status,
         CancellationToken cancellationToken = default)
     {
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
         var guide = await guideRepository.GetByIdAsync(guideId, cancellationToken);
-        if (guide is null || guide.MinistryId != ministryId)
+        if (guide is null || guide.MinistryId != canonicalMinistryId)
         {
             return Result.Failure<CareGuideAdminDto>(
                 Error.NotFound("CareGuide.NotFound", "La guía de ayuda no fue encontrada."));
@@ -323,7 +336,8 @@ public sealed class PastoralCareService(
         ReorderCareGuidesRequest request,
         CancellationToken cancellationToken = default)
     {
-        var guides = await guideRepository.ListByMinistryAsync(ministryId, null, null, null, cancellationToken);
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
+        var guides = await guideRepository.ListByMinistryAsync(canonicalMinistryId, null, null, null, cancellationToken);
         var byId = guides.ToDictionary(g => g.Id);
 
         var order = 0;
@@ -350,8 +364,9 @@ public sealed class PastoralCareService(
         Guid guideId,
         CancellationToken cancellationToken = default)
     {
+        var canonicalMinistryId = await ResolveCanonicalPastoralMinistryIdAsync(ministryId, cancellationToken);
         var guide = await guideRepository.GetByIdAsync(guideId, cancellationToken);
-        if (guide is null || guide.MinistryId != ministryId)
+        if (guide is null || guide.MinistryId != canonicalMinistryId)
         {
             return Result.Failure(Error.NotFound("CareGuide.NotFound", "La guía de ayuda no fue encontrada."));
         }
@@ -435,6 +450,356 @@ public sealed class PastoralCareService(
         return Result.Success();
     }
 
+    public async Task<Result<IReadOnlyList<ScriptureTopicAdminDto>>> ListScriptureTopicsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var topics = await scriptureTopicRepository.ListAllAdminWithCardsAsync(cancellationToken);
+        return Result.Success<IReadOnlyList<ScriptureTopicAdminDto>>(
+            topics.Select(MapAdminTopic).ToArray());
+    }
+
+    public async Task<Result<ScriptureTopicAdminDto>> CreateScriptureTopicAsync(
+        SaveScriptureTopicRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var ministry = await ministryRepository.GetByCodeAsync(PastoralMinistryCode, cancellationToken);
+        if (ministry is null)
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(
+                Error.Conflict("Pastoral.MinistryNotConfigured", "El ministerio pastoral no está configurado."));
+        }
+
+        var slugCandidate = CareGuide.NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? request.Label : request.Slug);
+        if (await scriptureTopicRepository.ExistsSlugAsync(slugCandidate, null, cancellationToken))
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(
+                Error.Conflict("ScriptureTopic.DuplicateSlug", $"Ya existe un tema de versículos con el identificador '{slugCandidate}'."));
+        }
+
+        var displayOrder = request.DisplayOrder ?? await scriptureTopicRepository.GetNextTopicDisplayOrderAsync(cancellationToken);
+        ScriptureTopic topic;
+        try
+        {
+            topic = ScriptureTopic.Create(
+                ministry.Id,
+                slugCandidate,
+                request.Label,
+                request.Intro,
+                request.RelatedGuideSlug,
+                request.IsActive,
+                displayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await scriptureTopicRepository.AddTopicAsync(topic, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminTopic(topic));
+    }
+
+    public async Task<Result<ScriptureTopicAdminDto>> UpdateScriptureTopicAsync(
+        Guid topicId,
+        SaveScriptureTopicRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var topic = await scriptureTopicRepository.GetByIdWithCardsAsync(topicId, cancellationToken);
+        if (topic is null)
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(
+                Error.NotFound("ScriptureTopic.NotFound", "El tema de versículos no fue encontrado."));
+        }
+
+        var slugCandidate = CareGuide.NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? request.Label : request.Slug);
+        if (await scriptureTopicRepository.ExistsSlugAsync(slugCandidate, topic.Id, cancellationToken))
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(
+                Error.Conflict("ScriptureTopic.DuplicateSlug", $"Ya existe otro tema con el identificador '{slugCandidate}'."));
+        }
+
+        try
+        {
+            topic.Update(
+                slugCandidate,
+                request.Label,
+                request.Intro,
+                request.RelatedGuideSlug,
+                request.IsActive,
+                request.DisplayOrder ?? topic.DisplayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<ScriptureTopicAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminTopic(topic));
+    }
+
+    public async Task<Result> DeleteScriptureTopicAsync(
+        Guid topicId,
+        CancellationToken cancellationToken = default)
+    {
+        var topic = await scriptureTopicRepository.GetByIdWithCardsAsync(topicId, cancellationToken);
+        if (topic is null)
+        {
+            return Result.Failure(Error.NotFound("ScriptureTopic.NotFound", "El tema de versículos no fue encontrado."));
+        }
+
+        scriptureTopicRepository.RemoveTopic(topic);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+
+    public async Task<Result<ScriptureCardAdminDto>> CreateScriptureCardAsync(
+        Guid topicId,
+        SaveScriptureCardRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var topic = await scriptureTopicRepository.GetByIdWithCardsAsync(topicId, cancellationToken);
+        if (topic is null)
+        {
+            return Result.Failure<ScriptureCardAdminDto>(
+                Error.NotFound("ScriptureTopic.NotFound", "El tema de versículos no fue encontrado."));
+        }
+
+        var displayOrder = request.DisplayOrder ?? await scriptureTopicRepository.GetNextCardDisplayOrderAsync(topicId, cancellationToken);
+        ScriptureCard card;
+        try
+        {
+            card = ScriptureCard.Create(
+                topicId,
+                request.Reference,
+                request.VerseText,
+                request.Reflection,
+                request.Prayer,
+                request.IsActive,
+                displayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<ScriptureCardAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await scriptureTopicRepository.AddCardAsync(card, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminCard(card));
+    }
+
+    public async Task<Result<ScriptureCardAdminDto>> UpdateScriptureCardAsync(
+        Guid topicId,
+        Guid cardId,
+        SaveScriptureCardRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var card = await scriptureTopicRepository.GetCardByIdAsync(cardId, cancellationToken);
+        if (card is null || card.TopicId != topicId)
+        {
+            return Result.Failure<ScriptureCardAdminDto>(
+                Error.NotFound("ScriptureCard.NotFound", "La tarjeta de versículo no fue encontrada."));
+        }
+
+        try
+        {
+            card.Update(
+                request.Reference,
+                request.VerseText,
+                request.Reflection,
+                request.Prayer,
+                request.IsActive,
+                request.DisplayOrder ?? card.DisplayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<ScriptureCardAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminCard(card));
+    }
+
+    public async Task<Result> DeleteScriptureCardAsync(
+        Guid topicId,
+        Guid cardId,
+        CancellationToken cancellationToken = default)
+    {
+        var card = await scriptureTopicRepository.GetCardByIdAsync(cardId, cancellationToken);
+        if (card is null || card.TopicId != topicId)
+        {
+            return Result.Failure(Error.NotFound("ScriptureCard.NotFound", "La tarjeta de versículo no fue encontrada."));
+        }
+
+        scriptureTopicRepository.RemoveCard(card);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+
+    public async Task<Result<IReadOnlyList<CareVideoAdminDto>>> ListVideosAsync(
+        CareGuideCategory? category = null,
+        bool? isActive = null,
+        string? search = null,
+        CancellationToken cancellationToken = default)
+    {
+        var videos = await videoRepository.ListAllAdminAsync(category, isActive, search, cancellationToken);
+        return Result.Success<IReadOnlyList<CareVideoAdminDto>>(
+            videos.Select(MapAdminVideo).ToArray());
+    }
+
+    public async Task<Result<ResolvedCareVideoUrlDto>> ResolveVideoUrlAsync(
+        string url,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var resolved = await videoMetadataProvider.ResolveAsync(url, cancellationToken);
+            return Result.Success(
+                new ResolvedCareVideoUrlDto(
+                    resolved.Platform,
+                    resolved.NormalizedUrl,
+                    resolved.EmbedUrl,
+                    resolved.ExternalVideoId,
+                    resolved.SuggestedTitle,
+                    resolved.SuggestedAuthor,
+                    resolved.SuggestedThumbnailUrl,
+                    resolved.SupportsEmbed,
+                    resolved.IsVertical));
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<ResolvedCareVideoUrlDto>(Error.Validation(ex.Code, ex.Message));
+        }
+    }
+
+    public async Task<Result<CareVideoAdminDto>> CreateVideoAsync(
+        SaveCareVideoRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var ministry = await ministryRepository.GetByCodeAsync(PastoralMinistryCode, cancellationToken);
+        if (ministry is null)
+        {
+            return Result.Failure<CareVideoAdminDto>(
+                Error.Conflict("Pastoral.MinistryNotConfigured", "El ministerio pastoral no está configurado."));
+        }
+
+        var displayOrder = request.DisplayOrder ?? await videoRepository.GetNextDisplayOrderAsync(cancellationToken);
+        CareVideo video;
+        try
+        {
+            video = CareVideo.Create(
+                ministry.Id,
+                request.Title,
+                request.Description,
+                request.Category,
+                request.RelatedGuideSlug,
+                request.VideoUrl,
+                request.IsVerticalOverride,
+                request.ThumbnailUrl,
+                request.SpeakerName,
+                request.DurationLabel,
+                request.IsFeatured,
+                request.IsActive,
+                displayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<CareVideoAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await videoRepository.AddAsync(video, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminVideo(video));
+    }
+
+    public async Task<Result<CareVideoAdminDto>> UpdateVideoAsync(
+        Guid videoId,
+        SaveCareVideoRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var video = await videoRepository.GetByIdAsync(videoId, cancellationToken);
+        if (video is null)
+        {
+            return Result.Failure<CareVideoAdminDto>(
+                Error.NotFound("CareVideo.NotFound", "El video devocional no fue encontrado."));
+        }
+
+        try
+        {
+            video.Update(
+                request.Title,
+                request.Description,
+                request.Category,
+                request.RelatedGuideSlug,
+                request.VideoUrl,
+                request.IsVerticalOverride,
+                request.ThumbnailUrl,
+                request.SpeakerName,
+                request.DurationLabel,
+                request.IsFeatured,
+                request.IsActive,
+                request.DisplayOrder ?? video.DisplayOrder);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<CareVideoAdminDto>(Error.Validation(ex.Code, ex.Message));
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminVideo(video));
+    }
+
+    public async Task<Result<CareVideoAdminDto>> UploadVideoThumbnailAsync(
+        Guid videoId,
+        Stream fileStream,
+        string fileName,
+        CancellationToken cancellationToken = default)
+    {
+        var video = await videoRepository.GetByIdAsync(videoId, cancellationToken);
+        if (video is null)
+        {
+            return Result.Failure<CareVideoAdminDto>(
+                Error.NotFound("CareVideo.NotFound", "El video devocional no fue encontrado."));
+        }
+
+        var slugHint = CareGuide.NormalizeSlug(video.Title);
+        var stored = await imageStorageService.SaveAsWebpAsync(
+            fileStream,
+            fileName,
+            "pastoral",
+            string.IsNullOrWhiteSpace(slugHint) ? video.Id.ToString("N") : slugHint,
+            cancellationToken);
+
+        if (stored.IsFailure)
+        {
+            return Result.Failure<CareVideoAdminDto>(stored.Error);
+        }
+
+        video.SetThumbnailUrl(stored.Value.RelativeUrl);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(MapAdminVideo(video));
+    }
+
+    public async Task<Result> DeleteVideoAsync(
+        Guid videoId,
+        CancellationToken cancellationToken = default)
+    {
+        var video = await videoRepository.GetByIdAsync(videoId, cancellationToken);
+        if (video is null)
+        {
+            return Result.Failure(Error.NotFound("CareVideo.NotFound", "El video devocional no fue encontrado."));
+        }
+
+        videoRepository.Remove(video);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+
+    private async Task<Guid> ResolveCanonicalPastoralMinistryIdAsync(Guid fallbackMinistryId, CancellationToken cancellationToken)
+    {
+        var pastoral = await ministryRepository.GetByCodeAsync(PastoralMinistryCode, cancellationToken);
+        return pastoral?.Id ?? fallbackMinistryId;
+    }
+
     private async Task TrySendDiscreetNotificationAsync(CareRequest entity, CancellationToken cancellationToken)
     {
         try
@@ -478,6 +843,89 @@ public sealed class PastoralCareService(
             guide.IsFeatured,
             guide.IsCrisisTopic,
             guide.DisplayOrder);
+
+    private static PublicScriptureTopicDto MapPublicTopic(ScriptureTopic topic) =>
+        new(
+            topic.Id,
+            topic.Slug,
+            topic.Label,
+            topic.Intro,
+            topic.RelatedGuideSlug,
+            topic.DisplayOrder,
+            topic.Cards
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.DisplayOrder)
+                .Select(c => new PublicScriptureCardDto(c.Id, c.Reference, c.VerseText, c.Reflection, c.Prayer, c.DisplayOrder))
+                .ToArray());
+
+    private static PublicCareVideoDto MapPublicVideo(CareVideo video) =>
+        new(
+            video.Id,
+            video.Title,
+            video.Description,
+            video.Category,
+            video.RelatedGuideSlug,
+            video.Platform,
+            video.NormalizedUrl,
+            video.EmbedUrl,
+            video.SupportsEmbed,
+            video.IsVertical,
+            video.ThumbnailUrl,
+            video.SpeakerName,
+            video.DurationLabel,
+            video.IsFeatured,
+            video.DisplayOrder);
+
+    private static ScriptureTopicAdminDto MapAdminTopic(ScriptureTopic topic) =>
+        new(
+            topic.Id,
+            topic.MinistryId,
+            topic.Slug,
+            topic.Label,
+            topic.Intro,
+            topic.RelatedGuideSlug,
+            topic.IsActive,
+            topic.DisplayOrder,
+            topic.Cards.OrderBy(c => c.DisplayOrder).Select(MapAdminCard).ToArray(),
+            topic.CreatedAtUtc,
+            topic.UpdatedAtUtc);
+
+    private static ScriptureCardAdminDto MapAdminCard(ScriptureCard card) =>
+        new(
+            card.Id,
+            card.TopicId,
+            card.Reference,
+            card.VerseText,
+            card.Reflection,
+            card.Prayer,
+            card.IsActive,
+            card.DisplayOrder,
+            card.CreatedAtUtc,
+            card.UpdatedAtUtc);
+
+    private static CareVideoAdminDto MapAdminVideo(CareVideo video) =>
+        new(
+            video.Id,
+            video.MinistryId,
+            video.Title,
+            video.Description,
+            video.Category,
+            video.RelatedGuideSlug,
+            video.Platform,
+            video.OriginalUrl,
+            video.NormalizedUrl,
+            video.EmbedUrl,
+            video.ExternalVideoId,
+            video.SupportsEmbed,
+            video.IsVertical,
+            video.ThumbnailUrl,
+            video.SpeakerName,
+            video.DurationLabel,
+            video.IsFeatured,
+            video.IsActive,
+            video.DisplayOrder,
+            video.CreatedAtUtc,
+            video.UpdatedAtUtc);
 
     private static CareGuideAdminDto MapAdminGuide(CareGuide guide) =>
         new(

@@ -123,3 +123,108 @@ export const CONTACT_METHOD_LABELS: Readonly<Record<ContactPreference, string>> 
   WhatsApp: 'WhatsApp',
   InPerson: 'Presencial en la iglesia'
 };
+
+export type CareVideoPlatform =
+  | 'YouTube'
+  | 'YouTubeShorts'
+  | 'TikTok'
+  | 'Instagram'
+  | 'Facebook'
+  | 'Vimeo'
+  | 'Other';
+
+export interface ScriptureCardAdmin {
+  readonly id: string;
+  readonly topicId: string;
+  readonly reference: string;
+  readonly verseText: string;
+  readonly reflection: string;
+  readonly prayer: string;
+  readonly isActive: boolean;
+  readonly displayOrder: number;
+  readonly createdAtUtc: string;
+  readonly updatedAtUtc: string | null;
+}
+
+export interface ScriptureTopicAdmin {
+  readonly id: string;
+  readonly ministryId: string;
+  readonly slug: string;
+  readonly label: string;
+  readonly intro: string;
+  readonly relatedGuideSlug: string | null;
+  readonly isActive: boolean;
+  readonly displayOrder: number;
+  readonly cards: readonly ScriptureCardAdmin[];
+  readonly createdAtUtc: string;
+  readonly updatedAtUtc: string | null;
+}
+
+export interface SaveScriptureTopicPayload {
+  readonly slug: string | null;
+  readonly label: string;
+  readonly intro: string;
+  readonly relatedGuideSlug: string | null;
+  readonly isActive: boolean;
+  readonly displayOrder: number | null;
+}
+
+export interface SaveScriptureCardPayload {
+  readonly reference: string;
+  readonly verseText: string;
+  readonly reflection: string;
+  readonly prayer: string;
+  readonly isActive: boolean;
+  readonly displayOrder: number | null;
+}
+
+export interface CareVideoAdmin {
+  readonly id: string;
+  readonly ministryId: string;
+  readonly title: string;
+  readonly description: string | null;
+  readonly category: CareGuideCategory;
+  readonly relatedGuideSlug: string | null;
+  readonly platform: CareVideoPlatform;
+  readonly originalUrl: string;
+  readonly normalizedUrl: string;
+  readonly embedUrl: string | null;
+  readonly externalVideoId: string | null;
+  readonly supportsEmbed: boolean;
+  readonly isVertical: boolean;
+  readonly thumbnailUrl: string | null;
+  readonly speakerName: string | null;
+  readonly durationLabel: string | null;
+  readonly isFeatured: boolean;
+  readonly isActive: boolean;
+  readonly displayOrder: number;
+  readonly createdAtUtc: string;
+  readonly updatedAtUtc: string | null;
+}
+
+export interface ResolvedCareVideoUrl {
+  readonly platform: CareVideoPlatform;
+  readonly normalizedUrl: string;
+  readonly embedUrl: string | null;
+  readonly externalVideoId: string | null;
+  readonly suggestedTitle: string | null;
+  readonly suggestedAuthor: string | null;
+  readonly suggestedThumbnailUrl: string | null;
+  readonly supportsEmbed: boolean;
+  readonly isVertical: boolean;
+}
+
+export interface SaveCareVideoPayload {
+  readonly title: string;
+  readonly description: string | null;
+  readonly category: CareGuideCategory;
+  readonly relatedGuideSlug: string | null;
+  readonly videoUrl: string;
+  readonly isVerticalOverride: boolean | null;
+  readonly thumbnailUrl: string | null;
+  readonly speakerName: string | null;
+  readonly durationLabel: string | null;
+  readonly isFeatured: boolean;
+  readonly isActive: boolean;
+  readonly displayOrder: number | null;
+}

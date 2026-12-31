@@ -1,10 +1,8 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
-  PLATFORM_ID,
   computed,
   inject,
   signal
@@ -30,6 +28,7 @@ import {
 } from '../../../shared/components/top-navbar';
 import { CareHeroComponent } from '../components/care-hero.component';
 import { CareRequestFormComponent } from '../components/care-request-form.component';
+import { CareVideosSectionComponent } from '../components/care-videos-section.component';
 import { CrisisSupportNoticeComponent } from '../components/crisis-support-notice.component';
 import { ScripturesByMoodComponent } from '../components/scriptures-by-mood.component';
 import {
@@ -53,6 +52,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     EmptyStateComponent,
     CareHeroComponent,
     CareRequestFormComponent,
+    CareVideosSectionComponent,
     CrisisSupportNoticeComponent,
     ScripturesByMoodComponent
   ],
@@ -113,11 +113,13 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         </div>
       </section>
 
-      <section id="versiculos" class="public-section public-section-white care-anchor" aria-labelledby="mood-scriptures-heading">
-        <div class="public-container">
-          <app-scriptures-by-mood />
-        </div>
-      </section>
+      @if (overview().scriptureTopics.length > 0) {
+        <section id="versiculos" class="public-section public-section-white care-anchor" aria-labelledby="mood-scriptures-heading">
+          <div class="public-container">
+            <app-scriptures-by-mood [topics]="overview().scriptureTopics" />
+          </div>
+        </section>
+      }
 
       <section class="public-section public-section-tinted care-anchor" aria-labelledby="guides-heading">
         <div class="public-container stack-lg">
@@ -181,7 +183,20 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         </div>
       </section>
 
-      <section id="acompanamiento" class="public-section public-section-white care-anchor" aria-labelledby="care-form-heading">
+      @if (overview().videos.length > 0) {
+        <section id="devocionales" class="public-section public-section-white care-anchor" aria-labelledby="care-videos-heading">
+          <div class="public-container">
+            <app-care-videos-section [videos]="overview().videos" />
+          </div>
+        </section>
+      }
+
+      <section
+        id="acompanamiento"
+        class="public-section care-anchor"
+        [class.public-section-tinted]="overview().videos.length > 0"
+        [class.public-section-white]="overview().videos.length === 0"
+        aria-labelledby="care-form-heading">
         <div class="public-container">
           <div class="care-form-layout">
             <div class="care-form-intro">
@@ -229,94 +244,6 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       padding-block: clamp(3rem, 5vw, 4.5rem);
     }
 
-    .care-editorial-stage {
-      padding: clamp(2.5rem, 5vh, 3.75rem) var(--public-section-x) clamp(3.25rem, 6vw, 4.75rem);
-      background: linear-gradient(180deg, var(--surface-card) 0%, var(--surface-canvas) 42%);
-    }
-
-    .hero-kicker {
-      margin: 0;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent-eyebrow);
-    }
-
-    .hero-stack {
-      width: 100%;
-      max-width: 840px;
-      margin-inline: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-4);
-    }
-
-    .hero-header {
-      width: 100%;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .hero-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(2.1rem, 4vw, 3.35rem);
-      font-weight: 700;
-      line-height: var(--leading-display);
-      letter-spacing: -0.032em;
-      color: var(--text-heading);
-      text-wrap: balance;
-    }
-
-    .hero-title-accent {
-      background: var(--accent-gold-gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-verse {
-      margin: 0;
-      width: 100%;
-      max-width: 620px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .verse-text {
-      margin: 0;
-      font-size: clamp(1rem, 1.15vw, 1.12rem);
-      font-style: italic;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      text-wrap: balance;
-    }
-
-    .verse-ref {
-      font-family: var(--font-heading);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: var(--tracking-eyebrow);
-      text-transform: uppercase;
-      color: var(--accent-gold-text);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-3);
-      padding-top: var(--space-2);
-    }
-
     .feedback-center {
       max-width: 680px;
       margin-inline: auto;
@@ -330,7 +257,6 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       width: 100%;
       max-width: 1120px;
       margin-inline: auto;
-      padding-top: clamp(1rem, 2vw, 1.75rem);
       display: grid;
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       gap: clamp(1.5rem, 4vw, 4rem);
@@ -508,10 +434,6 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     }
 
     @media (max-width: 640px) {
-      .hero-title {
-        font-size: clamp(1.75rem, 7.2vw, 2.25rem);
-      }
-
       .guides-editorial-grid {
         grid-template-columns: 1fr;
         gap: var(--space-5);
@@ -524,8 +446,6 @@ export class CareHubPageComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly broadcastActiveService = inject(PublicBroadcastActiveService);
   private readonly route = inject(ActivatedRoute);
-  private readonly document = inject(DOCUMENT);
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly themeService = inject(ThemeService);
 
@@ -536,6 +456,8 @@ export class CareHubPageComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly overview = signal<PublicPastoralOverview>({
     guides: [],
+    scriptureTopics: [],
+    videos: [],
     requiresTurnstile: false,
     turnstileSiteKey: null
   });
@@ -629,16 +551,6 @@ export class CareHubPageComponent implements OnInit {
 
   protected categoryLabel(category: CareGuideCategory): string {
     return (CARE_CATEGORY_LABELS[category] ?? category).toUpperCase();
-  }
-
-  protected scrollToForm(type: CareRequestType, topicSlug?: string): void {
-    this.selectedRequestType.set(type);
-    if (topicSlug) {
-      this.selectedTopicSlug.set(topicSlug);
-    }
-    if (isPlatformBrowser(this.platformId)) {
-      this.document.getElementById('acompanamiento')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   }
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {

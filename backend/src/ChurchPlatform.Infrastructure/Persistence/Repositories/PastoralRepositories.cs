@@ -158,3 +158,158 @@ public sealed class CareRequestRepository(ApplicationDbContext dbContext) : ICar
         dbContext.CareRequests.Remove(request);
     }
 }
+
+public sealed class ScriptureTopicRepository(ApplicationDbContext dbContext) : IScriptureTopicRepository
+{
+    public async Task<IReadOnlyList<ScriptureTopic>> ListActivePublicWithCardsAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.ScriptureTopics
+            .AsNoTracking()
+            .Include(t => t.Cards.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder).ThenBy(c => c.Reference))
+            .Where(t => t.IsActive)
+            .OrderBy(t => t.DisplayOrder)
+            .ThenBy(t => t.Label)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ScriptureTopic>> ListAllAdminWithCardsAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.ScriptureTopics
+            .AsNoTracking()
+            .Include(t => t.Cards.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Reference))
+            .OrderBy(t => t.DisplayOrder)
+            .ThenBy(t => t.Label)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<ScriptureTopic?> GetByIdWithCardsAsync(Guid topicId, CancellationToken cancellationToken = default)
+    {
+        return dbContext.ScriptureTopics
+            .Include(t => t.Cards.OrderBy(c => c.DisplayOrder))
+            .FirstOrDefaultAsync(t => t.Id == topicId, cancellationToken);
+    }
+
+    public Task<ScriptureCard?> GetCardByIdAsync(Guid cardId, CancellationToken cancellationToken = default)
+    {
+        return dbContext.ScriptureCards.FirstOrDefaultAsync(c => c.Id == cardId, cancellationToken);
+    }
+
+    public Task<bool> ExistsSlugAsync(string slug, Guid? excludeId = null, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.ScriptureTopics.AsNoTracking().Where(t => t.Slug == slug);
+        if (excludeId.HasValue)
+        {
+            query = query.Where(t => t.Id != excludeId.Value);
+        }
+
+        return query.AnyAsync(cancellationToken);
+    }
+
+    public async Task<int> GetNextTopicDisplayOrderAsync(CancellationToken cancellationToken = default)
+    {
+        var max = await dbContext.ScriptureTopics
+            .AsNoTracking()
+            .Select(t => (int?)t.DisplayOrder)
+            .MaxAsync(cancellationToken);
+        return max.HasValue ? max.Value + 1 : 0;
+    }
+
+    public async Task<int> GetNextCardDisplayOrderAsync(Guid topicId, CancellationToken cancellationToken = default)
+    {
+        var max = await dbContext.ScriptureCards
+            .AsNoTracking()
+            .Where(c => c.TopicId == topicId)
+            .Select(c => (int?)c.DisplayOrder)
+            .MaxAsync(cancellationToken);
+        return max.HasValue ? max.Value + 1 : 0;
+    }
+
+    public Task AddTopicAsync(ScriptureTopic topic, CancellationToken cancellationToken = default) =>
+        dbContext.ScriptureTopics.AddAsync(topic, cancellationToken).AsTask();
+
+    public Task AddCardAsync(ScriptureCard card, CancellationToken cancellationToken = default) =>
+        dbContext.ScriptureCards.AddAsync(card, cancellationToken).AsTask();
+
+    public void RemoveTopic(ScriptureTopic topic) => dbContext.ScriptureTopics.Remove(topic);
+
+    public void RemoveCard(ScriptureCard card) => dbContext.ScriptureCards.Remove(card);
+}
+
+public sealed class CareVideoRepository(ApplicationDbContext dbContext) : ICareVideoRepository
+{
+    public async Task<IReadOnlyList<CareVideo>> ListActivePublicAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.CareVideos
+            .AsNoTracking()
+            .Where(v => v.IsActive)
+            .OrderByDescending(v => v.IsFeatured)
+            .ThenBy(v => v.DisplayOrder)
+            .ThenByDescending(v => v.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CareVideo>> ListActiveByGuideAsync(
+        string guideSlug,
+        CareGuideCategory category,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.CareVideos
+            .AsNoTracking()
+            .Where(v => v.IsActive && (v.RelatedGuideSlug == guideSlug || v.Category == category))
+            .OrderByDescending(v => v.RelatedGuideSlug == guideSlug)
+            .ThenByDescending(v => v.IsFeatured)
+            .ThenBy(v => v.DisplayOrder)
+            .Take(6)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CareVideo>> ListAllAdminAsync(
+        CareGuideCategory? category = null,
+        bool? isActive = null,
+        string? search = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.CareVideos.AsNoTracking().AsQueryable();
+
+        if (category.HasValue)
+        {
+            query = query.Where(v => v.Category == category.Value);
+        }
+
+        if (isActive.HasValue)
+        {
+            query = query.Where(v => v.IsActive == isActive.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            query = query.Where(v =>
+                EF.Functions.ILike(v.Title, pattern)
+                || (v.Description != null && EF.Functions.ILike(v.Description, pattern))
+                || (v.SpeakerName != null && EF.Functions.ILike(v.SpeakerName, pattern)));
+        }
+
+        return await query
+            .OrderBy(v => v.DisplayOrder)
+            .ThenByDescending(v => v.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<CareVideo?> GetByIdAsync(Guid videoId, CancellationToken cancellationToken = default) =>
+        dbContext.CareVideos.FirstOrDefaultAsync(v => v.Id == videoId, cancellationToken);
+
+    public async Task<int> GetNextDisplayOrderAsync(CancellationToken cancellationToken = default)
+    {
+        var max = await dbContext.CareVideos
+            .AsNoTracking()
+            .Select(v => (int?)v.DisplayOrder)
+            .MaxAsync(cancellationToken);
+        return max.HasValue ? max.Value + 1 : 0;
+    }
+
+    public Task AddAsync(CareVideo video, CancellationToken cancellationToken = default) =>
+        dbContext.CareVideos.AddAsync(video, cancellationToken).AsTask();
+
+    public void Remove(CareVideo video) => dbContext.CareVideos.Remove(video);
+}

@@ -10,6 +10,7 @@ import { formatAppTitle } from '../../../core/routing/app-title.strategy';
 import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
@@ -45,6 +46,7 @@ import {
     SermonPlayerComponent,
     SermonNotesViewerComponent,
     SermonCardComponent,
+    BreadcrumbComponent,
     LoaderComponent,
     EmptyStateComponent,
     ErrorBannerComponent
@@ -97,62 +99,7 @@ import {
       } @else if (sermon(); as item) {
         <section class="theater-stage" aria-labelledby="sermon-detail-title">
           <div class="public-container theater-stack">
-            <nav class="breadcrumb" aria-label="Ruta de navegación">
-              <ol class="breadcrumb-list">
-                <li class="breadcrumb-item">
-                  <a class="breadcrumb-link breadcrumb-back" routerLink="/sermones">
-                    <svg
-                      class="breadcrumb-back-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M19 12H5" />
-                      <path d="M12 19l-7-7 7-7" />
-                    </svg>
-                    <span>Sermones</span>
-                  </a>
-                </li>
-                @if (item.seriesSlug && item.seriesTitle) {
-                  <li class="breadcrumb-sep" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
-                  </li>
-                  <li class="breadcrumb-item">
-                    <a
-                      class="breadcrumb-link"
-                      [routerLink]="['/sermones']"
-                      [queryParams]="{ series: item.seriesSlug }">
-                      {{ item.seriesTitle }}
-                    </a>
-                  </li>
-                }
-                <li class="breadcrumb-sep" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
-                </li>
-                <li class="breadcrumb-item breadcrumb-current" aria-current="page">
-                  <span class="breadcrumb-current-text" [title]="item.title">{{ item.title }}</span>
-                </li>
-              </ol>
-            </nav>
+            <app-breadcrumb [items]="breadcrumbItems()" />
 
             <app-sermon-player [sermon]="item" />
 
@@ -313,95 +260,6 @@ import {
       border: 1px solid var(--border-subtle);
       display: grid;
       place-items: center;
-    }
-
-    .breadcrumb {
-      width: 100%;
-    }
-
-    .breadcrumb-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-1) var(--space-2);
-      font-family: var(--font-heading);
-      font-size: 1rem;
-      line-height: 1.4;
-    }
-
-    .breadcrumb-item {
-      display: inline-flex;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .breadcrumb-link {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 36px;
-      padding-block: var(--space-1);
-      color: var(--accent-link);
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: var(--radius-sm);
-      transition: color var(--transition-fast);
-    }
-
-    .breadcrumb-link:hover {
-      color: var(--accent-link-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .breadcrumb-back-icon {
-      width: 1.125rem;
-      height: 1.125rem;
-      flex-shrink: 0;
-      transition: transform var(--transition-fast);
-    }
-
-    .breadcrumb-back:hover .breadcrumb-back-icon {
-      transform: translateX(-2px);
-    }
-
-    .breadcrumb-sep {
-      display: inline-flex;
-      align-items: center;
-      color: var(--border-strong);
-      flex-shrink: 0;
-    }
-
-    .breadcrumb-sep svg {
-      width: 1.05rem;
-      height: 1.05rem;
-    }
-
-    .breadcrumb-current {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .breadcrumb-current-text {
-      display: block;
-      color: var(--text-secondary);
-      font-weight: 500;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .breadcrumb-back-icon {
-        transition: none;
-      }
-
-      .breadcrumb-back:hover .breadcrumb-back-icon {
-        transform: none;
-      }
     }
 
     .theater-header {
@@ -583,6 +441,24 @@ export class SermonDetailPageComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly sermon = signal<PublicSermonDetail | null>(null);
   protected readonly copied = signal(false);
+
+  protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {
+    const item = this.sermon();
+    if (!item) {
+      return [{ label: 'Sermones', route: '/sermones' }];
+    }
+
+    const crumbs: BreadcrumbItem[] = [{ label: 'Sermones', route: '/sermones' }];
+    if (item.seriesSlug && item.seriesTitle) {
+      crumbs.push({
+        label: item.seriesTitle,
+        route: ['/sermones'],
+        queryParams: { series: item.seriesSlug }
+      });
+    }
+    crumbs.push({ label: item.title });
+    return crumbs;
+  });
 
   protected readonly formatDate = formatSermonDate;
   protected readonly formatDuration = formatSermonDuration;

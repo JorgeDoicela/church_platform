@@ -109,4 +109,57 @@ public sealed class PastoralDomainTests
         Assert.Equal("Acordamos conversar el domingo tras el culto.", request.InternalNotes);
         Assert.Equal(now, request.ReviewedAtUtc);
     }
+
+    [Fact]
+    public void CareVideoUrl_Parse_DetectsYouTubeShortsAsVerticalAndEmbeddable()
+    {
+        var parsed = CareVideoUrl.Parse("https://www.youtube.com/shorts/dQw4w9WgXcQ");
+
+        Assert.Equal(CareVideoPlatform.YouTubeShorts, parsed.Platform);
+        Assert.True(parsed.SupportsEmbed);
+        Assert.True(parsed.IsVertical);
+        Assert.Equal("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1", parsed.EmbedUrl);
+    }
+
+    [Fact]
+    public void CareVideoUrl_Parse_DetectsTikTokVodEmbedAndInstagramDirectLink()
+    {
+        var tiktok = CareVideoUrl.Parse("https://www.tiktok.com/@ibss_ecuador/video/7456789012345678901");
+        Assert.Equal(CareVideoPlatform.TikTok, tiktok.Platform);
+        Assert.True(tiktok.SupportsEmbed);
+        Assert.True(tiktok.IsVertical);
+        Assert.Equal("https://www.tiktok.com/embed/v2/7456789012345678901", tiktok.EmbedUrl);
+
+        var instagram = CareVideoUrl.Parse("https://www.instagram.com/reel/C8xYz123456/");
+        Assert.Equal(CareVideoPlatform.Instagram, instagram.Platform);
+        Assert.False(instagram.SupportsEmbed);
+        Assert.True(instagram.IsVertical);
+        Assert.Null(instagram.EmbedUrl);
+    }
+
+    [Fact]
+    public void ScriptureTopicAndCard_Create_ValidatesAndNormalizesSlug()
+    {
+        var topic = ScriptureTopic.Create(
+            Guid.NewGuid(),
+            slug: null,
+            label: "Ansiedad y miedo",
+            intro: "Entrega tus cargas al Señor.",
+            relatedGuideSlug: "Paz en medio de la ansiedad",
+            isActive: true,
+            displayOrder: 1);
+
+        var card = ScriptureCard.Create(
+            topic.Id,
+            "Filipenses 4:6-7",
+            "Por nada estéis afanosos...",
+            "Nombra una preocupación y entrégala en oración.",
+            "Señor, guarda mi mente con tu paz. Amén.",
+            isActive: true,
+            displayOrder: 0);
+
+        Assert.Equal("ansiedad-y-miedo", topic.Slug);
+        Assert.Equal("paz-en-medio-de-la-ansiedad", topic.RelatedGuideSlug);
+        Assert.Equal(topic.Id, card.TopicId);
+    }
 }

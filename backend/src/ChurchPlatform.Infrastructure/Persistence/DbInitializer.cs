@@ -1,9 +1,11 @@
 using ChurchPlatform.Application.Common.Interfaces;
+using ChurchPlatform.Domain.Broadcasting;
 using ChurchPlatform.Domain.Communications;
 using ChurchPlatform.Domain.Donations;
 using ChurchPlatform.Domain.Identity;
 using ChurchPlatform.Domain.Ministries;
 using ChurchPlatform.Domain.Pastoral;
+using ChurchPlatform.Domain.Schedules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -72,7 +74,9 @@ public sealed class DbInitializer(
             await dbContext.Roles.AddAsync(leaderRole, cancellationToken);
         }
 
-        foreach (var perm in existingPermissions.Values.Where(p => p.Module is "Communications" or "Broadcasting" or "Sermons" or "Schedules" or "Events" or "Ministries"))
+        foreach (var perm in existingPermissions.Values.Where(p =>
+            p.Module is "Communications" or "Broadcasting" or "Sermons" or "Schedules" or "Events" or "Ministries"
+            || p.Code is Permissions.Pastoral.GuidesRead or Permissions.Pastoral.GuidesManage or Permissions.Pastoral.GuidesDelete))
         {
             leaderRole.GrantPermission(perm.Id);
         }
@@ -539,6 +543,104 @@ public sealed class DbInitializer(
 
             await dbContext.CareGuides.AddRangeAsync(defaultCareGuides, cancellationToken);
             logger.LogInformation("Seeded {Count} default pastoral care guides.", defaultCareGuides.Length);
+        }
+
+        var hasScriptureTopics = await dbContext.ScriptureTopics.AnyAsync(cancellationToken);
+        if (!hasScriptureTopics)
+        {
+            var seededTopics = PastoralScripturesSeedData.Build(pastoralMinistry.Id);
+            foreach (var (topic, cards) in seededTopics)
+            {
+                await dbContext.ScriptureTopics.AddAsync(topic, cancellationToken);
+                await dbContext.ScriptureCards.AddRangeAsync(cards, cancellationToken);
+            }
+
+            logger.LogInformation("Seeded {Count} default pastoral scripture topics with 3D reflection cards.", seededTopics.Count);
+        }
+
+        var hasCareVideos = await dbContext.CareVideos.AnyAsync(cancellationToken);
+        if (!hasCareVideos)
+        {
+            CareVideo[] defaultCareVideos =
+            [
+                CareVideo.Create(
+                    pastoralMinistry.Id,
+                    "Esperanza y salvación en Cristo Jesús",
+                    "Mensaje expositivo de nuestra iglesia sobre la gracia de Dios, el perdón y la nueva vida en Cristo.",
+                    CareGuideCategory.Salvation,
+                    "como-ser-salvo",
+                    "https://www.youtube.com/live/JBRxrAfZM9Y",
+                    isVerticalOverride: false,
+                    thumbnailUrl: null,
+                    speakerName: "Pastor Adrián Muñoz",
+                    durationLabel: "YouTube",
+                    isFeatured: true,
+                    isActive: true,
+                    displayOrder: 0),
+                CareVideo.Create(
+                    pastoralMinistry.Id,
+                    "Aliento en medio de las pruebas",
+                    "Palabra bíblica para recordar la fidelidad de Dios cuando atraviesas tristeza, cansancio o momentos difíciles.",
+                    CareGuideCategory.Depression,
+                    "cuando-atraviesas-depresion",
+                    "https://www.youtube.com/live/J2pc6Aar_eY",
+                    isVerticalOverride: false,
+                    thumbnailUrl: null,
+                    speakerName: "Pastor Adrián Muñoz",
+                    durationLabel: "YouTube",
+                    isFeatured: false,
+                    isActive: true,
+                    displayOrder: 1),
+                CareVideo.Create(
+                    pastoralMinistry.Id,
+                    "Paz de Dios para tu semana",
+                    "Reflexión compartida en nuestra página oficial de Facebook para entregar tus preocupaciones al Señor.",
+                    CareGuideCategory.Anxiety,
+                    "paz-en-medio-de-la-ansiedad",
+                    "https://www.facebook.com/IBSoberanoSenor/videos/1659206855952429/",
+                    isVerticalOverride: false,
+                    thumbnailUrl: "/images/landing/community/12-biblia-pulpito-adoracion.webp",
+                    speakerName: "Iglesia Bautista Soberano Señor",
+                    durationLabel: "Facebook",
+                    isFeatured: false,
+                    isActive: true,
+                    displayOrder: 2)
+            ];
+
+            await dbContext.CareVideos.AddRangeAsync(defaultCareVideos, cancellationToken);
+            logger.LogInformation("Seeded {Count} default pastoral care videos.", defaultCareVideos.Length);
+        }
+
+        var hasLiveChannels = await dbContext.LiveChannels.AnyAsync(cancellationToken);
+        if (!hasLiveChannels)
+        {
+            LiveChannel[] defaultChannels =
+            [
+                LiveChannel.Create(commsMinistry.Id, LivePlatform.YouTube, "YouTube", "https://www.youtube.com/@ibss-ecuador/live", isActive: true, displayOrder: 1),
+                LiveChannel.Create(commsMinistry.Id, LivePlatform.Facebook, "Facebook", "https://www.facebook.com/IBSoberanoSenor/live", isActive: true, displayOrder: 2),
+                LiveChannel.Create(commsMinistry.Id, LivePlatform.TikTok, "TikTok", "https://www.tiktok.com/@ibss_ecuador", isActive: true, displayOrder: 3)
+            ];
+
+            await dbContext.LiveChannels.AddRangeAsync(defaultChannels, cancellationToken);
+            logger.LogInformation("Seeded {Count} default official live channels.", defaultChannels.Length);
+        }
+
+        var hasSchedules = await dbContext.ServiceSchedules.AnyAsync(cancellationToken);
+        if (!hasSchedules)
+        {
+            ServiceSchedule[] defaultSchedules =
+            [
+                ServiceSchedule.Create(commsMinistry.Id, "Servicio Dominical — Primer Servicio", "Primer servicio", "Adoración congregacional, lectura bíblica y predicación expositiva para toda la familia.", DayOfWeek.Sunday, new TimeOnly(8, 0), new TimeOnly(10, 0), 120, ScheduleModality.InPerson, "Templo · IBSS", null, "Abierto a toda la familia", isActive: true, showInHeroSummary: true, displayOrder: 1, isLiveStreamed: true),
+                ServiceSchedule.Create(commsMinistry.Id, "Servicio Dominical — Segundo Servicio", "Segundo servicio", "Segundo culto dominical de adoración y enseñanza bíblica expositiva.", DayOfWeek.Sunday, new TimeOnly(11, 0), new TimeOnly(13, 0), 120, ScheduleModality.InPerson, "Templo · IBSS", null, "Abierto a toda la familia", isActive: true, showInHeroSummary: true, displayOrder: 2, isLiveStreamed: true),
+                ServiceSchedule.Create(commsMinistry.Id, "Oración", "Oración", "Tiempo semanal de intercesión por las familias de la iglesia y la comunidad.", DayOfWeek.Monday, new TimeOnly(20, 0), null, 60, ScheduleModality.Online, "Por Zoom", null, "Congregación general", isActive: true, showInHeroSummary: false, displayOrder: 3, isLiveStreamed: false),
+                ServiceSchedule.Create(commsMinistry.Id, "Oración", "Oración", "Reunión presencial de oración y estudio breve de las Escrituras.", DayOfWeek.Wednesday, new TimeOnly(18, 30), null, 90, ScheduleModality.InPerson, "Templo · IBSS", null, "Congregación general", isActive: true, showInHeroSummary: true, displayOrder: 4, isLiveStreamed: false),
+                ServiceSchedule.Create(commsMinistry.Id, "Reunión de Mujeres", "Mujeres", "Estudio bíblico, discipulado y aliento mutuo para mujeres.", DayOfWeek.Friday, new TimeOnly(18, 30), null, 90, ScheduleModality.Online, "Por Zoom", null, "Ministerio de Mujeres", isActive: true, showInHeroSummary: false, displayOrder: 5, isLiveStreamed: false),
+                ServiceSchedule.Create(commsMinistry.Id, "Reunión de Varones", "Varones", "Formación bíblica y compañerismo enfocados en el liderazgo siervo.", DayOfWeek.Friday, new TimeOnly(19, 0), null, 90, ScheduleModality.InPerson, "Templo · IBSS", null, "Ministerio de Varones", isActive: true, showInHeroSummary: false, displayOrder: 6, isLiveStreamed: false),
+                ServiceSchedule.Create(commsMinistry.Id, "Reunión de Jóvenes", "Jóvenes", "Encuentro juvenil centrado en las Escrituras y servicio práctico.", DayOfWeek.Saturday, new TimeOnly(15, 0), null, 120, ScheduleModality.InPerson, "Templo · IBSS", null, "Ministerio de Jóvenes", isActive: true, showInHeroSummary: false, displayOrder: 7, isLiveStreamed: false)
+            ];
+
+            await dbContext.ServiceSchedules.AddRangeAsync(defaultSchedules, cancellationToken);
+            logger.LogInformation("Seeded {Count} default service schedules.", defaultSchedules.Length);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

@@ -17,6 +17,9 @@ describe('isPublicSiteRoute', () => {
       '/visitanos#como-llegar',
       '/envivo',
       '/envivo/culto-dominical',
+      '/ayuda',
+      '/ayuda/como-ser-salvo',
+      '/ayuda#acompanamiento',
       '/donaciones',
       '/donaciones#canales-oficiales'
     ];
@@ -35,6 +38,8 @@ describe('isPublicSiteRoute', () => {
       '/sermons',
       '/schedules',
       '/events',
+      '/ministries',
+      '/pastoral-care',
       '/donations',
       '/security'
     ];

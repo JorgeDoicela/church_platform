@@ -19,6 +19,62 @@ export type CareRequestUrgency = 'Normal' | 'High';
 
 export type ContactPreference = 'None' | 'Email' | 'Phone' | 'WhatsApp' | 'InPerson';
 
+export type CareVideoPlatform =
+  | 'YouTube'
+  | 'YouTubeShorts'
+  | 'TikTok'
+  | 'Instagram'
+  | 'Facebook'
+  | 'Vimeo'
+  | 'Other';
+
+export interface PublicScriptureCard {
+  readonly id: string;
+  readonly reference: string;
+  readonly text: string;
+  readonly reflection: string;
+  readonly prayer: string;
+  readonly displayOrder: number;
+}
+
+export interface PublicScriptureTopic {
+  readonly id: string;
+  readonly slug: string;
+  readonly label: string;
+  readonly intro: string;
+  readonly relatedGuideSlug: string | null;
+  readonly displayOrder: number;
+  readonly verses: readonly PublicScriptureCard[];
+}
+
+export interface PublicCareVideo {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string | null;
+  readonly category: CareGuideCategory;
+  readonly relatedGuideSlug: string | null;
+  readonly platform: CareVideoPlatform;
+  readonly normalizedUrl: string;
+  readonly embedUrl: string | null;
+  readonly supportsEmbed: boolean;
+  readonly isVertical: boolean;
+  readonly thumbnailUrl: string | null;
+  readonly speakerName: string | null;
+  readonly durationLabel: string | null;
+  readonly isFeatured: boolean;
+  readonly displayOrder: number;
+}
+
+export const CARE_VIDEO_PLATFORM_LABELS: Readonly<Record<CareVideoPlatform, string>> = {
+  YouTube: 'YouTube',
+  YouTubeShorts: 'YouTube Shorts',
+  TikTok: 'TikTok',
+  Instagram: 'Instagram',
+  Facebook: 'Facebook',
+  Vimeo: 'Vimeo',
+  Other: 'Video'
+};
+
 export interface AnchorScripture {
   readonly reference: string;
   readonly text: string;
@@ -56,6 +112,7 @@ export interface PublicCareGuideDetail {
   readonly anchorScriptures: readonly AnchorScripture[];
   readonly guidedPrayer: string | null;
   readonly relatedSermons: readonly RelatedSermonSummary[];
+  readonly relatedVideos: readonly PublicCareVideo[];
   readonly isFeatured: boolean;
   readonly isCrisisTopic: boolean;
   readonly updatedAtUtc: string | null;
@@ -63,6 +120,8 @@ export interface PublicCareGuideDetail {
 
 export interface PublicPastoralOverview {
   readonly guides: readonly PublicCareGuideSummary[];
+  readonly scriptureTopics: readonly PublicScriptureTopic[];
+  readonly videos: readonly PublicCareVideo[];
   readonly requiresTurnstile: boolean;
   readonly turnstileSiteKey: string | null;
 }

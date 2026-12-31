@@ -75,4 +75,65 @@ public interface IPastoralCareService
         Guid ministryId,
         Guid requestId,
         CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<ScriptureTopicAdminDto>>> ListScriptureTopicsAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<Result<ScriptureTopicAdminDto>> CreateScriptureTopicAsync(
+        SaveScriptureTopicRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<ScriptureTopicAdminDto>> UpdateScriptureTopicAsync(
+        Guid topicId,
+        SaveScriptureTopicRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result> DeleteScriptureTopicAsync(
+        Guid topicId,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<ScriptureCardAdminDto>> CreateScriptureCardAsync(
+        Guid topicId,
+        SaveScriptureCardRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<ScriptureCardAdminDto>> UpdateScriptureCardAsync(
+        Guid topicId,
+        Guid cardId,
+        SaveScriptureCardRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result> DeleteScriptureCardAsync(
+        Guid topicId,
+        Guid cardId,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<CareVideoAdminDto>>> ListVideosAsync(
+        CareGuideCategory? category = null,
+        bool? isActive = null,
+        string? search = null,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<ResolvedCareVideoUrlDto>> ResolveVideoUrlAsync(
+        string url,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<CareVideoAdminDto>> CreateVideoAsync(
+        SaveCareVideoRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<CareVideoAdminDto>> UpdateVideoAsync(
+        Guid videoId,
+        SaveCareVideoRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<CareVideoAdminDto>> UploadVideoThumbnailAsync(
+        Guid videoId,
+        Stream fileStream,
+        string fileName,
+        CancellationToken cancellationToken = default);
+
+    Task<Result> DeleteVideoAsync(
+        Guid videoId,
+        CancellationToken cancellationToken = default);
 }

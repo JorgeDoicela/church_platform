@@ -138,6 +138,24 @@ public sealed class DevelopmentCorpusSeeder(
             KeyQuote: "Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.",
             NotesMarkdown: "",
             TagsJson: "[\"gratitud\",\"principe-de-paz\",\"fin-de-ano\",\"1-tesalonicenses\"]",
+            IsFeatured: false),
+
+        new(
+            Slug: "ultimo-culto-de-oracion-de-accion-de-gracias",
+            Title: "Último Culto de Oración de Acción de Gracias",
+            PreachedOn: new DateOnly(2026, 12, 30),
+            ServiceHourQuito: 19,
+            ScriptureReference: "1 Tesalonicenses 5:17",
+            BibleBook: "1 Tesalonicenses",
+            SpeakerName: "Pastor Adrián Muñoz",
+            SpeakerRole: "Pastor",
+            ThumbnailUrl: "https://i.ytimg.com/vi/QQSvEQ6SunE/maxresdefault.jpg",
+            YouTubeUrl: "https://www.youtube.com/watch?v=QQSvEQ6SunE",
+            FacebookUrl: null,
+            Summary: "Culto especial de oración y acción de gracias cerrando el año en comunión con la iglesia.",
+            KeyQuote: "Orad sin cesar.",
+            NotesMarkdown: "",
+            TagsJson: "[\"oracion\",\"accion-de-gracias\",\"fin-de-ano\",\"1-tesalonicenses\"]",
             IsFeatured: true)
     ];
 

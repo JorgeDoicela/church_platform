@@ -10,7 +10,14 @@ import {
   CareRequestStatus,
   CareRequestType,
   CareRequestUrgency,
+  CareVideoAdmin,
+  ResolvedCareVideoUrl,
   SaveCareGuidePayload,
+  SaveCareVideoPayload,
+  SaveScriptureCardPayload,
+  SaveScriptureTopicPayload,
+  ScriptureCardAdmin,
+  ScriptureTopicAdmin,
   UpdateCareRequestTrackingPayload
 } from '../models/pastoral-admin.models';
 
@@ -94,5 +101,82 @@ export class PastoralAdminApiService {
 
   deleteRequest(ministryId: string, requestId: string): Observable<void> {
     return this.http.delete<void>(`${this.base(ministryId)}/requests/${requestId}`);
+  }
+
+  listScriptureTopics(ministryId: string): Observable<ScriptureTopicAdmin[]> {
+    return this.http.get<ScriptureTopicAdmin[]>(`${this.base(ministryId)}/scripture-topics`);
+  }
+
+  createScriptureTopic(ministryId: string, payload: SaveScriptureTopicPayload): Observable<ScriptureTopicAdmin> {
+    return this.http.post<ScriptureTopicAdmin>(`${this.base(ministryId)}/scripture-topics`, payload);
+  }
+
+  updateScriptureTopic(
+    ministryId: string,
+    topicId: string,
+    payload: SaveScriptureTopicPayload
+  ): Observable<ScriptureTopicAdmin> {
+    return this.http.put<ScriptureTopicAdmin>(`${this.base(ministryId)}/scripture-topics/${topicId}`, payload);
+  }
+
+  deleteScriptureTopic(ministryId: string, topicId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base(ministryId)}/scripture-topics/${topicId}`);
+  }
+
+  createScriptureCard(
+    ministryId: string,
+    topicId: string,
+    payload: SaveScriptureCardPayload
+  ): Observable<ScriptureCardAdmin> {
+    return this.http.post<ScriptureCardAdmin>(
+      `${this.base(ministryId)}/scripture-topics/${topicId}/cards`,
+      payload
+    );
+  }
+
+  updateScriptureCard(
+    ministryId: string,
+    topicId: string,
+    cardId: string,
+    payload: SaveScriptureCardPayload
+  ): Observable<ScriptureCardAdmin> {
+    return this.http.put<ScriptureCardAdmin>(
+      `${this.base(ministryId)}/scripture-topics/${topicId}/cards/${cardId}`,
+      payload
+    );
+  }
+
+  deleteScriptureCard(ministryId: string, topicId: string, cardId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base(ministryId)}/scripture-topics/${topicId}/cards/${cardId}`);
+  }
+
+  listVideos(ministryId: string, search?: string): Observable<CareVideoAdmin[]> {
+    let params = new HttpParams();
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+    return this.http.get<CareVideoAdmin[]>(`${this.base(ministryId)}/videos`, { params });
+  }
+
+  resolveVideoUrl(ministryId: string, url: string): Observable<ResolvedCareVideoUrl> {
+    return this.http.post<ResolvedCareVideoUrl>(`${this.base(ministryId)}/videos/resolve-url`, { url });
+  }
+
+  createVideo(ministryId: string, payload: SaveCareVideoPayload): Observable<CareVideoAdmin> {
+    return this.http.post<CareVideoAdmin>(`${this.base(ministryId)}/videos`, payload);
+  }
+
+  updateVideo(ministryId: string, videoId: string, payload: SaveCareVideoPayload): Observable<CareVideoAdmin> {
+    return this.http.put<CareVideoAdmin>(`${this.base(ministryId)}/videos/${videoId}`, payload);
+  }
+
+  uploadVideoThumbnail(ministryId: string, videoId: string, file: File): Observable<CareVideoAdmin> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<CareVideoAdmin>(`${this.base(ministryId)}/videos/${videoId}/thumbnail`, formData);
+  }
+
+  deleteVideo(ministryId: string, videoId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base(ministryId)}/videos/${videoId}`);
   }
 }

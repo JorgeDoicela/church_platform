@@ -4,6 +4,7 @@ using ChurchPlatform.Infrastructure.Assistant;
 using ChurchPlatform.Infrastructure.Auth;
 using ChurchPlatform.Infrastructure.Broadcasting;
 using ChurchPlatform.Infrastructure.Email;
+using ChurchPlatform.Infrastructure.Pastoral;
 using ChurchPlatform.Infrastructure.Persistence;
 using ChurchPlatform.Infrastructure.Persistence.Repositories;
 using ChurchPlatform.Infrastructure.Security;
@@ -63,6 +64,9 @@ public static class DependencyInjection
         services.AddScoped<IChurchMinistryRepository, ChurchMinistryRepository>();
         services.AddScoped<ICareGuideRepository, CareGuideRepository>();
         services.AddScoped<ICareRequestRepository, CareRequestRepository>();
+        services.AddScoped<IScriptureTopicRepository, ScriptureTopicRepository>();
+        services.AddScoped<ICareVideoRepository, CareVideoRepository>();
+        services.AddScoped<ICareVideoMetadataProvider, CareVideoMetadataProvider>();
         services.AddScoped<IDonationChannelRepository, DonationChannelRepository>();
         services.AddScoped<IDonationFundRepository, DonationFundRepository>();
         services.AddScoped<IDonationFaqRepository, DonationFaqRepository>();

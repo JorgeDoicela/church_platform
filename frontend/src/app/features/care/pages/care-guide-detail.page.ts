@@ -8,10 +8,13 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { formatAppTitle } from '../../../core/routing/app-title.strategy';
 import { ThemeService } from '../../../core/services/theme.service';
 import { PublicBroadcastActiveService } from '../../../shared/broadcasts/public-broadcast-active.service';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { MarkdownContentComponent } from '../../../shared/components/markdown-content/markdown-content.component';
@@ -26,6 +29,7 @@ import {
   buildPublicNavbarItems,
   toNavbarUser
 } from '../../../shared/components/top-navbar';
+import { CareVideosSectionComponent } from '../components/care-videos-section.component';
 import { CrisisSupportNoticeComponent } from '../components/crisis-support-notice.component';
 import {
   CARE_CATEGORY_LABELS,
@@ -41,9 +45,11 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     RouterLink,
     TopNavbarComponent,
     PublicFooterComponent,
+    BreadcrumbComponent,
     LoaderComponent,
     ErrorBannerComponent,
     MarkdownContentComponent,
+    CareVideosSectionComponent,
     CrisisSupportNoticeComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,10 +74,8 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 
     <main class="guide-detail-main">
       <section class="public-section public-section-white guide-primary">
-        <div class="public-container guide-reading-shell stack-lg">
-          <nav class="guide-breadcrumb" aria-label="Ruta de navegación">
-            <a routerLink="/ayuda" class="back-link">← Volver a Ayuda y Esperanza</a>
-          </nav>
+        <div class="public-container guide-shell stack-lg">
+          <app-breadcrumb [items]="breadcrumbItems()" />
 
           @if (loading()) {
             <app-loader mode="block" size="md" label="Cargando guía pastoral..." />
@@ -96,47 +100,59 @@ import { PublicCareApiService } from '../services/public-care-api.service';
                 <app-crisis-support-notice [showTopDivider]="false" />
               }
 
-              <div class="guide-reading-body">
-                <app-markdown-content [content]="g.contentMarkdown" />
+              <div class="guide-columns" [class.has-aside]="g.anchorScriptures.length > 0">
+                <div class="guide-main-col stack-lg">
+                  <div class="guide-reading-body">
+                    <app-markdown-content [content]="g.contentMarkdown" />
+                  </div>
+
+                  @if (g.relatedVideos.length > 0) {
+                    <section class="related-sermons" aria-labelledby="related-videos-heading">
+                      <span class="public-eyebrow">DEVOCIONALES EN VIDEO</span>
+                      <h2 id="related-videos-heading" class="section-subtitle">Videos relacionados con este tema</h2>
+                      <app-care-videos-section [videos]="g.relatedVideos" [showHeader]="false" />
+                    </section>
+                  }
+
+                  @if (g.relatedSermons.length > 0) {
+                    <section class="related-sermons" aria-labelledby="sermons-heading">
+                      <span class="public-eyebrow">PARA PROFUNDIZAR</span>
+                      <h2 id="sermons-heading" class="section-subtitle">Predicaciones recomendadas</h2>
+                      <div class="related-sermons-list">
+                        @for (sermon of g.relatedSermons; track sermon.id) {
+                          <a class="related-sermon-row" [routerLink]="['/sermones', sermon.slug]">
+                            <div class="related-sermon-copy">
+                              <strong class="related-sermon-title">{{ sermon.title }}</strong>
+                              <span class="related-sermon-meta">
+                                {{ sermon.speakerName }}
+                                @if (sermon.scriptureReference) {
+                                  · {{ sermon.scriptureReference }}
+                                }
+                              </span>
+                            </div>
+                            <span class="related-link">Escuchar →</span>
+                          </a>
+                        }
+                      </div>
+                    </section>
+                  }
+                </div>
+
+                @if (g.anchorScriptures.length > 0) {
+                  <aside class="guide-aside" aria-labelledby="scriptures-heading">
+                    <span class="public-eyebrow">ESCRITURAS PARA RECORDAR</span>
+                    <h2 id="scriptures-heading" class="aside-heading">Promesas de la Palabra</h2>
+                    <div class="scriptures-list">
+                      @for (verse of g.anchorScriptures; track verse.reference) {
+                        <blockquote class="scripture-row">
+                          <p class="scripture-text">“{{ verse.text }}”</p>
+                          <footer class="scripture-ref">{{ verse.reference }} · RVR1960</footer>
+                        </blockquote>
+                      }
+                    </div>
+                  </aside>
+                }
               </div>
-
-              @if (g.anchorScriptures.length > 0) {
-                <section class="scriptures-section" aria-labelledby="scriptures-heading">
-                  <span class="public-eyebrow">ESCRITURAS PARA RECORDAR</span>
-                  <h2 id="scriptures-heading" class="section-subtitle">Promesas de la Palabra para hoy</h2>
-                  <div class="scriptures-list">
-                    @for (verse of g.anchorScriptures; track verse.reference) {
-                      <blockquote class="scripture-row">
-                        <p class="scripture-text">“{{ verse.text }}”</p>
-                        <footer class="scripture-ref">{{ verse.reference }} · RVR1960</footer>
-                      </blockquote>
-                    }
-                  </div>
-                </section>
-              }
-
-              @if (g.relatedSermons.length > 0) {
-                <section class="related-sermons" aria-labelledby="sermons-heading">
-                  <span class="public-eyebrow">PARA PROFUNDIZAR</span>
-                  <h2 id="sermons-heading" class="section-subtitle">Predicaciones recomendadas</h2>
-                  <div class="related-sermons-list">
-                    @for (sermon of g.relatedSermons; track sermon.id) {
-                      <a class="related-sermon-row" [routerLink]="['/sermones', sermon.slug]">
-                        <div class="related-sermon-copy">
-                          <strong class="related-sermon-title">{{ sermon.title }}</strong>
-                          <span class="related-sermon-meta">
-                            {{ sermon.speakerName }}
-                            @if (sermon.scriptureReference) {
-                              · {{ sermon.scriptureReference }}
-                            }
-                          </span>
-                        </div>
-                        <span class="related-link">Escuchar →</span>
-                      </a>
-                    }
-                  </div>
-                </section>
-              }
             </article>
           }
         </div>
@@ -199,21 +215,8 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       padding-top: clamp(2.25rem, 4.2vw, 3.5rem);
     }
 
-    .guide-reading-shell {
-      max-width: 780px;
-    }
-
-    .back-link {
-      font-family: var(--font-heading);
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: color var(--transition-fast);
-    }
-
-    .back-link:hover {
-      color: var(--text-heading);
+    .guide-shell {
+      max-width: 1200px;
     }
 
     .guide-header {
@@ -227,7 +230,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     .guide-detail-title {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      font-size: clamp(1.95rem, 3.4vw, 2.95rem);
       font-weight: 700;
       line-height: var(--leading-display);
       letter-spacing: -0.03em;
@@ -237,18 +240,49 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 
     .guide-detail-subtitle {
       margin: 0;
+      max-width: 68ch;
       font-size: clamp(1rem, 1.2vw, 1.12rem);
       line-height: 1.65;
       color: var(--text-secondary);
     }
 
+    .guide-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .guide-columns.has-aside {
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.8fr);
+    }
+
     .guide-reading-body {
-      max-width: 68ch;
-      font-size: 1.02rem;
+      max-width: 72ch;
+      font-size: 1.03rem;
       line-height: 1.78;
     }
 
-    .scriptures-section,
+    .guide-aside {
+      position: sticky;
+      top: 96px;
+      padding: var(--space-5) var(--space-6);
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .aside-heading {
+      margin: 0 0 var(--space-2);
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
     .related-sermons {
       padding-top: var(--space-6);
       border-top: 1px solid var(--border-subtle);
@@ -278,14 +312,25 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 
     .scripture-row:last-child {
       border-bottom: 0;
+      padding-bottom: 0;
     }
 
     .scripture-text {
       margin: 0 0 var(--space-2);
-      font-size: 1.04rem;
+      font-size: 0.96rem;
       font-style: italic;
-      line-height: 1.72;
+      line-height: 1.68;
       color: var(--text-heading);
+    }
+
+    @media (max-width: 960px) {
+      .guide-columns.has-aside {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-aside {
+        position: static;
+      }
     }
 
     .scripture-ref {
@@ -376,6 +421,7 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 export class CareGuideDetailPageComponent implements OnInit {
   private readonly api = inject(PublicCareApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly title = inject(Title);
   private readonly authService = inject(AuthService);
   private readonly broadcastActiveService = inject(PublicBroadcastActiveService);
   private readonly destroyRef = inject(DestroyRef);
@@ -395,6 +441,19 @@ export class CareGuideDetailPageComponent implements OnInit {
   protected readonly navbarUser = computed(() =>
     this.authService.isAuthenticated() ? toNavbarUser(this.authService.user()) : null
   );
+
+  protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {
+    const current = this.guide();
+    if (!current) {
+      return [{ label: 'Ayuda', route: '/ayuda' }];
+    }
+
+    return [
+      { label: 'Ayuda', route: '/ayuda' },
+      { label: CARE_CATEGORY_LABELS[current.category] ?? current.category, route: '/ayuda' },
+      { label: current.title }
+    ];
+  });
 
   ngOnInit(): void {
     this.broadcastActiveService
@@ -421,6 +480,7 @@ export class CareGuideDetailPageComponent implements OnInit {
         .subscribe({
           next: (detail) => {
             this.guide.set(detail);
+            this.title.setTitle(formatAppTitle(detail.title));
             this.loading.set(false);
           },
           error: () => {

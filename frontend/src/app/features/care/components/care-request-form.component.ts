@@ -240,6 +240,7 @@ export class CareRequestFormComponent implements AfterViewInit {
   protected readonly submittedMessage = signal<string | null>(null);
 
   private widgetId: string | null = null;
+  private renderedTheme: 'light' | 'dark' | null = null;
 
   constructor() {
     effect(() => {
@@ -247,15 +248,17 @@ export class CareRequestFormComponent implements AfterViewInit {
     });
 
     effect(() => {
+      const currentTheme = this.theme();
       if (this.requiresTurnstile() && this.turnstileSiteKey() && !this.submittedMessage()) {
+        if (this.widgetId && this.renderedTheme && this.renderedTheme !== currentTheme) {
+          this.removeTurnstileWidget();
+        }
         queueMicrotask(() => this.ensureTurnstileRendered());
       }
     });
 
     this.destroyRef.onDestroy(() => {
-      if (isPlatformBrowser(this.platformId) && this.widgetId && window.turnstile) {
-        window.turnstile.remove(this.widgetId);
-      }
+      this.removeTurnstileWidget();
     });
   }
 
@@ -353,10 +356,12 @@ export class CareRequestFormComponent implements AfterViewInit {
       if (!window.turnstile || this.widgetId) {
         return;
       }
+      const activeTheme = this.theme();
+      this.renderedTheme = activeTheme;
       this.widgetId = window.turnstile.render(container, {
         sitekey: siteKey,
         action: 'pastoral_care_request',
-        theme: this.theme(),
+        theme: activeTheme,
         language: 'es',
         callback: (token: string) => this.turnstileToken.set(token),
         'expired-callback': () => this.turnstileToken.set(null),
@@ -389,5 +394,14 @@ export class CareRequestFormComponent implements AfterViewInit {
       window.turnstile.reset(this.widgetId);
       this.turnstileToken.set(null);
     }
+  }
+
+  private removeTurnstileWidget(): void {
+    if (isPlatformBrowser(this.platformId) && this.widgetId && window.turnstile) {
+      window.turnstile.remove(this.widgetId);
+    }
+    this.widgetId = null;
+    this.renderedTheme = null;
+    this.turnstileToken.set(null);
   }
 }

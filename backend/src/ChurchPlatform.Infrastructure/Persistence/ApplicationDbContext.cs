@@ -49,6 +49,9 @@ public sealed class ApplicationDbContext(
 
     public DbSet<CareGuide> CareGuides => Set<CareGuide>();
     public DbSet<CareRequest> CareRequests => Set<CareRequest>();
+    public DbSet<ScriptureTopic> ScriptureTopics => Set<ScriptureTopic>();
+    public DbSet<ScriptureCard> ScriptureCards => Set<ScriptureCard>();
+    public DbSet<CareVideo> CareVideos => Set<CareVideo>();
 
     public DbSet<DonationChannel> DonationChannels => Set<DonationChannel>();
     public DbSet<DonationFund> DonationFunds => Set<DonationFund>();

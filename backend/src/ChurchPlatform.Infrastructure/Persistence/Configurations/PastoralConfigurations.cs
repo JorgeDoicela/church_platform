@@ -55,3 +55,79 @@ public sealed class CareRequestConfiguration : IEntityTypeConfiguration<CareRequ
         builder.HasIndex(x => new { x.MinistryId, x.RequestType, x.CreatedAtUtc });
     }
 }
+
+public sealed class ScriptureTopicConfiguration : IEntityTypeConfiguration<ScriptureTopic>
+{
+    public void Configure(EntityTypeBuilder<ScriptureTopic> builder)
+    {
+        builder.ToTable("scripture_topics", "pastoral");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.MinistryId).IsRequired();
+        builder.Property(x => x.Slug).HasMaxLength(ScriptureTopic.MaxSlugLength).IsRequired();
+        builder.Property(x => x.Label).HasMaxLength(ScriptureTopic.MaxLabelLength).IsRequired();
+        builder.Property(x => x.Intro).HasMaxLength(ScriptureTopic.MaxIntroLength).IsRequired();
+        builder.Property(x => x.RelatedGuideSlug).HasMaxLength(ScriptureTopic.MaxRelatedGuideSlugLength);
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.Property(x => x.DisplayOrder).IsRequired();
+
+        builder.HasMany(x => x.Cards)
+            .WithOne(x => x.Topic)
+            .HasForeignKey(x => x.TopicId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => x.Slug).IsUnique();
+        builder.HasIndex(x => new { x.IsActive, x.DisplayOrder });
+    }
+}
+
+public sealed class ScriptureCardConfiguration : IEntityTypeConfiguration<ScriptureCard>
+{
+    public void Configure(EntityTypeBuilder<ScriptureCard> builder)
+    {
+        builder.ToTable("scripture_cards", "pastoral");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.TopicId).IsRequired();
+        builder.Property(x => x.Reference).HasMaxLength(ScriptureCard.MaxReferenceLength).IsRequired();
+        builder.Property(x => x.VerseText).HasMaxLength(ScriptureCard.MaxVerseTextLength).IsRequired();
+        builder.Property(x => x.Reflection).HasMaxLength(ScriptureCard.MaxReflectionLength).IsRequired();
+        builder.Property(x => x.Prayer).HasMaxLength(ScriptureCard.MaxPrayerLength).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.Property(x => x.DisplayOrder).IsRequired();
+
+        builder.HasIndex(x => new { x.TopicId, x.IsActive, x.DisplayOrder });
+    }
+}
+
+public sealed class CareVideoConfiguration : IEntityTypeConfiguration<CareVideo>
+{
+    public void Configure(EntityTypeBuilder<CareVideo> builder)
+    {
+        builder.ToTable("care_videos", "pastoral");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.MinistryId).IsRequired();
+        builder.Property(x => x.Title).HasMaxLength(CareVideo.MaxTitleLength).IsRequired();
+        builder.Property(x => x.Description).HasMaxLength(CareVideo.MaxDescriptionLength);
+        builder.Property(x => x.Category).HasConversion<string>().HasMaxLength(40).IsRequired();
+        builder.Property(x => x.RelatedGuideSlug).HasMaxLength(CareVideo.MaxRelatedGuideSlugLength);
+        builder.Property(x => x.Platform).HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.OriginalUrl).HasMaxLength(CareVideo.MaxUrlLength).IsRequired();
+        builder.Property(x => x.NormalizedUrl).HasMaxLength(CareVideo.MaxUrlLength).IsRequired();
+        builder.Property(x => x.EmbedUrl).HasMaxLength(CareVideo.MaxUrlLength);
+        builder.Property(x => x.ExternalVideoId).HasMaxLength(160);
+        builder.Property(x => x.SupportsEmbed).IsRequired();
+        builder.Property(x => x.IsVertical).IsRequired();
+        builder.Property(x => x.ThumbnailUrl).HasMaxLength(CareVideo.MaxUrlLength);
+        builder.Property(x => x.SpeakerName).HasMaxLength(CareVideo.MaxSpeakerLength);
+        builder.Property(x => x.DurationLabel).HasMaxLength(CareVideo.MaxDurationLength);
+        builder.Property(x => x.IsFeatured).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.Property(x => x.DisplayOrder).IsRequired();
+
+        builder.HasIndex(x => new { x.IsActive, x.IsFeatured, x.DisplayOrder });
+        builder.HasIndex(x => new { x.Category, x.IsActive });
+        builder.HasIndex(x => x.RelatedGuideSlug);
+    }
+}
