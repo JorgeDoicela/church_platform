@@ -67,10 +67,10 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     </app-top-navbar>
 
     <main class="guide-detail-main">
-      <section class="public-section public-section-white">
-        <div class="public-container guide-detail-container stack-lg">
+      <section class="public-section public-section-white guide-primary">
+        <div class="public-container guide-reading-shell stack-lg">
           <nav class="guide-breadcrumb" aria-label="Ruta de navegación">
-            <a routerLink="/ayuda" class="back-link font-heading">← Volver a Ayuda y Cuidado Pastoral</a>
+            <a routerLink="/ayuda" class="back-link">← Volver a Ayuda y Cuidado Pastoral</a>
           </nav>
 
           @if (loading()) {
@@ -85,8 +85,8 @@ import { PublicCareApiService } from '../services/public-care-api.service';
           } @else if (guide(); as g) {
             <article class="stack-lg">
               <header class="guide-header">
-                <p class="public-eyebrow">{{ categoryLabel(g.category) }}</p>
-                <h1 class="guide-detail-title font-heading">{{ g.title }}</h1>
+                <span class="public-eyebrow">{{ categoryLabel(g.category) }}</span>
+                <h1 class="guide-detail-title">{{ g.title }}</h1>
                 @if (g.subtitle) {
                   <p class="guide-detail-subtitle">{{ g.subtitle }}</p>
                 }
@@ -102,131 +102,167 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 
               @if (g.anchorScriptures.length > 0) {
                 <section class="scriptures-section" aria-labelledby="scriptures-heading">
-                  <h2 id="scriptures-heading" class="section-subtitle font-heading">Promesas de la Palabra para hoy</h2>
+                  <span class="public-eyebrow">ESCRITURAS PARA RECORDAR</span>
+                  <h2 id="scriptures-heading" class="section-subtitle">Promesas de la Palabra para hoy</h2>
                   <div class="scriptures-list">
                     @for (verse of g.anchorScriptures; track verse.reference) {
                       <blockquote class="scripture-row">
-                        <p class="scripture-text">«{{ verse.text }}»</p>
-                        <footer class="scripture-ref font-heading">{{ verse.reference }} (RVR1960)</footer>
+                        <p class="scripture-text">“{{ verse.text }}”</p>
+                        <footer class="scripture-ref">{{ verse.reference }} · RVR1960</footer>
                       </blockquote>
                     }
                   </div>
                 </section>
               }
 
-              @if (g.guidedPrayer) {
-                <section class="prayer-section card" aria-labelledby="prayer-heading">
-                  <p class="eyebrow">Una oración para hoy</p>
-                  <h2 id="prayer-heading" class="section-subtitle font-heading">Si te cuesta encontrar palabras, puedes orar así</h2>
-                  <p class="prayer-text">{{ g.guidedPrayer }}</p>
-                </section>
-              }
-
               @if (g.relatedSermons.length > 0) {
                 <section class="related-sermons" aria-labelledby="sermons-heading">
-                  <h2 id="sermons-heading" class="section-subtitle font-heading">Predicaciones recomendadas</h2>
+                  <span class="public-eyebrow">PARA PROFUNDIZAR</span>
+                  <h2 id="sermons-heading" class="section-subtitle">Predicaciones recomendadas</h2>
                   <div class="related-sermons-list">
                     @for (sermon of g.relatedSermons; track sermon.id) {
                       <a class="related-sermon-row" [routerLink]="['/sermones', sermon.slug]">
-                        <div>
-                          <strong class="font-heading">{{ sermon.title }}</strong>
-                          <span class="text-muted">
+                        <div class="related-sermon-copy">
+                          <strong class="related-sermon-title">{{ sermon.title }}</strong>
+                          <span class="related-sermon-meta">
                             {{ sermon.speakerName }}
                             @if (sermon.scriptureReference) {
                               · {{ sermon.scriptureReference }}
                             }
                           </span>
                         </div>
-                        <span class="font-heading related-link">Escuchar →</span>
+                        <span class="related-link">Escuchar →</span>
                       </a>
                     }
                   </div>
                 </section>
               }
-
-              <section class="guide-cta-band" aria-labelledby="cta-heading">
-                <div class="stack-sm">
-                  <p class="eyebrow cta-eyebrow">No camines solo</p>
-                  <h2 id="cta-heading" class="font-heading cta-title">¿Deseas que oremos por ti o conversar con un pastor?</h2>
-                  <p class="cta-desc">
-                    Puedes escribirnos con total confidencialidad. Nuestro equipo pastoral leerá tu solicitud con cuidado y respeto.
-                  </p>
-                </div>
-                <div class="cta-actions">
-                  <a
-                    class="btn btn-gold"
-                    routerLink="/ayuda"
-                    fragment="acompanamiento"
-                    [queryParams]="{
-                      tipo: g.category === 'Salvation' ? 'SalvationDecision' : (g.isCrisisTopic ? 'UrgentSupport' : 'PastoralCounseling'),
-                      tema: g.slug
-                    }">
-                    {{ g.category === 'Salvation' ? 'Compartir mi decisión de fe' : 'Solicitar acompañamiento confidencial' }}
-                  </a>
-                  <a class="btn btn-outline-light" routerLink="/visitanos">
-                    Visítanos este domingo
-                  </a>
-                </div>
-              </section>
             </article>
           }
         </div>
       </section>
+
+      @if (!loading() && !error() && guide(); as g) {
+        @if (g.guidedPrayer) {
+          <section class="public-section public-section-tinted" aria-labelledby="prayer-heading">
+            <div class="public-container prayer-shell">
+              <span class="public-eyebrow">UNA ORACIÓN PARA HOY</span>
+              <h2 id="prayer-heading" class="public-heading">Si te cuesta encontrar palabras, puedes orar así</h2>
+              <p class="prayer-text">“{{ g.guidedPrayer }}”</p>
+            </div>
+          </section>
+        }
+
+        <section class="public-section public-section-white" aria-labelledby="cta-heading">
+          <div class="public-container cta-shell">
+            <span class="public-eyebrow">NO CAMINES SOLO</span>
+            <h2 id="cta-heading" class="public-heading">¿Deseas que oremos por ti o conversar con un pastor?</h2>
+            <p class="public-subtitle">
+              Puedes escribirnos con total confidencialidad. Nuestro equipo pastoral leerá tu solicitud con cuidado y respeto.
+            </p>
+            <div class="cta-actions">
+              <a
+                class="btn btn-primary"
+                routerLink="/ayuda"
+                fragment="acompanamiento"
+                [queryParams]="{
+                  tipo: g.category === 'Salvation' ? 'SalvationDecision' : (g.isCrisisTopic ? 'UrgentSupport' : 'PastoralCounseling'),
+                  tema: g.slug
+                }">
+                {{ g.category === 'Salvation' ? 'Compartir mi decisión de fe' : 'Solicitar acompañamiento confidencial' }}
+              </a>
+              <a class="btn btn-secondary" routerLink="/visitanos">
+                Visítanos este domingo
+              </a>
+            </div>
+          </div>
+        </section>
+      }
     </main>
 
-    <app-public-footer />
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
-    .guide-detail-main {
-      padding-top: var(--public-navbar-height, 64px);
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
-    .guide-detail-container {
-      max-width: 820px;
+    .guide-detail-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-primary {
+      padding-top: clamp(2.25rem, 4.2vw, 3.5rem);
+    }
+
+    .guide-reading-shell {
+      max-width: 780px;
     }
 
     .back-link {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--accent-primary);
+      font-family: var(--font-heading);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
       text-decoration: none;
+      transition: color var(--transition-fast);
     }
 
     .back-link:hover {
-      text-decoration: underline;
+      color: var(--text-heading);
     }
 
     .guide-header {
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+      padding-bottom: var(--space-5);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .guide-detail-title {
       margin: 0;
-      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.03em;
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
     .guide-detail-subtitle {
       margin: 0;
-      font-size: 1.1rem;
-      line-height: 1.6;
+      font-size: clamp(1rem, 1.2vw, 1.12rem);
+      line-height: 1.65;
       color: var(--text-secondary);
     }
 
     .guide-reading-body {
       max-width: 68ch;
       font-size: 1.02rem;
-      line-height: 1.75;
+      line-height: 1.78;
+    }
+
+    .scriptures-section,
+    .related-sermons {
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
     }
 
     .section-subtitle {
-      margin: 0 0 var(--space-4);
-      font-size: 1.35rem;
-      color: var(--text-primary);
+      margin: 0 0 var(--space-3);
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     .scriptures-list {
@@ -246,30 +282,23 @@ import { PublicCareApiService } from '../services/public-care-api.service';
 
     .scripture-text {
       margin: 0 0 var(--space-2);
-      font-size: 1.05rem;
-      line-height: 1.7;
-      color: var(--text-primary);
+      font-size: 1.04rem;
+      font-style: italic;
+      line-height: 1.72;
+      color: var(--text-heading);
     }
 
     .scripture-ref {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .prayer-section {
-      padding: var(--space-6);
-    }
-
-    .prayer-text {
-      margin: 0;
-      font-size: 1.02rem;
-      line-height: 1.75;
-      color: var(--text-secondary);
-      font-style: italic;
+      font-family: var(--font-heading);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
     }
 
     .related-sermons-list {
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
     }
@@ -282,53 +311,65 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       padding: var(--space-4) 0;
       border-bottom: 1px solid var(--border-subtle);
       text-decoration: none;
-      color: var(--text-primary);
+      color: var(--text-heading);
     }
 
-    .related-sermon-row div {
+    .related-sermon-copy {
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
     }
 
-    .related-link {
+    .related-sermon-title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .related-sermon-meta {
       font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--accent-primary);
+      color: var(--text-secondary);
+    }
+
+    .related-link {
+      font-family: var(--font-heading);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-heading);
       white-space: nowrap;
     }
 
-    .guide-cta-band {
-      background-color: var(--surface-sidebar);
-      color: var(--brand-white);
-      border-radius: var(--radius-xl);
-      padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    .related-sermon-row:hover .related-link {
+      color: var(--accent-link);
+    }
+
+    .prayer-shell,
+    .cta-shell {
+      max-width: 760px;
+      margin-inline: auto;
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      align-items: center;
+      gap: var(--space-4);
     }
 
-    .cta-eyebrow {
-      color: var(--brand-sky);
+    .prayer-text {
       margin: 0;
-    }
-
-    .cta-title {
-      margin: 0;
-      font-size: 1.45rem;
-      color: var(--brand-white);
-    }
-
-    .cta-desc {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.8);
-      line-height: 1.65;
+      font-size: clamp(1.02rem, 1.25vw, 1.16rem);
+      font-style: italic;
+      line-height: 1.78;
+      color: var(--text-secondary);
+      max-width: 62ch;
+      text-wrap: balance;
     }
 
     .cta-actions {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-3);
+      padding-top: var(--space-2);
     }
   `]
 })
@@ -351,14 +392,16 @@ export class CareGuideDetailPageComponent implements OnInit {
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
   protected readonly navActions = computed(() => buildPublicNavbarActions(this.authService.isAuthenticated()));
   protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
-  protected readonly navbarUser = computed(() => toNavbarUser(this.authService.user()));
+  protected readonly navbarUser = computed(() =>
+    this.authService.isAuthenticated() ? toNavbarUser(this.authService.user()) : null
+  );
 
   ngOnInit(): void {
     this.broadcastActiveService
       .getActive()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (active) => this.hasLiveNow.set(Boolean(active)),
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
         error: () => this.hasLiveNow.set(false)
       });
 
@@ -390,7 +433,7 @@ export class CareGuideDetailPageComponent implements OnInit {
   }
 
   protected categoryLabel(category: CareGuideCategory): string {
-    return CARE_CATEGORY_LABELS[category] ?? category;
+    return (CARE_CATEGORY_LABELS[category] ?? category).toUpperCase();
   }
 
   protected onUserMenuSelected(item: NavbarUserMenuItem): void {

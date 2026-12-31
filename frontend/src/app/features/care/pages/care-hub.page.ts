@@ -73,17 +73,25 @@ import { PublicCareApiService } from '../services/public-care-api.service';
     </app-top-navbar>
 
     <main class="care-main">
-      <section class="public-section public-section-white care-hero-section" aria-labelledby="care-hero-heading">
+      <section class="care-editorial-stage care-anchor" aria-labelledby="care-hero-heading">
         <div class="public-container stack-lg">
-          <header class="care-hero">
-            <p class="public-eyebrow">Cuidado Pastoral y Ayuda</p>
-            <h1 id="care-hero-heading" class="care-hero-title font-heading">
-              No tienes que caminar solo en medio de la prueba
-            </h1>
-            <p class="care-hero-subtitle">
-              Ya sea que estés buscando cómo conocer a Cristo, atravesando depresión, ansiedad, duelo o un momento difícil, aquí encontrarás orientación bíblica clara y acompañamiento pastoral confidencial.
-            </p>
-            <div class="care-hero-actions">
+          <div class="hero-stack">
+            <header class="hero-header">
+              <p class="hero-kicker font-heading">CUIDADO PASTORAL · IBSS</p>
+              <h1 id="care-hero-heading" class="hero-title">
+                <span>Ayuda y </span>
+                <span class="hero-title-accent">Esperanza</span>
+              </h1>
+            </header>
+
+            <blockquote class="hero-verse">
+              <p class="verse-text">
+                “Cercano está Jehová a los quebrantados de corazón; y salva a los contritos de espíritu.”
+              </p>
+              <footer class="verse-ref">Salmo 34:18</footer>
+            </blockquote>
+
+            <div class="hero-actions">
               <button type="button" class="btn btn-primary" (click)="scrollToForm('PrayerRequest')">
                 Pedir oración o consejería
               </button>
@@ -93,79 +101,80 @@ import { PublicCareApiService } from '../services/public-care-api.service';
                 </a>
               }
             </div>
-          </header>
+          </div>
 
           @if (loading()) {
             <app-loader mode="block" size="md" label="Cargando guías de ayuda pastoral..." />
           } @else if (error()) {
-            <div class="stack-sm">
+            <div class="feedback-center">
               <app-error-banner [message]="error()" />
-              <div>
-                <button type="button" class="btn btn-secondary btn-sm" (click)="loadOverview()">
-                  Reintentar
-                </button>
-              </div>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="loadOverview()">
+                Reintentar
+              </button>
             </div>
-          } @else {
-            @if (featuredGuide(); as featured) {
-              <article class="featured-gospel" aria-labelledby="featured-guide-title">
-                <div class="featured-gospel-content">
-                  <p class="eyebrow featured-eyebrow">{{ categoryLabel(featured.category) }}</p>
-                  <h2 id="featured-guide-title" class="font-heading featured-title">{{ featured.title }}</h2>
-                  @if (featured.subtitle) {
-                    <p class="featured-subtitle">{{ featured.subtitle }}</p>
-                  }
-                  <p class="featured-summary">{{ featured.summary }}</p>
-                  <div class="featured-actions">
-                    <a class="btn btn-gold" [routerLink]="['/ayuda', featured.slug]">
-                      Leer guía completa
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-outline-light"
-                      (click)="scrollToForm('SalvationDecision', featured.slug)">
-                      Quiero dar un paso de fe
-                    </button>
-                  </div>
+          } @else if (featuredGuide(); as featured) {
+            <article class="gospel-feature" aria-labelledby="featured-guide-title">
+              <div class="gospel-intro">
+                <span class="public-eyebrow">{{ categoryLabel(featured.category) }}</span>
+                <h2 id="featured-guide-title" class="gospel-title">{{ featured.title }}</h2>
+                @if (featured.subtitle) {
+                  <p class="gospel-subtitle">{{ featured.subtitle }}</p>
+                }
+              </div>
+
+              <div class="gospel-body">
+                <p class="gospel-summary">{{ featured.summary }}</p>
+                <div class="gospel-actions">
+                  <a class="btn btn-primary" [routerLink]="['/ayuda', featured.slug]">
+                    Leer guía completa
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    (click)="scrollToForm('SalvationDecision', featured.slug)">
+                    Quiero dar un paso de fe
+                  </button>
                 </div>
-              </article>
-            }
+              </div>
+            </article>
           }
         </div>
       </section>
 
-      <section class="public-section public-section-tinted" aria-labelledby="guides-heading">
+      <section class="public-section public-section-white care-anchor" aria-labelledby="guides-heading">
         <div class="public-container stack-lg">
           <div class="public-section-header">
-            <p class="public-eyebrow">Guías bíblicas para momentos difíciles</p>
-            <h2 id="guides-heading" class="public-heading font-heading">¿Qué estás atravesando hoy?</h2>
+            <span class="public-eyebrow">GUÍAS BÍBLICAS PARA MOMENTOS DIFÍCILES</span>
+            <h2 id="guides-heading" class="public-heading">¿Qué estás atravesando hoy?</h2>
             <p class="public-subtitle">
               Elige un tema para leer consuelo bíblico, versículos clave y una oración guiada.
             </p>
           </div>
 
           @if (availableCategories().length > 1) {
-            <div class="tabs" role="tablist" aria-label="Filtrar guías por tema">
-              <button
-                type="button"
-                role="tab"
-                class="tab"
-                [class.active]="selectedCategory() === 'ALL'"
-                [attr.aria-selected]="selectedCategory() === 'ALL'"
-                (click)="selectedCategory.set('ALL')">
-                Todos los temas
-              </button>
-              @for (cat of availableCategories(); track cat) {
+            <div class="category-tabs-wrap">
+              <div class="tabs" role="tablist" aria-label="Filtrar guías por tema">
                 <button
                   type="button"
                   role="tab"
                   class="tab"
-                  [class.active]="selectedCategory() === cat"
-                  [attr.aria-selected]="selectedCategory() === cat"
-                  (click)="selectedCategory.set(cat)">
-                  {{ categoryLabel(cat) }}
+                  [class.active]="selectedCategory() === 'ALL'"
+                  [attr.aria-selected]="selectedCategory() === 'ALL'"
+                  (click)="selectedCategory.set('ALL')">
+                  Todos los temas
                 </button>
-              }
+                @for (cat of availableCategories(); track cat) {
+                  <button
+                    type="button"
+                    role="tab"
+                    class="tab"
+                    [class.active]="selectedCategory() === cat"
+                    [attr.aria-selected]="selectedCategory() === cat"
+                    (click)="selectedCategory.set(cat)">
+                    {{ categoryLabel(cat) }}
+                  </button>
+                }
+              </div>
             </div>
           }
 
@@ -175,21 +184,17 @@ import { PublicCareApiService } from '../services/public-care-api.service';
                 title="No hay guías disponibles en esta categoría"
                 description="Puedes ver todos los temas o escribirnos directamente en el formulario de acompañamiento." />
             } @else {
-              <div class="guides-grid">
+              <div class="guides-editorial-grid">
                 @for (guide of filteredGuides(); track guide.id) {
-                  <article class="card guide-card">
-                    <div class="guide-card-body">
-                      <p class="eyebrow guide-category">{{ categoryLabel(guide.category) }}</p>
-                      <h3 class="font-heading guide-title">
-                        <a [routerLink]="['/ayuda', guide.slug]">{{ guide.title }}</a>
-                      </h3>
-                      <p class="guide-summary">{{ guide.summary }}</p>
-                    </div>
-                    <div class="guide-card-footer">
-                      <a class="guide-read-link font-heading" [routerLink]="['/ayuda', guide.slug]">
-                        Leer guía →
-                      </a>
-                    </div>
+                  <article class="guide-entry">
+                    <span class="public-eyebrow guide-eyebrow">{{ categoryLabel(guide.category) }}</span>
+                    <h3 class="guide-title">
+                      <a [routerLink]="['/ayuda', guide.slug]">{{ guide.title }}</a>
+                    </h3>
+                    <p class="guide-summary">{{ guide.summary }}</p>
+                    <a class="guide-read-link" [routerLink]="['/ayuda', guide.slug]">
+                      Leer guía →
+                    </a>
                   </article>
                 }
               </div>
@@ -198,17 +203,19 @@ import { PublicCareApiService } from '../services/public-care-api.service';
         </div>
       </section>
 
-      <section id="acompanamiento" class="public-section public-section-white care-form-section" aria-labelledby="care-form-heading">
-        <div class="public-container stack-lg">
+      <section id="acompanamiento" class="public-section public-section-tinted care-anchor" aria-labelledby="care-form-heading">
+        <div class="public-container">
           <div class="care-form-layout">
-            <div class="care-form-aside stack">
-              <div>
-                <p class="public-eyebrow">Acompañamiento pastoral</p>
-                <h2 id="care-form-heading" class="public-heading font-heading">Permítenos orar y caminar contigo</h2>
-                <p class="public-subtitle">
-                  Nuestro equipo pastoral lee cada solicitud con respeto, discreción y confidencialidad. También puedes acercarte personalmente en nuestras reuniones en Quito o escribir a contacto&#64;ibss-ec.com.
-                </p>
-              </div>
+            <div class="care-form-intro">
+              <span class="public-eyebrow">ACOMPAÑAMIENTO PASTORAL</span>
+              <h2 id="care-form-heading" class="public-heading care-form-heading">
+                Permítenos orar y caminar contigo
+              </h2>
+              <p class="care-form-subtitle">
+                Nuestro equipo pastoral lee cada solicitud con respeto, discreción y confidencialidad.
+                También puedes acercarte personalmente en nuestras reuniones en Quito o escribir a
+                <a class="inline-mail" href="mailto:contacto&#64;ibss-ec.com">contacto&#64;ibss-ec.com</a>.
+              </p>
 
               <app-crisis-support-notice />
             </div>
@@ -224,173 +231,313 @@ import { PublicCareApiService } from '../services/public-care-api.service';
       </section>
     </main>
 
-    <app-public-footer />
+    <app-public-footer [theme]="themeService.theme()" />
   `,
   styles: [`
-    .care-main {
-      padding-top: var(--public-navbar-height, 64px);
-    }
-
-    .care-hero {
-      max-width: 780px;
+    :host {
       display: flex;
       flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .care-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .care-anchor {
+      scroll-margin-top: 64px;
+      padding-block: clamp(3rem, 5vw, 4.5rem);
+    }
+
+    .care-editorial-stage {
+      padding: clamp(2.5rem, 5vh, 3.75rem) var(--public-section-x) clamp(3.25rem, 6vw, 4.75rem);
+      background: linear-gradient(180deg, var(--surface-card) 0%, var(--surface-canvas) 42%);
+    }
+
+    .hero-kicker {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-eyebrow);
+    }
+
+    .hero-stack {
+      width: 100%;
+      max-width: 840px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: var(--space-4);
     }
 
-    .care-hero-title {
-      margin: 0;
-      font-size: clamp(2rem, 4vw, 3rem);
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      color: var(--text-primary);
-    }
-
-    .care-hero-subtitle {
-      margin: 0;
-      font-size: clamp(1rem, 1.4vw, 1.125rem);
-      line-height: 1.7;
-      color: var(--text-secondary);
-      max-width: 66ch;
-    }
-
-    .care-hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      padding-top: var(--space-2);
-    }
-
-    .featured-gospel {
-      background-color: var(--surface-sidebar);
-      color: var(--brand-white);
-      border-radius: var(--radius-xl);
-      padding: clamp(1.75rem, 4vw, 3rem);
-      box-shadow: var(--shadow-md);
-    }
-
-    .featured-gospel-content {
-      max-width: 740px;
+    .hero-header {
+      width: 100%;
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      align-items: center;
+      gap: var(--space-2);
     }
 
-    .featured-eyebrow {
-      color: var(--brand-sky);
+    .hero-title {
       margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4vw, 3.35rem);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      letter-spacing: -0.032em;
+      color: var(--text-heading);
+      text-wrap: balance;
     }
 
-    .featured-title {
+    .hero-title-accent {
+      background: var(--accent-gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-verse {
       margin: 0;
-      font-size: clamp(1.5rem, 3vw, 2.2rem);
-      color: var(--brand-white);
-      line-height: 1.2;
+      width: 100%;
+      max-width: 620px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .featured-subtitle {
+    .verse-text {
       margin: 0;
-      font-size: 1.05rem;
-      color: rgba(255, 255, 255, 0.88);
-      line-height: 1.5;
+      font-size: clamp(1rem, 1.15vw, 1.12rem);
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      text-wrap: balance;
     }
 
-    .featured-summary {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.78);
-      line-height: 1.65;
+    .verse-ref {
+      font-family: var(--font-heading);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--accent-gold-text);
     }
 
-    .featured-actions {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-3);
       padding-top: var(--space-2);
     }
 
-    .guides-grid {
+    .feedback-center {
+      max-width: 680px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .gospel-feature {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding-top: clamp(2rem, 3.5vw, 3rem);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    .gospel-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .gospel-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 2.3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+    }
+
+    .gospel-subtitle {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .gospel-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .gospel-summary {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: var(--text-secondary);
+    }
+
+    .gospel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .category-tabs-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .guides-editorial-grid {
+      width: 100%;
+      max-width: 1220px;
+      margin-inline: auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-5);
+      gap: clamp(2rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3.25rem);
     }
 
-    .guide-card {
+    .guide-entry {
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: var(--space-6);
-      gap: var(--space-5);
+      gap: var(--space-2);
     }
 
-    .guide-card-body {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-    }
-
-    .guide-category {
-      margin: 0;
-      color: var(--text-secondary);
+    .guide-eyebrow {
+      text-transform: uppercase;
     }
 
     .guide-title {
       margin: 0;
-      font-size: 1.2rem;
-      line-height: 1.3;
+      font-family: var(--font-heading);
+      font-size: clamp(1.18rem, 1.45vw, 1.35rem);
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--text-heading);
     }
 
     .guide-title a {
-      color: var(--text-primary);
+      color: inherit;
       text-decoration: none;
+      transition: color var(--transition-fast);
     }
 
     .guide-title a:hover {
-      color: var(--accent-primary);
+      color: var(--accent-link);
     }
 
     .guide-summary {
       margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.66;
       color: var(--text-secondary);
-      line-height: 1.65;
-      font-size: 0.95rem;
-    }
-
-    .guide-card-footer {
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
+      flex: 1;
     }
 
     .guide-read-link {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--accent-primary);
+      margin-top: var(--space-2);
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-heading);
       text-decoration: none;
+      align-self: flex-start;
+      transition: color var(--transition-fast);
     }
 
     .guide-read-link:hover {
-      text-decoration: underline;
+      color: var(--accent-link);
     }
 
     .care-form-layout {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
       display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: clamp(1.5rem, 4vw, 3.5rem);
+      grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+      gap: clamp(2rem, 5vw, 5rem);
       align-items: start;
     }
 
+    .care-form-intro {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .care-form-heading {
+      margin: 0;
+    }
+
+    .care-form-subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+      max-width: 42ch;
+    }
+
+    .inline-mail {
+      color: var(--text-heading);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     @media (max-width: 1024px) {
-      .guides-grid {
+      .guides-editorial-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
 
+    @media (max-width: 960px) {
+      .gospel-feature,
       .care-form-layout {
         grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+
+      .care-form-intro {
+        position: static;
+      }
+
+      .care-form-subtitle {
+        max-width: 60ch;
       }
     }
 
     @media (max-width: 640px) {
-      .guides-grid {
+      .hero-title {
+        font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+      }
+
+      .guides-editorial-grid {
         grid-template-columns: 1fr;
+        gap: var(--space-5);
       }
     }
   `]
@@ -423,7 +570,9 @@ export class CareHubPageComponent implements OnInit {
   protected readonly navItems = computed(() => buildPublicNavbarItems(this.hasLiveNow()));
   protected readonly navActions = computed(() => buildPublicNavbarActions(this.authService.isAuthenticated()));
   protected readonly liveAnnouncement = computed(() => buildLiveAnnouncement(this.hasLiveNow()));
-  protected readonly navbarUser = computed(() => toNavbarUser(this.authService.user()));
+  protected readonly navbarUser = computed(() =>
+    this.authService.isAuthenticated() ? toNavbarUser(this.authService.user()) : null
+  );
 
   protected readonly featuredGuide = computed<PublicCareGuideSummary | null>(() => {
     const guides = this.overview().guides;
@@ -452,7 +601,7 @@ export class CareHubPageComponent implements OnInit {
       .getActive()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (active) => this.hasLiveNow.set(Boolean(active)),
+        next: (res) => this.hasLiveNow.set(Boolean(res.hasLiveNow)),
         error: () => this.hasLiveNow.set(false)
       });
 
@@ -490,7 +639,7 @@ export class CareHubPageComponent implements OnInit {
   }
 
   protected categoryLabel(category: CareGuideCategory): string {
-    return CARE_CATEGORY_LABELS[category] ?? category;
+    return (CARE_CATEGORY_LABELS[category] ?? category).toUpperCase();
   }
 
   protected scrollToForm(type: CareRequestType, topicSlug?: string): void {

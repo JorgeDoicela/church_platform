@@ -33,11 +33,11 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
   imports: [FormsModule, LoaderComponent, ErrorBannerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="care-form-card card">
+    <div class="care-form-surface">
       @if (submittedMessage()) {
         <div class="care-confirmation" role="status" aria-live="polite">
-          <p class="eyebrow">Solicitud recibida con confidencialidad</p>
-          <h3 class="font-heading">Estamos contigo</h3>
+          <span class="public-eyebrow">SOLICITUD RECIBIDA</span>
+          <h3 class="confirmation-title">Estamos contigo</h3>
           <p class="confirmation-text">{{ submittedMessage() }}</p>
           <div>
             <button type="button" class="btn btn-secondary" (click)="resetForm()">
@@ -47,27 +47,22 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
         </div>
       } @else {
         <form class="form-stack" (ngSubmit)="onSubmit()" novalidate>
-          <div class="form-header">
-            <p class="eyebrow">Acompañamiento confidencial</p>
-            <h3 class="font-heading">¿Cómo podemos ayudarte hoy?</h3>
-            <p class="text-muted">
-              Tu mensaje será leído únicamente por el equipo pastoral autorizado. Puedes enviar una petición de oración de forma anónima si lo prefieres.
-            </p>
-          </div>
-
           <fieldset class="type-fieldset">
-            <legend class="field-label">Motivo de tu mensaje</legend>
-            <div class="type-grid">
+            <legend class="field-legend">Motivo de tu mensaje</legend>
+            <div class="type-list">
               @for (opt of requestTypeOptions; track opt.value) {
-                <label class="type-option" [class.is-selected]="requestType() === opt.value">
+                <label class="type-row" [class.is-selected]="requestType() === opt.value">
                   <input
                     type="radio"
                     name="requestType"
                     [value]="opt.value"
                     [checked]="requestType() === opt.value"
                     (change)="onRequestTypeChange(opt.value)" />
-                  <span class="type-title font-heading">{{ opt.label }}</span>
-                  <span class="type-desc">{{ opt.description }}</span>
+                  <span class="type-radio-mark" aria-hidden="true"></span>
+                  <span class="type-copy">
+                    <span class="type-title">{{ opt.label }}</span>
+                    <span class="type-desc">{{ opt.description }}</span>
+                  </span>
                 </label>
               }
             </div>
@@ -184,19 +179,12 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
     </div>
   `,
   styles: [`
-    .care-form-card {
-      padding: clamp(1.5rem, 3vw, 2.5rem);
+    :host {
+      display: block;
     }
 
-    .form-header h3 {
-      margin: var(--space-1) 0 var(--space-2);
-      font-size: 1.45rem;
-      color: var(--text-primary);
-    }
-
-    .form-header p:last-child {
-      margin: 0;
-      line-height: 1.6;
+    .care-form-surface {
+      width: 100%;
     }
 
     .type-fieldset {
@@ -205,63 +193,91 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
       margin: 0;
     }
 
-    .field-label {
+    .field-legend {
       display: block;
       font-family: var(--font-heading);
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-heading);
       margin-bottom: var(--space-3);
     }
 
-    .type-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3);
-    }
-
-    .type-option {
+    .type-list {
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: var(--space-1);
-      padding: var(--space-4);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-canvas);
-      cursor: pointer;
-      transition: border-color var(--transition-fast), background-color var(--transition-fast);
     }
 
-    .type-option input {
+    .type-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: 0.95rem var(--space-3);
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+    }
+
+    .type-row input {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
 
-    .type-option:hover {
-      border-color: var(--accent-primary);
+    .type-row:hover {
+      background-color: var(--surface-canvas);
     }
 
-    .type-option.is-selected {
-      border-color: var(--accent-primary);
+    .type-row.is-selected {
       background-color: var(--accent-soft);
     }
 
+    .type-radio-mark {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.15rem;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color var(--transition-fast);
+    }
+
+    .type-row.is-selected .type-radio-mark {
+      border-color: var(--accent-primary);
+    }
+
+    .type-row.is-selected .type-radio-mark::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-primary);
+    }
+
+    .type-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
     .type-title {
-      font-size: 0.92rem;
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--text-heading);
     }
 
     .type-desc {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--text-secondary);
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .care-textarea {
       resize: vertical;
-      min-height: 120px;
+      min-height: 124px;
     }
 
     .field-hint {
@@ -278,32 +294,30 @@ const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      padding-top: var(--space-2);
     }
 
     .care-confirmation {
+      border-top: 1px solid var(--border-subtle);
+      padding: var(--space-6) 0;
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       gap: var(--space-3);
-      padding: var(--space-4) 0;
     }
 
-    .care-confirmation h3 {
+    .confirmation-title {
       margin: 0;
-      font-size: 1.5rem;
-      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: clamp(1.35rem, 2vw, 1.65rem);
+      color: var(--text-heading);
     }
 
     .confirmation-text {
       margin: 0;
       color: var(--text-secondary);
-      line-height: 1.7;
-      max-width: 62ch;
-    }
-
-    @media (max-width: 680px) {
-      .type-grid {
-        grid-template-columns: 1fr;
-      }
+      line-height: 1.72;
+      max-width: 58ch;
     }
   `]
 })
