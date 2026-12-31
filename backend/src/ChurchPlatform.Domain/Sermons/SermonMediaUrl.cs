@@ -100,7 +100,7 @@ public sealed partial record SermonMediaUrl
             $"https://www.youtube.com/watch?v={videoId}",
             $"https://www.youtube-nocookie.com/embed/{videoId}?rel=0&modestbranding=1",
             videoId,
-            $"https://i.ytimg.com/vi/{videoId}/hqdefault.jpg",
+            $"https://i.ytimg.com/vi/{videoId}/maxresdefault.jpg",
             supportsEmbed: true);
     }
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
+import { BroadcastSermonImportDraft } from '../../../shared/broadcasts/broadcast-sermon-import.model';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import {
   CreateSermonRequest,
@@ -27,6 +28,7 @@ export class SermonEditorDrawerComponent implements OnInit {
 
   readonly ministryId = input.required<string>();
   readonly sermon = input<SermonAdmin | null>(null);
+  readonly initialDraft = input<BroadcastSermonImportDraft | null>(null);
   readonly seriesList = input.required<readonly SermonSeriesAdmin[]>();
   readonly saving = input(false);
 
@@ -71,6 +73,22 @@ export class SermonEditorDrawerComponent implements OnInit {
   ngOnInit(): void {
     const existing = this.sermon();
     if (!existing) {
+      const draft = this.initialDraft();
+      if (draft) {
+        this.title.set(draft.title);
+        this.summary.set(draft.summary);
+        this.onSpeakerNameChange(draft.speakerName);
+        this.scriptureReference.set(draft.scriptureReference);
+        if (draft.preachedOn) {
+          this.preachedOn.set(draft.preachedOn);
+        }
+        this.videoUrl.set(draft.videoUrl);
+        this.thumbnailUrl.set(draft.thumbnailUrl);
+        this.publishImmediately.set(true);
+        if (draft.videoUrl.trim()) {
+          this.onResolveVideo();
+        }
+      }
       return;
     }
 
@@ -120,7 +138,9 @@ export class SermonEditorDrawerComponent implements OnInit {
         if (!this.title().trim() && res.suggestedTitle) {
           this.title.set(res.suggestedTitle);
         }
-        if (!this.thumbnailUrl().trim() && res.suggestedThumbnailUrl) {
+        const currentThumb = this.thumbnailUrl().trim();
+        const isLowResYouTubeThumb = /^https:\/\/i\.ytimg\.com\/vi\/[^/]+\/hqdefault\.jpg$/i.test(currentThumb);
+        if ((!currentThumb || isLowResYouTubeThumb) && res.suggestedThumbnailUrl) {
           this.thumbnailUrl.set(res.suggestedThumbnailUrl);
         }
       },

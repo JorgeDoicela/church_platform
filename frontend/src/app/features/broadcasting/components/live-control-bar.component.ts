@@ -98,6 +98,16 @@ import { BroadcastStatus, LiveBroadcast } from '../models/broadcasting.models';
           }
 
           @if (broadcast().status === 'Ended') {
+            @if (canPublishSermon()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="busy()"
+                (click)="publishToSermons.emit(broadcast())">
+                Publicar en Sermones
+              </button>
+            }
+
             @if (broadcast().scheduledStartUtc; as scheduledUtc) {
               <button
                 type="button"
@@ -283,11 +293,13 @@ export class LiveControlBarComponent {
   readonly broadcast = input.required<LiveBroadcast>();
   readonly canManage = input<boolean>(false);
   readonly canDelete = input<boolean>(false);
+  readonly canPublishSermon = input<boolean>(false);
   readonly busy = input<boolean>(false);
 
   readonly edit = output<LiveBroadcast>();
   readonly goLive = output<string>();
   readonly reschedule = output<{ broadcastId: string; scheduledStartUtc: string }>();
+  readonly publishToSermons = output<LiveBroadcast>();
   readonly end = output<string>();
   readonly archive = output<string>();
   readonly delete = output<string>();

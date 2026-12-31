@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MEDIA_FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { PermissionService } from '../../../core/rbac/permission.service';
 import { PERMISSIONS } from '../../../core/rbac/permissions.constants';
+import { BroadcastSermonImportDraft } from '../../../shared/broadcasts/broadcast-sermon-import.model';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
@@ -131,10 +133,12 @@ type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
               [broadcast]="broadcast"
               [canManage]="canManage()"
               [canDelete]="canDelete()"
+              [canPublishSermon]="canPublishSermon()"
               [busy]="state.saving()"
               (edit)="openEdit($event)"
               (goLive)="state.goLive($event)"
               (reschedule)="state.reschedule($event.broadcastId, $event.scheduledStartUtc)"
+              (publishToSermons)="onPublishToSermons($event)"
               (end)="state.end($event)"
               (archive)="state.archive($event)"
               (delete)="onDelete($event)"
@@ -205,6 +209,7 @@ type WorkspaceView = 'broadcasts' | 'channels' | 'analytics' | 'prayers';
 })
 export class BroadcastingWorkspacePageComponent implements OnInit {
   protected readonly state = inject(BroadcastingStateService);
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly permissionService = inject(PermissionService);
 
@@ -237,6 +242,9 @@ export class BroadcastingWorkspacePageComponent implements OnInit {
 
   protected readonly canDelete = computed(() =>
     this.permissionService.hasPermission(PERMISSIONS.broadcasting.livesDelete)
+  );
+  protected readonly canPublishSermon = computed(() =>
+    this.permissionService.hasPermission(PERMISSIONS.sermons.catalogManage)
   );
 
   protected readonly canReadAnalytics = computed(() =>
@@ -324,6 +332,35 @@ export class BroadcastingWorkspacePageComponent implements OnInit {
   protected onCopyPublicLink(slug: string): void {
     const url = `${window.location.origin}/envivo/${slug}`;
     void navigator.clipboard?.writeText(url);
+  }
+
+  protected onPublishToSermons(broadcast: LiveBroadcast): void {
+    const primaryLink =
+      broadcast.platformLinks.find((l) => l.isPrimary) ??
+      broadcast.platformLinks.find((l) => l.supportsEmbed) ??
+      broadcast.platformLinks[0];
+
+    const dateSource = broadcast.actualStartUtc ?? broadcast.scheduledStartUtc ?? broadcast.createdAtUtc;
+    const preachedOn = dateSource ? new Date(dateSource).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const cleanSpeaker = broadcast.speakerName.replace(/^\s*pastor\s+/i, '').trim();
+
+    const rawThumb = broadcast.thumbnailUrl ?? '';
+    const upgradedThumb = rawThumb.replace(
+      /^(https:\/\/i\.ytimg\.com\/vi\/[^/]+)\/hqdefault\.jpg$/i,
+      '$1/maxresdefault.jpg'
+    );
+
+    const draft: BroadcastSermonImportDraft = {
+      title: broadcast.title,
+      summary: broadcast.description,
+      speakerName: cleanSpeaker,
+      scriptureReference: broadcast.scriptureReference,
+      preachedOn,
+      videoUrl: primaryLink?.originalUrl ?? '',
+      thumbnailUrl: upgradedThumb
+    };
+
+    void this.router.navigate(['/sermons'], { state: { broadcastImport: draft } });
   }
 
   protected openAnalyticsTab(): void {

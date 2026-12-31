@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PermissionService } from '../../../core/rbac/permission.service';
 import { PERMISSIONS } from '../../../core/rbac/permissions.constants';
+import { BroadcastSermonImportDraft } from '../../../shared/broadcasts/broadcast-sermon-import.model';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
@@ -154,6 +155,7 @@ type WorkspaceTab = 'sermons' | 'series';
       <app-sermon-editor-drawer
         [ministryId]="activeMinistryId()!"
         [sermon]="editingSermon()"
+        [initialDraft]="importedDraft()"
         [seriesList]="state.series()"
         [saving]="state.saving()"
         (closed)="closeSermonDrawer()"
@@ -212,6 +214,7 @@ export class SermonsWorkspacePageComponent implements OnInit {
   protected readonly activeMinistryId = signal<string | null>(null);
   protected readonly sermonDrawerOpen = signal(false);
   protected readonly editingSermonId = signal<string | null>(null);
+  protected readonly importedDraft = signal<BroadcastSermonImportDraft | null>(null);
   protected readonly seriesDrawerOpen = signal(false);
   protected readonly editingSeriesId = signal<string | null>(null);
 
@@ -246,14 +249,28 @@ export class SermonsWorkspacePageComponent implements OnInit {
       this.activeMinistryId.set(ministryId);
       this.state.initialize(ministryId);
     }
+
+    if (isPlatformBrowser(this.platformId) && this.canManage()) {
+      const state = window.history.state as { broadcastImport?: BroadcastSermonImportDraft } | null;
+      if (state?.broadcastImport) {
+        this.importedDraft.set(state.broadcastImport);
+        this.editingSermonId.set(null);
+        this.activeTab.set('sermons');
+        this.sermonDrawerOpen.set(true);
+        const { broadcastImport: _ignored, ...rest } = state;
+        window.history.replaceState(rest, '');
+      }
+    }
   }
 
   protected openCreateSermon(): void {
+    this.importedDraft.set(null);
     this.editingSermonId.set(null);
     this.sermonDrawerOpen.set(true);
   }
 
   protected openEditSermon(sermon: SermonAdmin): void {
+    this.importedDraft.set(null);
     this.editingSermonId.set(sermon.id);
     this.sermonDrawerOpen.set(true);
   }
@@ -261,6 +278,7 @@ export class SermonsWorkspacePageComponent implements OnInit {
   protected closeSermonDrawer(): void {
     this.sermonDrawerOpen.set(false);
     this.editingSermonId.set(null);
+    this.importedDraft.set(null);
   }
 
   protected onCreateSermon(payload: CreateSermonRequest): void {

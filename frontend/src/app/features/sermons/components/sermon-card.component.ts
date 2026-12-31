@@ -84,7 +84,7 @@ import {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 25%;
+      object-position: center center;
       transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 

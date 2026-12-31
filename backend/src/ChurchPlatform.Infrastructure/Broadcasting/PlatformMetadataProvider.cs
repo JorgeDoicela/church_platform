@@ -18,8 +18,11 @@ public sealed class PlatformMetadataProvider(
 
         string? suggestedTitle = null;
         string? suggestedAuthor = null;
-        string? suggestedThumbnailUrl = parsed.Platform == LivePlatform.YouTube && !string.IsNullOrWhiteSpace(parsed.ExternalVideoId) && parsed.ExternalVideoId.Length == 11
-            ? $"https://i.ytimg.com/vi/{parsed.ExternalVideoId}/hqdefault.jpg"
+        var isYouTubeVideo = parsed.Platform == LivePlatform.YouTube
+            && !string.IsNullOrWhiteSpace(parsed.ExternalVideoId)
+            && parsed.ExternalVideoId.Length == 11;
+        string? suggestedThumbnailUrl = isYouTubeVideo
+            ? $"https://i.ytimg.com/vi/{parsed.ExternalVideoId}/maxresdefault.jpg"
             : null;
 
         var oEmbedEndpoint = parsed.Platform switch
@@ -51,7 +54,7 @@ public sealed class PlatformMetadataProvider(
                         suggestedAuthor = authorProp.GetString()?.Trim();
                     }
 
-                    if (root.TryGetProperty("thumbnail_url", out var thumbProp) && thumbProp.ValueKind == JsonValueKind.String)
+                    if (!isYouTubeVideo && root.TryGetProperty("thumbnail_url", out var thumbProp) && thumbProp.ValueKind == JsonValueKind.String)
                     {
                         var thumb = thumbProp.GetString()?.Trim();
                         if (!string.IsNullOrWhiteSpace(thumb))
@@ -59,6 +62,14 @@ public sealed class PlatformMetadataProvider(
                             suggestedThumbnailUrl = thumb;
                         }
                     }
+                }
+
+                if (isYouTubeVideo)
+                {
+                    suggestedThumbnailUrl = await ResolveYouTube16x9ThumbnailAsync(
+                        client,
+                        parsed.ExternalVideoId!,
+                        cancellationToken);
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
@@ -77,5 +88,28 @@ public sealed class PlatformMetadataProvider(
             suggestedTitle,
             suggestedAuthor,
             suggestedThumbnailUrl);
+    }
+
+    private static async Task<string> ResolveYouTube16x9ThumbnailAsync(
+        HttpClient client,
+        string videoId,
+        CancellationToken cancellationToken)
+    {
+        var maxResUrl = $"https://i.ytimg.com/vi/{videoId}/maxresdefault.jpg";
+        try
+        {
+            using var headRequest = new HttpRequestMessage(HttpMethod.Head, maxResUrl);
+            using var headResponse = await client.SendAsync(headRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (headResponse.IsSuccessStatusCode)
+            {
+                return maxResUrl;
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            // Fallback to 16:9 medium quality thumbnail (no 4:3 letterbox bars)
+        }
+
+        return $"https://i.ytimg.com/vi/{videoId}/mqdefault.jpg";
     }
 }
