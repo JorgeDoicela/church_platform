@@ -116,11 +116,18 @@ Definidos en [Permissions.cs](../../backend/src/ChurchPlatform.Domain/Identity/P
 
 ## 4. Roles Base Sembrados y Bootstrap Admin
 
-Sembrados de forma idempotente por [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs) junto con el ministerio `communications`:
+Sembrados de forma idempotente por [DbInitializer.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/DbInitializer.cs) junto con los 3 ministerios base (`communications`, `treasury` y `pastoral`):
 
-- **Communications Leader:** Todos los permisos de los módulos `Communications`, `Broadcasting`, `Sermons`, `Schedules` y `Events`.
-- **Communications Volunteer:** `communications:projects:read`, `communications:tasks:read`, `communications:tasks:manage`, `broadcasting:lives:read`, `broadcasting:analytics:read`, `sermons:catalog:read`, `schedules:catalog:read`, `events:catalog:read`.
-- **Bootstrap Super Administrators:** Si `BootstrapAdmins` (array de objetos con `Email`, `Password`, `FullName`, `Username`; o el formato legado `BootstrapAdmin:Email` / `BootstrapAdmin:Password`) tiene cuentas definidas que no existen aún, se crean usuarios con `IsSuperAdmin = true` asignados al rol `Communications Leader` en el ministerio `communications`.
+| Rol de sistema | Ministerio habitual | Permisos asignados |
+| :--- | :--- | :--- |
+| `Communications Leader` | `communications` | Todos los permisos de los módulos `Communications`, `Broadcasting`, `Sermons`, `Schedules`, `Events` y `Ministries`, más `pastoral:guides:read`, `pastoral:guides:manage` y `pastoral:guides:delete` (gestión editorial pública de `/ayuda`). |
+| `Communications Volunteer` | `communications` | `communications:projects:read`, `communications:tasks:read`, `communications:tasks:manage`, `broadcasting:lives:read`, `broadcasting:analytics:read`, `sermons:catalog:read`, `schedules:catalog:read`, `events:catalog:read`, `ministries:catalog:read`. |
+| `Treasury Leader` | `treasury` | Todos los permisos del módulo `Donations` (`donations:catalog:read`, `donations:catalog:manage`, `donations:catalog:delete`). |
+| `Treasury Viewer` | `treasury` | `donations:catalog:read`. |
+| `Pastoral Care Leader` | `pastoral` | Todos los permisos del módulo `Pastoral` (`pastoral:guides:*` y `pastoral:requests:*`). |
+| `Pastoral Counselor` | `pastoral` | `pastoral:guides:read`, `pastoral:requests:read`, `pastoral:requests:manage`. |
+
+- **Bootstrap Super Administrators:** Si `BootstrapAdmins` (array de objetos con `Email`, `Password`, `FullName`, `Username`; o el formato legado `BootstrapAdmin:Email` / `BootstrapAdmin:Password`) tiene cuentas definidas que no existen aún, se crean usuarios con `IsSuperAdmin = true` asignados a los roles `Communications Leader` (`communications`), `Treasury Leader` (`treasury`) y `Pastoral Care Leader` (`pastoral`).
 
 ## 5. Rate Limiting y CORS
 
@@ -137,7 +144,5 @@ Configurados en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) y 
 | `public-donations-qr` | `SlidingWindow` (5 segmentos) | 60 req / 5 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `auth-login` | `SlidingWindow` (2 segmentos) | 10 req / 1 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 | `auth-password-reset` | `FixedWindow` | 5 req / 10 min | IP cliente (`ResolveClientIp`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
-| `auth-login` | `SlidingWindow` (2 segmentos) | 10 req / 1 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
-| `auth-password-reset` | `FixedWindow` | 5 req / 10 min | IP cliente (`RemoteIpAddress` tras `UseForwardedHeaders`) | `429 Too Many Requests` (`application/problem+json`, `RateLimit.Exceeded`) |
 
 - **CORS (`FrontendPolicy`):** permite únicamente los orígenes configurados en `Cors:AllowedOrigins` (por defecto `["http://localhost:4200"]`), con credenciales habilitadas y cualquier método/cabecera.

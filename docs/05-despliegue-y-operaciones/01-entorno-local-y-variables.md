@@ -4,7 +4,7 @@
 
 El proyecto opera de forma nativa tanto en desarrollo local como en producción:
 
-- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con schemas `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations` y `assistant`.
+- **PostgreSQL 17:** servicio nativo local (puerto configurable en `ConnectionStrings:DefaultConnection`, por ejemplo `5432` o `5433`) con 10 schemas separados por dominio: `identity`, `communications`, `broadcasting`, `sermons`, `schedules`, `events`, `ministries`, `donations`, `assistant` y `pastoral`.
 - **Almacenamiento público de imágenes WebP:** las portadas cargadas desde el panel administrativo se convierten con `cwebp` (paquete `webp`, `<= 10 MiB`, lectura por streaming acotada y directorio temporal `PublicMedia:RootPath/.tmp` en el mismo filesystem para movimiento atómico) y se almacenan de forma persistente en `PublicMedia:RootPath` (en local apunta a `frontend/public/images/uploads`; en producción a `/var/lib/church_platform/uploads`).
 - **Frontend (Angular 21):** no almacena secretos; usa [environment.ts](../../frontend/src/environments/environment.ts) en desarrollo (`http://localhost:5000/api`) y [environment.prod.ts](../../frontend/src/environments/environment.prod.ts) en producción (`/api`).
 
@@ -31,6 +31,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `Email:FromAddress` | `string` | `contacto@ibss-ec.com` | Sí (prod) | Dirección remitente unificada para correos transaccionales (debe pertenecer al dominio verificado en Resend). |
 | `Email:FromName` | `string` | `Iglesia Bautista Soberano Señor` | No | Nombre visible del remitente. |
 | `Email:ReplyToAddress` | `string` | `contacto@ibss-ec.com` | No | Dirección `Reply-To` opcional para respuestas de usuarios (enrutada vía Cloudflare Email Routing). |
+| `Email:PastoralNotificationAddress` | `string` | `contacto@ibss-ec.com` (fallback a `FromAddress`) | No | Dirección destino para alertas discretas de nuevas solicitudes confidenciales de Cuidado Pastoral (`/ayuda#acompanamiento`), sin incluir el texto privado del mensaje. |
 | `Email:ResendApiKey` | `string` | `""` | Sí (si `Resend`) | Clave de API de Resend (`Sending access` acotada a `ibss-ec.com`). |
 | `Email:ResendBaseUrl` | `string` | `https://api.resend.com/` | No | URL base de la API HTTP de Resend. |
 | `Email:TimeoutSeconds` | `int` | `15` | No | Timeout en segundos para envíos HTTP/SMTP (acotado entre `5` y `30`). |
@@ -88,7 +89,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
 | `DeepSeek:MaxCompletionTokens` | `int` | `600` | No | Límite máximo de tokens (`max_tokens`) en DeepSeek (acotado entre `64` y `2048`). |
 | `DeepSeek:Temperature` | `double` | `0.3` | No | Temperatura de generación en DeepSeek (acotada entre `0.0` y `1.0`). |
 | `DeepSeek:TimeoutSeconds` | `int` | `20` | No | Timeout HTTP en segundos hacia DeepSeek (acotado entre `5` y `45`). |
-| `CloudflareTurnstile:Enabled` | `bool` | `false` | No | Activa la compuerta Turnstile y firma HMAC de códigos QR en `/donaciones`. |
+| `CloudflareTurnstile:Enabled` | `bool` | `false` | No | Activa la compuerta Turnstile y firma HMAC de códigos QR en `/donaciones`, y la verificación Turnstile en el formulario confidencial `/ayuda#acompanamiento`. |
 | `CloudflareTurnstile:SiteKey` | `string` | `""` | Sí (si `Enabled`) | Site Key pública del widget Cloudflare Turnstile entregada al frontend por `GET /api/public/donations`. |
 | `CloudflareTurnstile:SecretKey` | `string` | `""` | Sí (si `Enabled`) | Secret Key privada usada por el backend contra `challenges.cloudflare.com/turnstile/v0/siteverify`. |
 | `CloudflareTurnstile:ExpectedHostname` | `string` | `""` | No | Hostname esperado en la respuesta de `siteverify` (ej. `ibss-ec.com`) para prevenir reutilización de tokens entre dominios. |
@@ -109,7 +110,7 @@ Toda la configuración del backend sigue el estándar nativo JSON de ASP.NET Cor
    ```
 3. Ejecutar suites de pruebas automatizadas:
    - **Backend (xUnit):** `dotnet test backend/ChurchPlatform.sln` (`ChurchPlatform.Domain.UnitTests` + `ChurchPlatform.Infrastructure.UnitTests` con `AssistantMultiProviderTests` y pruebas opt-in `GeminiLiveIntegrationTests`).
-   - **Frontend (Vitest):** `npm --prefix frontend test` (21 suites cubriendo autenticación, passkeys, navbar, buscador global, asistente virtual, portada, horarios, eventos, mapa 3D, lives, sermones y página Conócenos).
+   - **Frontend (Vitest):** `npm --prefix frontend test` (26 suites cubriendo autenticación, passkeys, títulos de ruta, navbar, select, breadcrumb, markdown, buscador global, asistente virtual, portada, horarios, eventos, mapa 3D, lives, sermones, Conócenos y tarjetas 3D de Cuidado Pastoral).
 4. Iniciar Backend: `dotnet run --project backend/src/ChurchPlatform.Api` y verificar `GET http://localhost:5000/health` (debe responder `200 Healthy`).
 5. Iniciar Frontend: `npm --prefix frontend start` y abrir `http://localhost:4200`.
 
@@ -134,6 +135,26 @@ node scripts/convert-to-webp.mjs --dir frontend/public/images --quality 82 --dry
 | `--force` | `false` | Reconvierte aunque ya exista un `.webp` más reciente que el original. |
 | `--delete-originals` | `false` | Elimina los archivos originales tras una conversión exitosa. |
 | `--dry-run` | `false` | Simula la ejecución mostrando los archivos que se procesarían sin modificar el disco. |
+
+### 4.2 Extracción de Secuencias de Video a WebP ([scripts/video-to-webp-sequence.mjs](../../scripts/video-to-webp-sequence.mjs))
+
+Script Node.js sin dependencias npm externas que invoca `ffmpeg` y `ffprobe` para convertir un archivo de video local en una secuencia numerada de fotogramas `.webp` y generar un archivo `manifest.json` con metadatos de reproducción progresiva en `<canvas>`:
+
+```bash
+npm --prefix frontend run video:webp-seq
+# o con opciones personalizadas:
+node scripts/video-to-webp-sequence.mjs --input frontend/public/videos/landing/hero-bible-studio.mp4 --fps 18 --width 1440 --quality 76 --dry-run
+```
+
+| Opción | Valor por defecto | Descripción |
+| :--- | :--- | :--- |
+| `--input`, `-i <ruta>` | `frontend/public/videos/landing/hero-bible-studio.mp4` | Video origen a procesar. |
+| `--out`, `-o <directorio>` | `<dir>/<nombre>-frames` | Carpeta destino para fotogramas y `manifest.json`. |
+| `--fps <1-60>` | `18` | Fotogramas por segundo a extraer. |
+| `--width <320-3840>` | `1440` | Ancho máximo en píxeles manteniendo proporción. |
+| `--quality <0-100>` | `76` | Calidad de compresión WebP. |
+| `--prefix <texto>` / `--pad <digitos>` | `frame-` / `4` | Prefijo y relleno numérico de cada fotograma. |
+| `--clean` / `--force` / `--dry-run` | `false` | Limpia frames previos, fuerza regeneración o simula la ejecución sin escribir en disco. |
 
 ## 5. CI/CD y Despliegue en Producción (AWS Lightsail)
 

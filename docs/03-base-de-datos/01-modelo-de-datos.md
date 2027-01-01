@@ -17,7 +17,7 @@ La persistencia se gestiona mediante EF Core 10 y `Npgsql.EntityFrameworkCore.Po
 > **Convención física en PostgreSQL:** los nombres de **schemas y tablas** están en `snake_case` (definidos explícitamente mediante `ToTable("...", "schema")`), pero EF Core no usa `EFCore.NamingConventions` ni `.HasColumnName(...)`, por lo que **todas las columnas físicas en PostgreSQL se crean en `PascalCase`** (por ejemplo, `"Id"`, `"MinistryId"`, `"CreatedAtUtc"`, `"TagsJson"`). En consultas SQL directas contra PostgreSQL, los nombres de columna deben citarse con comillas dobles.
 
 > [!NOTE]
-> **Columnas de auditoría (`AuditableEntity`):** las entidades auditables (`users`, `ministries`, `roles`, `user_passkeys`, `password_reset_tokens`, `media_projects`, `coordination_tasks`, `live_broadcasts`, `broadcast_prayer_requests`, `sermon_series`, `sermons` y `service_schedules`) incluyen automáticamente las columnas `CreatedAtUtc` (`timestamptz`), `CreatedBy` (`uuid`, nullable), `UpdatedAtUtc` (`timestamptz`, nullable) y `UpdatedBy` (`uuid`, nullable), gestionadas por `ApplicationDbContext.SaveChangesAsync`.
+> **Columnas de auditoría (`AuditableEntity`):** 24 de las 32 tablas heredan de `AuditableEntity` e incluyen automáticamente `CreatedAtUtc` (`timestamptz`), `CreatedBy` (`uuid`, nullable), `UpdatedAtUtc` (`timestamptz`, nullable) y `UpdatedBy` (`uuid`, nullable), gestionadas por `ApplicationDbContext.SaveChangesAsync`. Las únicas 8 tablas que no heredan de `AuditableEntity` son tablas catálogo/pivote o de eventos de alta frecuencia: `identity.permissions`, `identity.role_permissions`, `identity.user_ministry_roles`, `broadcasting.broadcast_platform_links`, `broadcasting.broadcast_metric_snapshots`, `broadcasting.broadcast_engagement_events`, `assistant.assistant_conversations` y `assistant.assistant_messages`.
 
 ---
 
@@ -254,6 +254,143 @@ erDiagram
         boolean IsFeatured
         timestamptz PublishedAtUtc
         bigint ViewCount
+    }
+```
+
+### 1.3 Schemas `schedules`, `events`, `ministries`, `donations`, `assistant` y `pastoral`
+
+```mermaid
+erDiagram
+    ASSISTANT_CONVERSATIONS ||--o{ ASSISTANT_MESSAGES : "contains"
+    SCRIPTURE_TOPICS ||--o{ SCRIPTURE_CARDS : "groups"
+
+    SERVICE_SCHEDULES {
+        uuid Id PK
+        uuid MinistryId
+        varchar Title
+        int DayOfWeek
+        time StartTime
+        time EndTime
+        varchar Modality
+        boolean IsLiveStreamed
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    CHURCH_EVENTS {
+        uuid Id PK
+        uuid MinistryId
+        varchar Slug UK
+        varchar Title
+        date EventDate
+        time StartTime
+        varchar Location
+        varchar Status
+        boolean IsFeatured
+        int DisplayOrder
+    }
+
+    CHURCH_MINISTRIES {
+        uuid Id PK
+        uuid MinistryId
+        varchar Slug UK
+        varchar Name
+        varchar ScheduleHint
+        varchar ImageUrl
+        jsonb GalleryImagesJson
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    DONATION_CHANNELS {
+        uuid Id PK
+        uuid MinistryId
+        varchar ChannelType
+        varchar BankName
+        varchar QrImageUrl
+        boolean IsPrimary
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    DONATION_FUNDS {
+        uuid Id PK
+        uuid MinistryId
+        varchar Slug UK
+        varchar Name
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    DONATION_FAQS {
+        uuid Id PK
+        uuid MinistryId
+        varchar Question
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    ASSISTANT_CONVERSATIONS {
+        uuid Id PK
+        varchar SessionToken UK
+        timestamptz LastActivityAtUtc
+    }
+
+    ASSISTANT_MESSAGES {
+        uuid Id PK
+        uuid ConversationId FK
+        varchar Role
+        text Content
+        timestamptz CreatedAtUtc
+    }
+
+    CARE_GUIDES {
+        uuid Id PK
+        uuid MinistryId
+        varchar Slug UK
+        varchar Title
+        varchar Category
+        varchar Status
+        boolean IsFeatured
+        boolean IsCrisisTopic
+        int DisplayOrder
+    }
+
+    CARE_REQUESTS {
+        uuid Id PK
+        uuid MinistryId
+        varchar RequestType
+        varchar UrgencyLevel
+        varchar Status
+        boolean IsAnonymous
+        timestamptz CreatedAtUtc
+    }
+
+    SCRIPTURE_TOPICS {
+        uuid Id PK
+        varchar Slug UK
+        varchar Title
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    SCRIPTURE_CARDS {
+        uuid Id PK
+        uuid TopicId FK
+        varchar Reference
+        text VerseText
+        boolean IsActive
+        int DisplayOrder
+    }
+
+    CARE_VIDEOS {
+        uuid Id PK
+        varchar Platform
+        varchar Title
+        varchar Category
+        boolean IsVertical
+        boolean IsActive
+        int DisplayOrder
     }
 ```
 

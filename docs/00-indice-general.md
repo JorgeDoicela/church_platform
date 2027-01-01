@@ -49,6 +49,7 @@ Catálogo maestro de la documentación técnica de **Church Platform** bajo el e
 | [07 - Módulo Conócenos y Gestión de Ministerios UI (`/conocenos` y `/ministries`)](04-frontend-web/07-modulo-conocenos-ui.md) | Identidad institucional pública con sección de ministerios conectada a `/api/public/ministries` y panel administrativo `/ministries` con subida automática WebP y reordenamiento. |
 | [08 - Buscador Global UI](04-frontend-web/08-buscador-global-ui.md) | Modal de búsqueda global integrado en `TopNavbarComponent` con resultados locales y remotos. |
 | [09 - Módulo Ayuda y Cuidado Pastoral UI (`/ayuda` y `/pastoral-care`)](04-frontend-web/09-modulo-ayuda-pastoral-ui.md) | Sección pública de guías bíblicas, salvación, aviso de emergencias y formulario confidencial, más consola pastoral RBAC. |
+| [10 - Módulo Actividades UI (`/events` y `/#eventos`)](04-frontend-web/10-modulo-actividades-ui.md) | Consola administrativa `/events` para gestionar actividades con fecha específica, carga WebP, reordenamiento e integración con `/#eventos` en portada. |
 
 ## 05 - Despliegue y Operaciones
 

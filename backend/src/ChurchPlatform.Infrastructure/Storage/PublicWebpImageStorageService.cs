@@ -33,7 +33,8 @@ public sealed partial class PublicWebpImageStorageService(
         "series",
         "events",
         "ministries",
-        "donations"
+        "donations",
+        "pastoral"
     };
 
     private readonly PublicMediaOptions _options = publicMediaOptions.Value;

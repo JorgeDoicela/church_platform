@@ -10,8 +10,8 @@ Antes de aprovisionar el nuevo servidor, respalda únicamente los 4 elementos co
 
 | Elemento | Ruta en servidor origen | Propósito |
 | :--- | :--- | :--- |
-| Base de datos PostgreSQL | Base `church_platform` | Usuarios, roles, sermones, series, transmisiones, analíticas, horarios y tareas. |
-| Imágenes WebP subidas | `/var/lib/church_platform/uploads/` | Portadas de sermones y series cargadas desde el panel administrativo. |
+| Base de datos PostgreSQL | Base `church_platform` | 10 schemas (32 tablas): usuarios, roles, proyectos, frases, transmisiones, analíticas, sermones, series, horarios, eventos, ministerios, donaciones, asistente virtual y cuidado pastoral. |
+| Imágenes WebP subidas | `/var/lib/church_platform/uploads/` | Portadas de sermones, series, actividades, ministerios, videos devocionales (`pastoral`) y códigos QR de donaciones cargados desde el panel administrativo. |
 | Configuración y secretos | `/etc/church_platform/appsettings.Production.json` | Cadena de conexión, `Jwt:SecretKey`, credenciales de correo (`Email` / Resend), `YouTubeApi`, `Groq`, `CloudflareTurnstile` y `DailySalt`. |
 | Certificados TLS | `/etc/ssl/church_platform/origin.crt` y `origin.key` | Certificado Origin CA de Cloudflare (o sustitúyelos por Certbot/Let's Encrypt). |
 

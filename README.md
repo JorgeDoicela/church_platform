@@ -4,11 +4,12 @@ Plataforma web modular para la gestión operativa de los ministerios de la igles
 
 La plataforma cubre:
 
-- **Identidad, Seguridad y Correo (`Identity`):** autenticación JWT (HMAC-SHA256), Passkeys / WebAuthn (FIDO2) sin contraseña, recuperación de contraseña vía **Resend HTTP API** (`contacto@ibss-ec.com`, con Cloudflare Email Routing para `@ibss-ec.com`) y RBAC de 27 permisos atómicos acotados por `ministryId`.
+- **Identidad, Seguridad y Correo (`Identity`):** autenticación JWT (HMAC-SHA256), Passkeys / WebAuthn (FIDO2) sin contraseña, recuperación de contraseña y alertas pastorales discretas vía **Resend HTTP API** (`contacto@ibss-ec.com`, con Cloudflare Email Routing para `@ibss-ec.com`) y RBAC de 36 permisos atómicos acotados por `ministryId` (`communications`, `treasury`, `pastoral`).
 - **Ministerio de Comunicación (`Communications`):** proyectos de coordinación, tablero Kanban de tareas y frases bíblicas destacadas.
 - **Transmisiones en Vivo (`Broadcasting` y `/envivo`):** gestión de cultos multiplataforma (YouTube, Facebook, TikTok, Instagram, Vimeo), canales permanentes, visor público con cuenta regresiva y recordatorios `.ics`, analíticas híbridas (YouTube Data API v3 + telemetría anónima + cierres manuales) y bandeja pastoral de peticiones de oración.
 - **Catálogo de Sermones (`Sermons`, `/sermones` y `/sermons`):** biblioteca pública filtrable por serie bíblica, predicador, libro bíblico y texto, reproductor embebido con notas estructuradas, consola administrativa y carga de portadas con conversión automática a WebP vía `cwebp` (`webp`).
-- **Portada, Visítanos, Conócenos y Actividades (`/`, `/visitanos`, `/conocenos`, `/schedules` y `/events`):** portada pública conectada a sermones, actividades y transmisiones activas, guía de primera visita con horarios dinámicos, exportación `.ics`, mapa dual (Google Maps y mapa 3D con `maplibre-gl` + `pmtiles`), identidad institucional, buscador global (`unaccent` + `pg_trgm`) y asistente virtual público (SSE vía Groq).
+- **Portada, Visítanos, Conócenos, Ministerios y Actividades (`/`, `/visitanos`, `/conocenos`, `/schedules`, `/events` y `/ministries`):** portada pública conectada a sermones, actividades y transmisiones activas, guía de primera visita con horarios dinámicos, exportación `.ics`, mapa dual (Google Maps y mapa 3D con `maplibre-gl` + `pmtiles`), identidad institucional y galería de ministerios, buscador global (`unaccent` + `pg_trgm` + `Fuse.js`) y asistente virtual público (SSE con failover multi-proveedor: Groq, Gemini, Cloudflare Workers AI y DeepSeek).
+- **Ayuda y Cuidado Pastoral (`Pastoral`, `/ayuda` y `/pastoral-care`):** guías bíblicas públicas, tarjetas 3D dinámicas de versículos por situación, videos devocionales multiplataforma y formulario confidencial de oración/consejería protegido con Cloudflare Turnstile y Rate Limiting, gestionado desde una consola aislada bajo el ministerio `pastoral`.
 - **Donaciones y Tesorería (`Donations`, `/donaciones` y `/donations`):** canales de transferencia bancaria y códigos QR (con soporte solo-QR sin datos personales), destinos de ofrenda, preguntas frecuentes y protección anti-bots con Cloudflare Turnstile + URLs firmadas HMAC-SHA256.
 
 ## Requisitos Previos
@@ -54,6 +55,7 @@ cd frontend && npm install
 | Frontend (Angular 21) | Ejecutar pruebas unitarias (Vitest) | `npm --prefix frontend test` |
 | Frontend (Angular 21) | Compilación de producción | `npm --prefix frontend run build` |
 | Utilidades | Convertir imágenes estáticas a WebP | `npm --prefix frontend run images:webp` |
+| Utilidades | Extraer secuencia WebP desde video | `npm --prefix frontend run video:webp-seq` |
 
 ## Estructura Macro del Repositorio
 
@@ -62,7 +64,7 @@ church_platform/
 ├── .github/                  # Workflows de CI y despliegue (ci.yml, deploy-lightsail.yml)
 ├── .gitignore                # Exclusiones de control de versiones
 ├── deploy/                   # Manifiestos de producción (systemd, Nginx y plantilla appsettings.Production.example.json)
-├── scripts/                  # Utilidades operativas (conversión recursiva de imágenes a WebP con cwebp)
+├── scripts/                  # Utilidades operativas (conversión de imágenes y secuencias de video a WebP)
 ├── README.md                 # Guía operativa de entrada del repositorio
 ├── backend/                  # Solución .NET 10 (Clean Architecture en 4 capas)
 │   ├── ChurchPlatform.sln
@@ -73,12 +75,13 @@ church_platform/
 │   │   ├── ChurchPlatform.Infrastructure/
 │   │   └── ChurchPlatform.Api/
 │   └── tests/
-│       └── ChurchPlatform.Domain.UnitTests/
+│       ├── ChurchPlatform.Domain.UnitTests/
+│       └── ChurchPlatform.Infrastructure.UnitTests/
 ├── frontend/                 # Aplicación Angular 21 (Feature-Based Architecture)
 │   └── src/app/
-│       ├── core/             # Auth, WebAuthn, RBAC, interceptores, tema, layout shell
-│       ├── shared/           # Componentes UI presentacionales reutilizables (TopNavbar, VisitMap3d, Loader, etc.)
-│       └── features/         # Módulos lazy-loaded (landing, live, sermons, visit, about, donations, auth, security, forbidden, communications, broadcasting, sermons-admin, schedules-admin, events-admin, donations-admin)
+│       ├── core/             # Auth, WebAuthn, RBAC, interceptores, tema, routing, layout shell
+│       ├── shared/           # Componentes UI presentacionales reutilizables y cachés públicas compartidas
+│       └── features/         # Módulos lazy-loaded (landing, live, sermons, visit, about, care, donations, auth, security, forbidden, communications, broadcasting, sermons-admin, schedules-admin, events-admin, ministries-admin, pastoral-admin, donations-admin)
 └── docs/                     # Documentación técnica Docs-as-Code
     ├── 00-indice-general.md
     ├── 01-arquitectura/
@@ -104,20 +107,25 @@ La documentación completa se mantiene bajo el estándar Docs-as-Code con taxono
 - [Especificación API: Módulo Donaciones (Público, Turnstile y QR Firmado)](docs/02-backend-servicios/06-modulo-donaciones-api.md)
 - [Especificación API: Módulo Actividades y Eventos](docs/02-backend-servicios/07-modulo-actividades-api.md)
 - [Especificación API: Buscador Público Global](docs/02-backend-servicios/08-buscador-publico-api.md)
-- [Especificación API: Asistente Virtual Público (SSE + Groq)](docs/02-backend-servicios/09-asistente-virtual-api.md)
+- [Especificación API: Asistente Virtual Público (SSE + Multi-Proveedor)](docs/02-backend-servicios/09-asistente-virtual-api.md)
+- [Especificación API: Módulo Ministerios (Público y Administrativo)](docs/02-backend-servicios/10-modulo-ministerios-api.md)
+- [Especificación API: Módulo Cuidado Pastoral y Ayuda (Público y Administrativo)](docs/02-backend-servicios/11-modulo-cuidado-pastoral-api.md)
 - [Modelo de Datos PostgreSQL](docs/03-base-de-datos/01-modelo-de-datos.md)
 - [Módulo Comunicación UI (Angular 21)](docs/04-frontend-web/01-modulo-comunicacion-ui.md)
 - [Landing Pública, Auth y Seguridad UI (Angular 21)](docs/04-frontend-web/02-landing-y-seguridad-ui.md)
 - [Módulo Broadcasting y Visor En Vivo UI (Angular 21)](docs/04-frontend-web/03-modulo-broadcasting-y-live-ui.md)
 - [Módulo Sermones UI (Catálogo Público y Panel)](docs/04-frontend-web/04-modulo-sermones-ui.md)
-- [Módulo Visítanos UI (`/visitanos`)](docs/04-frontend-web/05-modulo-visitanos-ui.md)
+- [Módulo Visítanos y Horarios UI (`/visitanos` y `/schedules`)](docs/04-frontend-web/05-modulo-visitanos-ui.md)
 - [Módulo Donaciones UI (`/donaciones` y `/donations`)](docs/04-frontend-web/06-modulo-donaciones-ui.md)
-- [Módulo Conócenos UI (`/conocenos`)](docs/04-frontend-web/07-modulo-conocenos-ui.md)
+- [Módulo Conócenos y Ministerios UI (`/conocenos` y `/ministries`)](docs/04-frontend-web/07-modulo-conocenos-ui.md)
 - [Buscador Global UI](docs/04-frontend-web/08-buscador-global-ui.md)
+- [Módulo Ayuda y Cuidado Pastoral UI (`/ayuda` y `/pastoral-care`)](docs/04-frontend-web/09-modulo-ayuda-pastoral-ui.md)
+- [Módulo Actividades UI (`/events` y `/#eventos`)](docs/04-frontend-web/10-modulo-actividades-ui.md)
 - [Entorno Local, Variables y Despliegue](docs/05-despliegue-y-operaciones/01-entorno-local-y-variables.md)
 - [Guía de Migración a Servidor Compartido](docs/05-despliegue-y-operaciones/02-migracion-servidor-compartido.md)
 - [Protección de Donaciones con Cloudflare Turnstile y WAF](docs/05-despliegue-y-operaciones/03-proteccion-cloudflare-donaciones.md)
 - [Correo Institucional, Transaccional y Enrutamiento (`ibss-ec.com`)](docs/05-despliegue-y-operaciones/04-correo-institucional-cloudflare-resend.md)
+- [Procesamiento de Imágenes WebP con `cwebp`](docs/05-despliegue-y-operaciones/05-procesamiento-imagenes-webp-cwebp.md)
 
 ## Seguridad y Licencia
 

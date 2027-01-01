@@ -30,4 +30,4 @@ Implementados en [PublicSearchRepository.cs](../../backend/src/ChurchPlatform.In
 
 ## 3. Invalidación de Caché
 
-La política `OutputCachePolicies.PublicSearch` en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) está etiquetada con `public-search`, `public-sermons`, `public-events`, `public-schedules`, `public-broadcasts` y `public-donations`, garantizando invalidación automática ante cualquier publicación o edición desde los paneles administrativos.
+La política `OutputCachePolicies.PublicSearch` en [Program.cs](../../backend/src/ChurchPlatform.Api/Program.cs) está etiquetada con `public-search`, `public-sermons`, `public-events`, `public-schedules`, `public-broadcasts`, `public-donations` y `public-pastoral`, garantizando invalidación automática ante cualquier publicación o edición desde los paneles administrativos.

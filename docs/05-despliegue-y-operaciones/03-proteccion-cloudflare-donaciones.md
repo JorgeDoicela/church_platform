@@ -149,12 +149,13 @@ El archivo `/etc/church_platform/appsettings.Production.json` (permisos `640`, p
      "TimeoutSeconds": 8
    }
    ```
-3. Mantener permisos seguros y reiniciar la API:
+3. Mantener permisos seguros, reiniciar la API y eliminar el respaldo temporal `.bak` tras validar la salud del servicio:
    ```bash
    sudo chown root:churchapp /etc/church_platform/appsettings.Production.json
    sudo chmod 640 /etc/church_platform/appsettings.Production.json
    sudo systemctl restart church_platform_api
    sudo systemctl status church_platform_api --no-pager
+   sudo rm -f /etc/church_platform/appsettings.Production.json.bak.*
    ```
 
 ---
@@ -220,6 +221,6 @@ Cuando la iglesia cuente con RUC institucional y cuenta bancaria jurídica (o De
      4. *(Nota sobre QR local)*: incluso con `CloudflareTurnstile:Enabled = false`, el backend sigue firmando las URLs locales de QR (`/api/public/donations/channels/{id}/qr?...`), por lo que el bloqueo `location ^~ /images/uploads/donations/ { return 404; }` de Nginx no rompe la visualización del QR. Solo debes quitar ese bloqueo si decides servir los QRs como archivos estáticos sin pasar por la API.
 3. **Si deseas que `/donaciones` vuelva a ser indexable en Google con la cuenta jurídica:**
    - En Cloudflare Dashboard (**Rules > Overview**): pausar o eliminar la `Response Header Transform Rule` (`Noindex donations page and API`).
-   - En Nginx (`/etc/nginx/sites-available/church_platform` y [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf)): eliminar `add_header X-Robots-Tag "noindex, nofollow" always;` del bloque `location = /donaciones` (o eliminar ese bloque para que use `location /`).
+   - En Nginx (`/etc/nginx/sites-available/church_platform` y [nginx-church_platform.conf](../../deploy/lightsail/nginx-church_platform.conf)): eliminar `add_header X-Robots-Tag "noindex, nofollow" always;` del bloque `location ~ ^/donaciones/?$` (o eliminar ese bloque para que use `location /`).
    - En backend ([PublicDonationsController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Donations/PublicDonationsController.cs)) y frontend ([donations.page.ts](../../frontend/src/app/features/donations/pages/donations.page.ts)): retirar `X-Robots-Tag: noindex, nofollow` y el `meta.updateTag({ name: 'robots', content: 'noindex, nofollow' })`.
    - Mantener siempre activos **Bot Fight Mode** y la regla **WAF Rate Limiting** sobre `/api/public/donations`.

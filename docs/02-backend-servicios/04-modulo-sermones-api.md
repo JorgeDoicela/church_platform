@@ -31,11 +31,7 @@ Implementados en [PublicSermonsController.cs](../../backend/src/ChurchPlatform.A
 
 ### 2.1 Búsqueda Global Pública (`/api/public/search`)
 
-Implementada en [PublicSearchController.cs](../../backend/src/ChurchPlatform.Api/Controllers/Search/PublicSearchController.cs) (`[AllowAnonymous]`) sobre [PublicSearchService.cs](../../backend/src/ChurchPlatform.Application/Search/Services/PublicSearchService.cs) y [PublicSearchRepository.cs](../../backend/src/ChurchPlatform.Infrastructure/Persistence/Repositories/PublicSearchRepository.cs):
-
-| Método | Ruta | Protección | Descripción | Códigos HTTP |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/public/search?q=&limit=8` | Anónimo · `OutputCache` (`60 s`, `VaryByQuery("q", "limit")`, tag `public-sermons`) · Rate Limit `public-search` (90/min) | Búsqueda híbrida en PostgreSQL 17 sobre sermones publicados combinando Full-Text Search en español (`to_tsvector('spanish', immutable_unaccent(...))` con pesos A/B/C), coincidencia por prefijo (`:*`), similitud por trigramas (`pg_trgm` `word_similarity`) y subcadena normalizada. `q` requiere mínimo 2 y máximo 120 caracteres; `limit` se acota a `[1, 20]`. Devuelve `{ query, totalSermons, sermons }`. | `200`, `400`, `429` |
+Los sermones y series publicados están indexados en el buscador multi-dominio (`GET /api/public/search` y `GET /api/public/search/suggestions`) mediante Full-Text Search en español (`to_tsvector('spanish', immutable_unaccent(...))`) y similitud por trigramas (`pg_trgm`), con invalidación automática de caché al mutar sermones o series. Consultar la especificación completa en [Buscador Público Multi-Dominio (API)](08-buscador-publico-api.md).
 
 ## 3. Endpoints Administrativos RBAC
 
@@ -74,7 +70,7 @@ Implementados en [SermonSeriesController.cs](../../backend/src/ChurchPlatform.Ap
 
 Implementado en [PublicWebpImageStorageService.cs](../../backend/src/ChurchPlatform.Infrastructure/Storage/PublicWebpImageStorageService.cs):
 
-1. Valida categoría permitida (`sermons`, `series`, `events`, `ministries`) y tamaño máximo (`PublicMedia:MaxUploadBytes`, 10 MiB por defecto).
+1. Valida categoría permitida (`sermons`, `series`, `events`, `ministries`, `donations`, `pastoral`) y tamaño máximo (`PublicMedia:MaxUploadBytes`, 10 MiB por defecto). Para el detalle operativo y configuración de `cwebp`, consultar [Procesamiento de Imágenes WebP con `cwebp`](../05-despliegue-y-operaciones/05-procesamiento-imagenes-webp-cwebp.md).
 2. Verifica firma binaria (magic bytes) de PNG, JPEG o WebP; rechaza cualquier otro archivo independientemente de su extensión.
 3. Lee el ancho original desde el encabezado binario en C# puro (sin decodificar la imagen en RAM), normaliza `slugHint` eliminando acentos y caracteres no ASCII, añade un sufijo hexadecimal de 8 caracteres y ejecuta `cwebp -q 82 -m 6 -mt -quiet` (añadiendo `-resize 1600 0` únicamente si el ancho supera `MaxWidthPx`, evitando *upscaling*).
 4. Procesa en el directorio temporal `{PublicMedia:RootPath}/.tmp` (mismo filesystem para `File.Move` atómico), mueve el resultado a `{PublicMedia:RootPath}/{category}/{yyyy}/{MM}/{slug}-{shortId}.webp` y retorna `{ relativeUrl, fileName, sizeBytes, contentType: "image/webp" }`.

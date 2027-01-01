@@ -25,6 +25,7 @@ flowchart LR
         LiveUI["Visor En Vivo (/envivo)"]
         SermonsUI["Catálogo Sermones (/sermones)"]
         VisitUI["Visítanos (/visitanos) y Conócenos (/conocenos)"]
+        CareUI["Ayuda y Esperanza (/ayuda + Turnstile)"]
         DonationsUI["Donaciones (/donaciones + Turnstile)"]
     end
 
@@ -32,8 +33,8 @@ flowchart LR
         AuthUI["Auth (/auth/*) y Security (/security)"]
         CommsUI["Communications (/communications)"]
         BroadcastUI["Broadcasting (/broadcasting)"]
-        SermonsAdminUI["Sermons (/sermons) y Schedules (/schedules)"]
-        EventsDonationsUI["Events (/events) y Donations (/donations)"]
+        SermonsAdminUI["Sermons (/sermons), Schedules (/schedules) y Events (/events)"]
+        MinistriesPastoralUI["Ministries (/ministries), Pastoral (/pastoral-care) y Donations (/donations)"]
     end
 
     subgraph Backend ["Backend (.NET 10 - Clean Architecture)"]
@@ -53,12 +54,13 @@ flowchart LR
     LiveUI -->|"REST Público + Telemetría"| Api
     SermonsUI -->|"REST Público"| Api
     VisitUI -->|"REST Público"| Api
+    CareUI -->|"REST Público + Turnstile"| Api
     DonationsUI -->|"REST Público + Turnstile"| Api
     AuthUI -->|"JWT / WebAuthn"| Api
     CommsUI -->|"REST + JWT"| Api
     BroadcastUI -->|"REST + JWT"| Api
     SermonsAdminUI -->|"REST + JWT + Upload WebP"| Api
-    EventsDonationsUI -->|"REST + JWT + Upload WebP"| Api
+    MinistriesPastoralUI -->|"REST + JWT + Upload WebP"| Api
 
     Api --> App
     Api -.->|"Composición DI"| Infra
@@ -78,3 +80,4 @@ flowchart LR
 - [Entorno Local, Variables y Despliegue](../05-despliegue-y-operaciones/01-entorno-local-y-variables.md)
 - [Protección de Donaciones con Cloudflare Turnstile y WAF](../05-despliegue-y-operaciones/03-proteccion-cloudflare-donaciones.md)
 - [Correo Institucional, Transaccional y Enrutamiento (`ibss-ec.com`)](../05-despliegue-y-operaciones/04-correo-institucional-cloudflare-resend.md)
+- [Procesamiento de Imágenes WebP con `cwebp`](../05-despliegue-y-operaciones/05-procesamiento-imagenes-webp-cwebp.md)

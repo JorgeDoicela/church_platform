@@ -17,6 +17,7 @@ Toda subida de imágenes públicas desde el panel administrativo pasa por [Publi
 | `events` | Portadas de actividades | `/images/uploads/events/YYYY/MM/<slug>-<id>.webp` |
 | `ministries` | Portadas de ministerios y espacios semanales (`/conocenos`) | `/images/uploads/ministries/YYYY/MM/<slug>-<id>.webp` |
 | `donations` | Códigos QR de donación (servidos únicamente vía endpoint firmado HMAC) | `/images/uploads/donations/YYYY/MM/<slug>-<id>.webp` |
+| `pastoral` | Portadas de videos devocionales de Cuidado Pastoral (`/ayuda`) | `/images/uploads/pastoral/YYYY/MM/<slug>-<id>.webp` |
 
 ### Pipeline interno de procesamiento
 

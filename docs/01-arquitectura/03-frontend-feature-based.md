@@ -18,19 +18,30 @@ frontend/src/app/
 ├── app.config.ts                    # Zoneless, Router y HttpClient con interceptores
 ├── app.routes.ts                    # Mapa maestro de rutas públicas y administrativas
 ├── core/                            # Infraestructura global (singleton, carga única)
-│   ├── auth/                        # AuthService, WebAuthnService, PasskeyEnrollmentPromptComponent y modelos
+│   ├── auth/                        # AuthService, WebAuthnService, PasskeyEnrollmentPromptComponent, LogoutConfirmModal y modelos
+│   ├── config/                      # feature-flags.ts (banderas de configuración del cliente)
 │   ├── rbac/                        # PermissionService, authGuard, permissionGuard, *appHasPermission, permisos
+│   ├── routing/                     # AppTitleStrategy (títulos de documento estandarizados)
 │   ├── interceptors/                # authInterceptor y problemDetailsInterceptor (RFC 7807)
 │   ├── services/                    # ThemeService (claro/oscuro)
-│   └── layout/                      # MainShellComponent (sidebar filtrado dinámicamente por permisos)
+│   └── layout/                      # MainShellComponent y PortalMobileMenuComponent (sidebar filtrado por permisos)
 ├── shared/                          # Design System reutilizable y cachés públicas compartidas
+│   ├── assistant/                   # PublicAssistantService (cliente SSE con Signals y clasificación de fallbacks)
 │   ├── broadcasts/                  # PublicBroadcastActiveService (caché shareReplay 30s de /public/broadcasts/active)
+│   ├── events/                      # PublicEventsService (caché shareReplay de /public/events), modelos y utilidades
+│   ├── ministries/                  # PublicMinistriesService (caché shareReplay de /public/ministries) y modelos
 │   ├── schedules/                   # PublicSchedulesService (caché shareReplay), modelos y utilidades de horarios
+│   ├── search/                      # GlobalSearchService (Fuse.js local + /api/public/search), índice estático y highlight
 │   └── components/
-│       ├── top-navbar/              # Barra de navegación modular (smart-hide, glass, search, user-menu, announcement)
+│       ├── assistant-widget/        # Widget flotante conversacional del asistente virtual
 │       ├── breadcrumb/              # Ruta de navegación reutilizable (BreadcrumbComponent + BreadcrumbItem)
-│       ├── visit-map-3d/            # Mapa 3D reutilizable (maplibre-gl + OpenFreeMap + Overture Maps vía pmtiles)
+│       ├── global-search/           # Modal de búsqueda global (discovery, resultados, iconos, atajos Ctrl+K)
 │       ├── loader/                  # Indicador de carga reutilizable
+│       ├── markdown-content/        # Renderizador seguro de Markdown sin innerHTML
+│       ├── public-footer/           # Pie de página institucional reutilizable
+│       ├── select/                  # Selector accesible reutilizable
+│       ├── top-navbar/              # Barra de navegación modular (smart-hide, glass, search, user-menu, announcement)
+│       ├── visit-map-3d/            # Mapa 3D reutilizable (maplibre-gl + OpenFreeMap + Overture Maps vía pmtiles)
 │       ├── page-header.component.ts
 │       ├── scroll-area.component.ts
 │       ├── status-badge.component.ts
@@ -98,5 +109,5 @@ Los estilos globales están modularizados en `frontend/src/styles/` y ensamblado
 - [_fonts.scss](../../frontend/src/styles/_fonts.scss): fuentes locales `Montserrat Variable` (encabezados y botones), `Inter Variable` (cuerpo y formularios) vía `@fontsource-variable/*` y `Pinyon Script` vía `@fontsource/pinyon-script` para acentos caligráficos (`.font-script`).
 - [_tokens.scss](../../frontend/src/styles/_tokens.scss): única fuente de verdad para la paleta oficial (`#040f26`, `#73c6f0`, `#d9b158`, `#ffffff`), modo claro/oscuro (`[data-theme='dark']`), tipografía, glassmorphism, espaciados, radios y sombras.
 - [_base.scss](../../frontend/src/styles/_base.scss), [_components.scss](../../frontend/src/styles/_components.scss) y [_layout.scss](../../frontend/src/styles/_layout.scss): primitivas visuales globales (`.card`, `.btn-primary`, `.btn-secondary`, `.btn-gold`, `.btn-outline-light`, `.badge-*`, `.tabs`, `.form-stack`, `.grid-2`/`3`/`4`, `.stack*`).
-- **Dependencias aprobadas en `frontend/package.json`:** Angular 21 (`@angular/*`), `rxjs`, `@fontsource-variable/inter`, `@fontsource-variable/montserrat`, `@fontsource/pinyon-script` (solo subsets `latin`/`latin-ext`), `maplibre-gl` y `pmtiles` (mapa 3D bajo `@defer (on viewport)` con `maplibre-gl.css` y `maplibre-gl-worker.mjs` servidos como assets diferidos desde `/assets/maplibre`).
+- **Dependencias aprobadas en `frontend/package.json`:** Angular 21 (`@angular/*`), `rxjs`, `tslib`, `fuse.js` (búsqueda local difusa en el buscador global), `@fontsource-variable/inter`, `@fontsource-variable/montserrat`, `@fontsource/pinyon-script` (solo subsets `latin`/`latin-ext`), `maplibre-gl` y `pmtiles` (mapa 3D bajo `@defer (on viewport)` con `maplibre-gl.css` y `maplibre-gl-worker.mjs` servidos como assets diferidos desde `/assets/maplibre`).
 - **Regla de contraste WCAG AA:** Sobre fondos claros se utiliza `.btn-primary` / `.btn-secondary`; sobre fondos oscuros (`#040f26`, sidebar o banners) es obligatorio utilizar `.btn-outline-light` para botones y `--brand-sky` (`#73c6f0`) para enlaces activos. Todos los controles mantienen `:focus-visible` y etiquetas ARIA/HTML asociadas.
